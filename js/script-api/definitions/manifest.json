@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16T13:39:36.089Z",
+  "generatedAt": "2026-11-23T15:58:43.867Z",
   "defaultChannel": "stable",
   "channels": {
     "stable": {
@@ -66,63 +66,63 @@
       "label": "Beta",
       "packages": {
         "@minecraft/server": {
-          "version": "2.12.0-beta.1.26.63-stable",
+          "version": "2.12.0-beta.1.26.66-stable",
           "kind": "api",
-          "dir": "packages/server@2.12.0-beta.1.26.63-stable",
+          "dir": "packages/server@2.12.0-beta.1.26.66-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/server-ui": {
-          "version": "2.4.0-beta.1.26.63-stable",
+          "version": "2.4.0-beta.1.26.66-stable",
           "kind": "api",
-          "dir": "packages/server-ui@2.4.0-beta.1.26.63-stable",
+          "dir": "packages/server-ui@2.4.0-beta.1.26.66-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/server-gametest": {
-          "version": "1.0.0-beta.1.26.63-stable",
+          "version": "1.0.0-beta.1.26.66-stable",
           "kind": "api",
-          "dir": "packages/server-gametest@1.0.0-beta.1.26.63-stable",
+          "dir": "packages/server-gametest@1.0.0-beta.1.26.66-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/server-admin": {
-          "version": "1.0.0-beta.1.26.63-stable",
+          "version": "1.0.0-beta.1.26.66-stable",
           "kind": "api",
-          "dir": "packages/server-admin@1.0.0-beta.1.26.63-stable",
+          "dir": "packages/server-admin@1.0.0-beta.1.26.66-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/server-net": {
-          "version": "1.0.0-beta.1.26.63-stable",
+          "version": "1.0.0-beta.1.26.66-stable",
           "kind": "api",
-          "dir": "packages/server-net@1.0.0-beta.1.26.63-stable",
+          "dir": "packages/server-net@1.0.0-beta.1.26.66-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/debug-utilities": {
-          "version": "1.0.0-beta.1.26.63-stable",
+          "version": "1.0.0-beta.1.26.66-stable",
           "kind": "api",
-          "dir": "packages/debug-utilities@1.0.0-beta.1.26.63-stable",
+          "dir": "packages/debug-utilities@1.0.0-beta.1.26.66-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/server-editor": {
-          "version": "0.1.0-beta.1.26.63-stable",
+          "version": "0.1.0-beta.1.26.66-stable",
           "kind": "api",
-          "dir": "packages/server-editor@0.1.0-beta.1.26.63-stable",
+          "dir": "packages/server-editor@0.1.0-beta.1.26.66-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
