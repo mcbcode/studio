@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-07T16:59:37.251Z",
+  "generatedAt": "2026-12-14T22:39:25.376Z",
   "defaultChannel": "stable",
   "channels": {
     "stable": {
       "label": "Stable",
       "packages": {
         "@minecraft/server": {
-          "version": "2.11.0",
+          "version": "2.12.0",
           "kind": "api",
-          "dir": "packages/server@2.11.0",
+          "dir": "packages/server@2.12.0",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/server-ui": {
-          "version": "2.3.0",
+          "version": "2.4.0",
           "kind": "api",
-          "dir": "packages/server-ui@2.3.0",
+          "dir": "packages/server-ui@2.4.0",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
@@ -33,9 +33,9 @@
           ]
         },
         "@minecraft/vanilla-data": {
-          "version": "1.26.60",
+          "version": "1.26.70",
           "kind": "support",
-          "dir": "packages/vanilla-data@1.26.60",
+          "dir": "packages/vanilla-data@1.26.70",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts",
@@ -66,63 +66,63 @@
       "label": "Beta",
       "packages": {
         "@minecraft/server": {
-          "version": "2.12.0-beta.1.26.66-stable",
+          "version": "2.13.0-beta.1.26.70-stable",
           "kind": "api",
-          "dir": "packages/server@2.12.0-beta.1.26.66-stable",
+          "dir": "packages/server@2.13.0-beta.1.26.70-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/server-ui": {
-          "version": "2.4.0-beta.1.26.66-stable",
+          "version": "2.5.0-beta.1.26.70-stable",
           "kind": "api",
-          "dir": "packages/server-ui@2.4.0-beta.1.26.66-stable",
+          "dir": "packages/server-ui@2.5.0-beta.1.26.70-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/server-gametest": {
-          "version": "1.0.0-beta.1.26.66-stable",
+          "version": "1.0.0-beta.1.26.70-stable",
           "kind": "api",
-          "dir": "packages/server-gametest@1.0.0-beta.1.26.66-stable",
+          "dir": "packages/server-gametest@1.0.0-beta.1.26.70-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/server-admin": {
-          "version": "1.0.0-beta.1.26.66-stable",
+          "version": "1.0.0-beta.1.26.70-stable",
           "kind": "api",
-          "dir": "packages/server-admin@1.0.0-beta.1.26.66-stable",
+          "dir": "packages/server-admin@1.0.0-beta.1.26.70-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/server-net": {
-          "version": "1.0.0-beta.1.26.66-stable",
+          "version": "1.0.0-beta.1.26.70-stable",
           "kind": "api",
-          "dir": "packages/server-net@1.0.0-beta.1.26.66-stable",
+          "dir": "packages/server-net@1.0.0-beta.1.26.70-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/debug-utilities": {
-          "version": "1.0.0-beta.1.26.66-stable",
+          "version": "1.0.0-beta.1.26.70-stable",
           "kind": "api",
-          "dir": "packages/debug-utilities@1.0.0-beta.1.26.66-stable",
+          "dir": "packages/debug-utilities@1.0.0-beta.1.26.70-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
           ]
         },
         "@minecraft/server-editor": {
-          "version": "0.1.0-beta.1.26.66-stable",
+          "version": "0.1.0-beta.1.26.70-stable",
           "kind": "api",
-          "dir": "packages/server-editor@0.1.0-beta.1.26.66-stable",
+          "dir": "packages/server-editor@0.1.0-beta.1.26.70-stable",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts"
@@ -138,9 +138,9 @@
           ]
         },
         "@minecraft/vanilla-data": {
-          "version": "1.26.60",
+          "version": "1.26.70",
           "kind": "support",
-          "dir": "packages/vanilla-data@1.26.60",
+          "dir": "packages/vanilla-data@1.26.70",
           "entry": "index.d.ts",
           "files": [
             "index.d.ts",

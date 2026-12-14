@@ -1,12 +1,13 @@
 // Type definitions for Minecraft Bedrock Edition script APIs
-// Project: https://docs.microsoft.com/minecraft/creator/
+// Project: https://learn.microsoft.com/minecraft/creator/
 // Definitions by: Jake Shirley <https://github.com/JakeShirley>
-//                 Mike Ammerlaan <https://github.com/mammerla>
+//                 Raphael Landaverde <https://github.com/rlandav>
 
 /* *****************************************************************************
    Copyright (c) Microsoft Corporation.
    ***************************************************************************** */
 /**
+ * @beta
  * @packageDocumentation
  * Contains many types related to manipulating a Minecraft
  * world, including entities, blocks, dimensions, and more.
@@ -15,7 +16,7 @@
  * ```json
  * {
  *   "module_name": "@minecraft/server",
- *   "version": "2.11.0"
+ *   "version": "2.13.0-beta"
  * }
  * ```
  *
@@ -46,7 +47,15 @@ export enum AimAssistTargetMode {
  * function Block.getComponent.
  */
 export enum BlockComponentTypes {
+    /**
+     * @beta
+     */
+    ClimbableProperties = 'minecraft:climbable',
     DynamicProperties = 'minecraft:dynamic_properties',
+    /**
+     * @beta
+     */
+    EntityStorage = 'minecraft:entity_storage',
     FluidContainer = 'minecraft:fluid_container',
     Instrument = 'minecraft:instrument_sound',
     /**
@@ -56,6 +65,14 @@ export enum BlockComponentTypes {
      *
      */
     Inventory = 'minecraft:inventory',
+    /**
+     * @beta
+     * @remarks
+     * Represents an item frame block and provides access to the
+     * item displayed in the frame.
+     *
+     */
+    ItemFrame = 'minecraft:item_frame',
     /**
      * @remarks
      * Represents the color of a block when displayed on a map.
@@ -82,6 +99,8 @@ export enum BlockComponentTypes {
      *
      */
     PrecipitationInteractions = 'minecraft:precipitation_interactions',
+    RecipeCrafting = 'minecraft:recipe_crafting',
+    RecipeProcessing = 'minecraft:recipe_processing',
     /**
      * @remarks
      * Represents a block that can play a record.
@@ -100,6 +119,7 @@ export enum BlockComponentTypes {
      *
      */
     Sign = 'minecraft:sign',
+    VibrationProperties = 'minecraft:vibration_properties',
 }
 
 /**
@@ -376,6 +396,13 @@ export enum CustomCommandErrorReason {
      *
      */
     RegistryReadOnly = 'RegistryReadOnly',
+    /**
+     * @beta
+     * @remarks
+     * Non enum type command parameters cannot use enumName.
+     *
+     */
+    UnexpectedEnumName = 'UnexpectedEnumName',
 }
 
 /**
@@ -1112,6 +1139,14 @@ export enum EntityComponentTypes {
      */
     NavigationWalk = 'minecraft:navigation.walk',
     /**
+     * @beta
+     * @remarks
+     * Adds NPC capabilities to an entity such as custom skin,
+     * name, and dialogue interactions.
+     *
+     */
+    Npc = 'minecraft:npc',
+    /**
      * @remarks
      * When present on an entity, this entity is on fire.
      *
@@ -1595,6 +1630,14 @@ export enum EntitySwingSource {
  */
 export enum EquipmentSlot {
     /**
+     * @beta
+     * @remarks
+     * The body slot. This slot is used to hold armor for
+     * non-humanoid mobs.
+     *
+     */
+    Body = 'Body',
+    /**
      * @remarks
      * The chest slot. This slot is used to hold items such as
      * Chestplate or Elytra.
@@ -1864,6 +1907,14 @@ export enum GameRule {
      */
     PlayersSleepingPercentage = 'playersSleepingPercentage',
     /**
+     * @beta
+     * @remarks
+     * Controls which player waypoints are automatically added to
+     * the players locator bar.
+     *
+     */
+    PlayerWaypoints = 'playerWaypoints',
+    /**
      * @remarks
      * Controls whether projectiles (entities with a projectile
      * component, like Arrows, thrown Tridents or Fireworks) can
@@ -2106,6 +2157,12 @@ export enum InputMode {
     Gamepad = 'Gamepad',
     /**
      * @remarks
+     * Gamepad and mouse input.
+     *
+     */
+    GamepadAndMouse = 'GamepadAndMouse',
+    /**
+     * @remarks
      * Keyboard and mouse input.
      *
      */
@@ -2213,7 +2270,11 @@ export enum InputPermissionCategory {
  * function ItemStack.getComponent.
  */
 export enum ItemComponentTypes {
-    BlockDynamicProperties = 'minecraft:block_actor_dynamic_properties',
+    BlockDynamicProperties = 'minecraft:block_dynamic_properties',
+    /**
+     * @beta
+     */
+    BlockEntityStorage = 'minecraft:block_entity_storage',
     /**
      * @remarks
      * The minecraft:book component.
@@ -2248,6 +2309,62 @@ export enum ItemComponentTypes {
     Food = 'minecraft:food',
     Inventory = 'minecraft:inventory',
     Potion = 'minecraft:potion',
+}
+
+/**
+ * @beta
+ * Specifies the rotation of the item displayed in an item
+ * frame.
+ */
+export enum ItemFrameRotation {
+    /**
+     * @remarks
+     * The displayed item is rotated 135 degrees clockwise.
+     *
+     */
+    Clockwise135 = 'Clockwise135',
+    /**
+     * @remarks
+     * The displayed item is rotated 180 degrees clockwise.
+     *
+     */
+    Clockwise180 = 'Clockwise180',
+    /**
+     * @remarks
+     * The displayed item is rotated 225 degrees clockwise.
+     *
+     */
+    Clockwise225 = 'Clockwise225',
+    /**
+     * @remarks
+     * The displayed item is rotated 270 degrees clockwise.
+     *
+     */
+    Clockwise270 = 'Clockwise270',
+    /**
+     * @remarks
+     * The displayed item is rotated 315 degrees clockwise.
+     *
+     */
+    Clockwise315 = 'Clockwise315',
+    /**
+     * @remarks
+     * The displayed item is rotated 45 degrees clockwise.
+     *
+     */
+    Clockwise45 = 'Clockwise45',
+    /**
+     * @remarks
+     * The displayed item is rotated 90 degrees clockwise.
+     *
+     */
+    Clockwise90 = 'Clockwise90',
+    /**
+     * @remarks
+     * The displayed item has no additional rotation.
+     *
+     */
+    None = 'None',
 }
 
 /**
@@ -2586,6 +2703,31 @@ export enum PaletteColor {
 }
 
 /**
+ * @beta
+ * Specifies the pose of an entity passenger of a block.
+ */
+export enum PassengerOfBlockEmoteType {
+    /**
+     * @remarks
+     * The entity will be laying on the block.
+     *
+     */
+    Laying = 'Laying',
+    /**
+     * @remarks
+     * The entity will be sitting on the block.
+     *
+     */
+    Riding = 'Riding',
+    /**
+     * @remarks
+     * The entity will be standing on the block.
+     *
+     */
+    Standing = 'Standing',
+}
+
+/**
  * Describes what kind of platform is a device.
  */
 export enum PlatformType {
@@ -2607,6 +2749,39 @@ export enum PlatformType {
      *
      */
     Mobile = 'Mobile',
+}
+
+/**
+ * @beta
+ * Describes what caused a player to change dimensions. Sent as
+ * part of {@link PlayerDimensionChangeAfterEvent}.
+ */
+export enum PlayerDimensionChangeSource {
+    /**
+     * @remarks
+     * The player respawned in another dimension after dying.
+     *
+     */
+    PlayerRespawn = 'PlayerRespawn',
+    /**
+     * @remarks
+     * The player changed dimensions through a portal.
+     *
+     */
+    Portal = 'Portal',
+    /**
+     * @remarks
+     * The player was teleported to another dimension by a command,
+     * such as /tp or /execute, or by a script teleport.
+     *
+     */
+    TeleportCommand = 'TeleportCommand',
+    /**
+     * @remarks
+     * The cause of the dimension change is not known.
+     *
+     */
+    Unknown = 'Unknown',
 }
 
 /**
@@ -2683,6 +2858,41 @@ export enum PlayerSplitScreenSlot {
      *
      */
     Third = 'Third',
+}
+
+/**
+ * @beta
+ */
+export enum PlayerWaypointsMode {
+    Everyone = 'Everyone',
+    Off = 'Off',
+}
+
+/**
+ * Specifies how a block point-of-interest query filters
+ * instances by ticket occupancy.
+ */
+export enum PoiBlockOccupancyFilter {
+    /**
+     * @remarks
+     * Includes POI instances regardless of their occupancy or
+     * available ticket count.
+     *
+     */
+    Any = 'Any',
+    /**
+     * @remarks
+     * Includes POI instances with no available tickets.
+     *
+     */
+    Full = 'Full',
+    /**
+     * @remarks
+     * Includes POI instances with at least one ticket available to
+     * be claimed.
+     *
+     */
+    HasVacancy = 'HasVacancy',
 }
 
 /**
@@ -3011,6 +3221,129 @@ export enum TintMethod {
 }
 
 /**
+ * @beta
+ * Why a player's virtual container screen closed.
+ */
+export enum VirtualContainerCloseReason {
+    /**
+     * @remarks
+     * The player closed the screen, or their device failed to show
+     * it.
+     *
+     */
+    PlayerClosed = 'PlayerClosed',
+    /**
+     * @remarks
+     * The player died while the screen was open.
+     *
+     */
+    PlayerDied = 'PlayerDied',
+    /**
+     * @remarks
+     * The player left the game while the screen was open.
+     *
+     */
+    PlayerLeft = 'PlayerLeft',
+    /**
+     * @remarks
+     * The player switched to spectator mode while the screen was
+     * open.
+     *
+     */
+    PlayerSpectating = 'PlayerSpectating',
+    /**
+     * @remarks
+     * The screen was closed by the server, for example by
+     * VirtualContainer.close, or because the player changed
+     * dimension.
+     *
+     */
+    ServerClosed = 'ServerClosed',
+    /**
+     * @remarks
+     * The player's device did not show the screen because the
+     * player was busy, for example with another menu, or was not
+     * ready to show it. The screen was never shown; try opening it
+     * again later.
+     *
+     */
+    UserBusy = 'UserBusy',
+}
+
+/**
+ * @beta
+ * Reasons that the {@link VirtualContainerOpenError} was
+ * thrown.
+ */
+export enum VirtualContainerOpenErrorReason {
+    /**
+     * @remarks
+     * The player already has a container screen open, such as
+     * their inventory, a chest or another virtual container. Try
+     * again after they close it.
+     *
+     */
+    ContainerScreenOpen = 'ContainerScreenOpen',
+    /**
+     * @remarks
+     * The player is dead. Try again after they respawn.
+     *
+     */
+    PlayerDead = 'PlayerDead',
+    /**
+     * @remarks
+     * The player is still loading into the world, is changing
+     * dimension, or is standing in a portal. Try again on a later
+     * tick.
+     *
+     */
+    PlayerNotReady = 'PlayerNotReady',
+    /**
+     * @remarks
+     * The player is sleeping. Try again after they wake up.
+     *
+     */
+    PlayerSleeping = 'PlayerSleeping',
+    /**
+     * @remarks
+     * The player is in spectator mode.
+     *
+     */
+    PlayerSpectating = 'PlayerSpectating',
+    /**
+     * @remarks
+     * The player's previous container screen is still closing.
+     * Open the next container once the virtualContainerClose event
+     * for the previous one arrives, or try again on a later tick.
+     *
+     */
+    PreviousScreenClosing = 'PreviousScreenClosing',
+}
+
+/**
+ * @beta
+ * An enumeration with the reason that a watchdog is deciding
+ * to terminate execution of a behavior packs' script.
+ */
+export enum WatchdogTerminateReason {
+    /**
+     * @remarks
+     * Script runtime for a behavior pack is terminated due to
+     * non-responsiveness from script (a hang or infinite loop).
+     *
+     */
+    Hang = 'Hang',
+    /**
+     * @remarks
+     * Script runtime for a behavior pack is terminated due to a
+     * stack overflow (a long, and potentially infinite) chain of
+     * function calls.
+     *
+     */
+    StackOverflow = 'StackOverflow',
+}
+
+/**
  * Enum representing different texture icons that can be
  * displayed for waypoints on the locator bar.
  */
@@ -3071,28 +3404,40 @@ export type BlockComponentReturnType<T extends string> = T extends keyof BlockCo
     : BlockCustomComponentInstance;
 
 export type BlockComponentTypeMap = {
+    climbable: BlockClimbablePropertiesComponent;
     dynamic_properties: BlockDynamicPropertiesComponent;
+    entity_storage: BlockEntityStorageComponent;
     fluid_container: BlockFluidContainerComponent;
     instrument_sound: BlockInstrumentComponent;
     inventory: BlockInventoryComponent;
+    item_frame: BlockItemFrameComponent;
     map_color: BlockMapColorComponent;
+    'minecraft:climbable': BlockClimbablePropertiesComponent;
     'minecraft:dynamic_properties': BlockDynamicPropertiesComponent;
+    'minecraft:entity_storage': BlockEntityStorageComponent;
     'minecraft:fluid_container': BlockFluidContainerComponent;
     'minecraft:instrument_sound': BlockInstrumentComponent;
     'minecraft:inventory': BlockInventoryComponent;
+    'minecraft:item_frame': BlockItemFrameComponent;
     'minecraft:map_color': BlockMapColorComponent;
     'minecraft:movable': BlockMovableComponent;
     'minecraft:piston': BlockPistonComponent;
     'minecraft:precipitation_interactions': BlockPrecipitationInteractionsComponent;
+    'minecraft:recipe_crafting': BlockRecipeCraftingComponent;
+    'minecraft:recipe_processing': BlockRecipeProcessingComponent;
     'minecraft:record_player': BlockRecordPlayerComponent;
     'minecraft:redstone_producer': BlockRedstoneProducerComponent;
     'minecraft:sign': BlockSignComponent;
+    'minecraft:vibration_properties': BlockVibrationPropertiesComponent;
     movable: BlockMovableComponent;
     piston: BlockPistonComponent;
     precipitation_interactions: BlockPrecipitationInteractionsComponent;
+    recipe_crafting: BlockRecipeCraftingComponent;
+    recipe_processing: BlockRecipeProcessingComponent;
     record_player: BlockRecordPlayerComponent;
     redstone_producer: BlockRedstoneProducerComponent;
     sign: BlockSignComponent;
+    vibration_properties: BlockVibrationPropertiesComponent;
 };
 
 /**
@@ -3196,6 +3541,7 @@ export type EntityComponentTypeMap = {
     'minecraft:navigation.generic': EntityNavigationGenericComponent;
     'minecraft:navigation.hover': EntityNavigationHoverComponent;
     'minecraft:navigation.walk': EntityNavigationWalkComponent;
+    'minecraft:npc': EntityNpcComponent;
     'minecraft:onfire': EntityOnFireComponent;
     'minecraft:player.exhaustion': EntityExhaustionComponent;
     'minecraft:player.hunger': EntityHungerComponent;
@@ -3229,6 +3575,7 @@ export type EntityComponentTypeMap = {
     'navigation.generic': EntityNavigationGenericComponent;
     'navigation.hover': EntityNavigationHoverComponent;
     'navigation.walk': EntityNavigationWalkComponent;
+    npc: EntityNpcComponent;
     onfire: EntityOnFireComponent;
     'player.exhaustion': EntityExhaustionComponent;
     'player.hunger': EntityHungerComponent;
@@ -3248,12 +3595,22 @@ export type EntityComponentTypeMap = {
     wants_jockey: EntityWantsJockeyComponent;
 };
 
+/**
+ * @beta
+ */
+export type EntityIdentifierType<T> = [T] extends [never]
+    ? VanillaEntityIdentifier
+    : T extends string
+      ? VanillaEntityIdentifier | T
+      : never;
+
 export type ItemComponentReturnType<T extends string> = T extends keyof ItemComponentTypeMap
     ? ItemComponentTypeMap[T]
     : ItemCustomComponentInstance;
 
 export type ItemComponentTypeMap = {
-    block_actor_dynamic_properties: ItemBlockDynamicPropertiesComponent;
+    block_dynamic_properties: ItemBlockDynamicPropertiesComponent;
+    block_entity_storage: ItemBlockEntityStorageComponent;
     book: ItemBookComponent;
     compostable: ItemCompostableComponent;
     cooldown: ItemCooldownComponent;
@@ -3262,7 +3619,8 @@ export type ItemComponentTypeMap = {
     enchantable: ItemEnchantableComponent;
     food: ItemFoodComponent;
     inventory: ItemInventoryComponent;
-    'minecraft:block_actor_dynamic_properties': ItemBlockDynamicPropertiesComponent;
+    'minecraft:block_dynamic_properties': ItemBlockDynamicPropertiesComponent;
+    'minecraft:block_entity_storage': ItemBlockEntityStorageComponent;
     'minecraft:book': ItemBookComponent;
     'minecraft:compostable': ItemCompostableComponent;
     'minecraft:cooldown': ItemCooldownComponent;
@@ -3274,6 +3632,15 @@ export type ItemComponentTypeMap = {
     'minecraft:potion': ItemPotionComponent;
     potion: ItemPotionComponent;
 };
+
+/**
+ * @beta
+ */
+export type VanillaEntityIdentifier =
+    | EntityType
+    | minecraftvanilladata.MinecraftEntityTypes
+    | `${minecraftvanilladata.MinecraftEntityTypes}`
+    | `${minecraftvanilladata.MinecraftEntityTypes}<${string}>`;
 
 /**
  * Handle to an aim-assist category that exists in the
@@ -3432,7 +3799,9 @@ export class AimAssistCategorySettings {
      * A record mapping block Ids to their priority settings.
      * Larger numbers have greater priority.
      */
-    setBlockPriorities(blockPriorities: Record<string, number>): void;
+    setBlockPriorities(
+        blockPriorities: Record<keyof typeof minecraftvanilladata.MinecraftBlockTypes | string, number>,
+    ): void;
     /**
      * @remarks
      * Sets the priority settings used for block targeting.
@@ -3451,7 +3820,9 @@ export class AimAssistCategorySettings {
      * A record mapping entity Ids to their priority settings.
      * Larger numbers have greater priority.
      */
-    setEntityPriorities(entityPriorities: Record<string, number>): void;
+    setEntityPriorities(
+        entityPriorities: Record<keyof typeof minecraftvanilladata.MinecraftEntityTypes | string, number>,
+    ): void;
     /**
      * @remarks
      * Sets the priority settings used for entity targeting.
@@ -3650,8 +4021,10 @@ export class AimAssistPresetSettings {
      *
      * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
      *
+     * @param targets
+     * An array of block tags.
      */
-    setExcludedBlockTagTargets(blockTagTargets?: string[]): void;
+    setExcludedBlockTagTargets(targets?: string[]): void;
     /**
      * @remarks
      * Sets the list of block Ids to exclude from aim assist
@@ -3659,8 +4032,10 @@ export class AimAssistPresetSettings {
      *
      * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
      *
+     * @param targets
+     * An array of block Ids.
      */
-    setExcludedBlockTargets(blockTargets?: string[]): void;
+    setExcludedBlockTargets(targets?: (keyof typeof minecraftvanilladata.MinecraftBlockTypes | string)[]): void;
     /**
      * @remarks
      * Sets the list of entity Ids to exclude from aim assist
@@ -3668,8 +4043,10 @@ export class AimAssistPresetSettings {
      *
      * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
      *
+     * @param targets
+     * An array of entity Ids.
      */
-    setExcludedEntityTargets(entityTargets?: string[]): void;
+    setExcludedEntityTargets(targets?: (keyof typeof minecraftvanilladata.MinecraftEntityTypes | string)[]): void;
     /**
      * @remarks
      * Sets the list of entity type families to exclude from aim
@@ -3677,8 +4054,10 @@ export class AimAssistPresetSettings {
      *
      * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
      *
+     * @param targets
+     * An array of entity type families.
      */
-    setExcludedEntityTypeFamilyTargets(entityTypeFamilyTargets?: string[]): void;
+    setExcludedEntityTypeFamilyTargets(targets?: string[]): void;
     /**
      * @remarks
      * Sets the per-item aim-assist category Ids.
@@ -3689,7 +4068,7 @@ export class AimAssistPresetSettings {
      * A record mapping item Ids to aim-assist category Ids.
      * Category Ids must have a namespace.
      */
-    setItemSettings(itemSettings: Record<string, string>): void;
+    setItemSettings(itemSettings: Record<keyof typeof minecraftvanilladata.MinecraftItemTypes | string, string>): void;
     /**
      * @remarks
      * Sets the list of item Ids that will target liquid blocks
@@ -3700,7 +4079,7 @@ export class AimAssistPresetSettings {
      * @param items
      * An array of item Ids.
      */
-    setLiquidTargetingItems(items?: string[]): void;
+    setLiquidTargetingItems(items?: (keyof typeof minecraftvanilladata.MinecraftItemTypes | string)[]): void;
 }
 
 /**
@@ -3807,6 +4186,28 @@ export class AimAssistRegistry {
 }
 
 /**
+ * @beta
+ * Describes a single banner pattern, which includes a colour
+ * and a pattern type.
+ */
+export class BannerPattern {
+    private constructor();
+    /**
+     * @remarks
+     * The color to apply to this banner pattern.
+     *
+     */
+    readonly color: string;
+    /**
+     * @remarks
+     * The pattern type (e.g. gradient, chevron, cross, etc.) to
+     * apply to the banner.
+     *
+     */
+    readonly pattern: string;
+}
+
+/**
  * Describes a type of biome.
  */
 export class BiomeType {
@@ -3899,6 +4300,20 @@ export class Block {
      * {@link LocationOutOfWorldBoundariesError}
      */
     readonly isLiquid: boolean;
+    /**
+     * @beta
+     * @remarks
+     * Returns true if this block is solid and impassible - (e.g.,
+     * a cobblestone block and a diamond block are solid, while a
+     * ladder block and a fence block are not).
+     *
+     * @throws This property can throw when used.
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    readonly isSolid: boolean;
     /**
      * @remarks
      * Returns true if this reference to a block is still valid
@@ -4065,6 +4480,30 @@ export class Block {
      */
     canContainLiquid(liquidType: LiquidType): boolean;
     /**
+     * @beta
+     * @remarks
+     * Checks to see whether it is valid to place the specified
+     * block type or block permutation, on a specified face on this
+     * block.
+     *
+     * @param blockToPlace
+     * Block type or block permutation to check placement for.
+     * @param faceToPlaceOn
+     * Optional specific face of this block to check placement
+     * against.
+     * @returns
+     * Returns `true` if the block type or permutation can be
+     * placed on this block, else `false`.
+     * @throws This function can throw errors.
+     *
+     * {@link Error}
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    canPlace(blockToPlace: BlockPermutation | BlockType | string, faceToPlaceOn?: Direction): boolean;
+    /**
      * @remarks
      * Returns the {@link Vector3} of the center of this block on
      * the X, Y, and Z axis.
@@ -4086,6 +4525,22 @@ export class Block {
      * {@link LocationOutOfWorldBoundariesError}
      */
     east(steps?: number): Block | undefined;
+    /**
+     * @remarks
+     * Returns the named tick events scheduled at this block by the
+     * calling script pack.
+     *
+     * @returns
+     * The scheduled named tick events. Each event contains its
+     * eventName and the number of ticks until it is raised as
+     * tickDelay.
+     * @throws This function can throw errors.
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    getAllScheduledNamedTicks(): ScheduledNamedTick[];
     /**
      * @remarks
      * Gets a component (that represents additional capabilities)
@@ -4161,6 +4616,15 @@ export class Block {
      */
     getLightLevel(): number;
     /**
+     * @beta
+     * @throws This function can throw errors.
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    getMapColor(): RGBA;
+    /**
      * @remarks
      * Returns array of all loaded block parts if this block has
      * the 'minecraft:multi_block' trait. If it does not have the
@@ -4187,6 +4651,21 @@ export class Block {
      * {@link LocationOutOfWorldBoundariesError}
      */
     getRedstonePower(): number | undefined;
+    /**
+     * @remarks
+     * Returns the number of named tick events scheduled at this
+     * block, regardless of which script pack scheduled them.
+     *
+     * @returns
+     * The number of named tick events currently scheduled at this
+     * block.
+     * @throws This function can throw errors.
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    getScheduledNamedTickCount(): number;
     /**
      * @remarks
      * Returns the brightness level of light shining from the sky
@@ -4232,6 +4711,14 @@ export class Block {
      * {@link LocationOutOfWorldBoundariesError}
      */
     hasComponent(componentId: string): boolean;
+    /**
+     * @throws This function can throw errors.
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    hasScheduledNamedTick(eventName: string): boolean;
     /**
      * @remarks
      * Checks to see if the permutation of this block has a
@@ -4374,6 +4861,45 @@ export class Block {
     offset(offset: Vector3): Block | undefined;
     /**
      * @remarks
+     * Removes all scheduled named tick events from this block with
+     * the specified event name.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param eventName
+     * Name of the scheduled event to remove.
+     * @throws This function can throw errors.
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    removeScheduledNamedTicks(eventName: string): void;
+    /**
+     * @remarks
+     * Schedules a named tick event for this block. The event will
+     * be delivered to block custom components registered with the
+     * `onNamedTick` callback after the specified delay.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param eventName
+     * Name of the event to schedule. Up to 31 characters.
+     * @param tickDelay
+     * Number of ticks to wait before the event is raised. Must be
+     * at least 1.
+     * Minimum value: 1
+     * @throws This function can throw errors.
+     *
+     * {@link Error}
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    scheduleNamedTick(eventName: string, tickDelay: number): void;
+    /**
+     * @remarks
      * Sets the block in the dimension to the state of the
      * permutation.
      *
@@ -4441,6 +4967,27 @@ export class Block {
      */
     south(steps?: number): Block | undefined;
     /**
+     * @beta
+     * @remarks
+     * Tries to set the block in the dimension to the state of the
+     * permutation by first checking if the placement is valid.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param permutation
+     * Permutation that contains a set of property states for the
+     * Block.
+     * @returns
+     * Returns `true` if the block permutation data was
+     * successfully set, else `false`.
+     * @throws This function can throw errors.
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    trySetPermutation(permutation: BlockPermutation): boolean;
+    /**
      * @remarks
      * Returns the {@link Block} to the west of this block
      * (negative in the X direction).
@@ -4455,6 +5002,175 @@ export class Block {
      * {@link LocationOutOfWorldBoundariesError}
      */
     west(steps?: number): Block | undefined;
+}
+
+/**
+ * @beta
+ * Bounding Box Utils is a utility class that provides a number
+ * of useful functions for the creation and utility of
+ * {@link BlockBoundingBox} objects
+ */
+export class BlockBoundingBoxUtils {
+    private constructor();
+    /**
+     * @remarks
+     * Create a validated instance of a {@link BlockBoundingBox}
+     * where the min and max components are guaranteed to be (min
+     * <= max)
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param min
+     * A corner world location
+     * @param max
+     * A corner world location diametrically opposite
+     */
+    static createValid(min: Vector3, max: Vector3): BlockBoundingBox;
+    /**
+     * @remarks
+     * Expand a {@link BlockBoundingBox} by a given amount along
+     * each axis.
+     * Sizes can be negative to perform contraction.
+     * Note: corners can be inverted if the contraction size is
+     * greater than the span, but the min/max relationship will
+     * remain correct
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @returns
+     * Return a new {@link BlockBoundingBox} object representing
+     * the changes
+     */
+    static dilate(box: BlockBoundingBox, size: Vector3): BlockBoundingBox;
+    /**
+     * @remarks
+     * Check if two {@link BlockBoundingBox} objects are identical
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     */
+    static equals(box: BlockBoundingBox, other: BlockBoundingBox): boolean;
+    /**
+     * @remarks
+     * Expand the initial box object bounds to include the 2nd box
+     * argument.  The resultant {@link BlockBoundingBox} object
+     * will be a BlockBoundingBox which exactly encompasses the two
+     * boxes.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @returns
+     * A new {@link BlockBoundingBox} instance representing the
+     * smallest possible bounding box which can encompass both
+     */
+    static expand(box: BlockBoundingBox, other: BlockBoundingBox): BlockBoundingBox;
+    /**
+     * @remarks
+     * Calculate the center block of a given
+     * {@link BlockBoundingBox} object.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @returns
+     * Note that {@link BlockBoundingBox} objects represent whole
+     * blocks, so the center of boxes which have odd numbered
+     * bounds are not mathematically centered...
+     * i.e. a BlockBoundingBox( 0,0,0 -> 3,3,3 )  would have a
+     * center of (1,1,1)  (not (1.5, 1.5, 1.5) as expected)
+     */
+    static getCenter(box: BlockBoundingBox): Vector3;
+    /**
+     * @remarks
+     * Calculate the BlockBoundingBox which represents the union
+     * area of two intersecting BlockBoundingBoxes
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     */
+    static getIntersection(box: BlockBoundingBox, other: BlockBoundingBox): BlockBoundingBox | undefined;
+    /**
+     * @remarks
+     * Get the Span of each of the BlockBoundingBox Axis components
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     */
+    static getSpan(box: BlockBoundingBox): Vector3;
+    /**
+     * @remarks
+     * Check to see if two BlockBoundingBox objects intersect
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     */
+    static intersects(box: BlockBoundingBox, other: BlockBoundingBox): boolean;
+    /**
+     * @remarks
+     * Check to see if a given coordinate is inside a
+     * BlockBoundingBox
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     */
+    static isInside(box: BlockBoundingBox, pos: Vector3): boolean;
+    /**
+     * @remarks
+     * Check to see if a BlockBoundingBox is valid (i.e. (min <=
+     * max))
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     */
+    static isValid(box: BlockBoundingBox): boolean;
+    /**
+     * @remarks
+     * Move a BlockBoundingBox by a given amount
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @returns
+     * Return a new BlockBoundingBox object which represents the
+     * change
+     */
+    static translate(box: BlockBoundingBox, delta: Vector3): BlockBoundingBox;
+}
+
+/**
+ * @beta
+ * Represents the climbable properties of a block with a
+ * 'minecraft:climbable' component.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class BlockClimbablePropertiesComponent extends BlockComponent {
+    private constructor();
+    /**
+     * @remarks
+     * Returns whether an entity can climb this block when its feet
+     * are sharing the same position as the block. Returns false
+     * when the block does not define a 'minecraft:climbable'
+     * component.
+     *
+     * @throws This property can throw when used.
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    readonly canClimb: boolean;
+    /**
+     * @remarks
+     * Returns whether a player on this block can stop descending
+     * and hold their position when sneaking. Returns false when
+     * the block does not define a 'minecraft:climbable' component
+     *
+     * @throws This property can throw when used.
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    readonly canHoldPositionWhileSneaking: boolean;
+    static readonly componentId = 'minecraft:climbable';
 }
 
 /**
@@ -4561,6 +5277,52 @@ export class BlockComponentEntityFallOnEvent extends BlockEvent {
      *
      */
     readonly fallDistance: number;
+}
+
+/**
+ * Contains information regarding a named tick event for a
+ * specific block.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class BlockComponentNamedTickEvent extends BlockEvent {
+    private constructor();
+    /**
+     * @remarks
+     * Name of the named tick event.
+     *
+     */
+    readonly name: string;
+    /**
+     * @remarks
+     * Checks whether this named tick event was scheduled by this
+     * pack.
+     *
+     * @returns
+     * True if this named tick event was scheduled by this pack;
+     * otherwise, false.
+     */
+    isMine(): boolean;
+}
+
+/**
+ * Contains information regarding neighboring block changes for
+ * a specific block.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class BlockComponentNeighborChangedAfterEvent extends BlockEvent {
+    private constructor();
+    /**
+     * @remarks
+     * Returns the neighboring block changes for this event.
+     *
+     * @returns
+     * One entry for each neighboring direction that changed,
+     * ordered by when each direction first changed. If a direction
+     * changed multiple times during the tick, the entry contains
+     * the permutation before the first change and after the last
+     * change. Intermediate permutations are not included.
+     */
+    getChanges(): NeighborChange[];
 }
 
 /**
@@ -4679,6 +5441,13 @@ export class BlockComponentRandomTickEvent extends BlockEvent {
 // @ts-ignore Class inheritance allowed for native defined classes
 export class BlockComponentRedstoneUpdateEvent extends BlockEvent {
     private constructor();
+    /**
+     * @beta
+     * @remarks
+     * The first update event for the redstone component.
+     *
+     */
+    readonly firstUpdate: boolean;
     /**
      * @remarks
      * The redstone signal strength passing through this block. It
@@ -4974,6 +5743,231 @@ export class BlockDynamicPropertiesComponent extends BlockComponent {
 }
 
 /**
+ * @beta
+ * Represents storage for entities associated with a block
+ * entity. This component is available on blocks whose behavior
+ * pack definition enables entity storage with the
+ * `minecraft:block_entity` component. Stored entities are
+ * serialized and removed from the world until they are
+ * released, transferred, or permanently removed. A block can
+ * store up to four entities across all content packs. Entity
+ * storage operations are scoped to the content pack accessing
+ * it, except for totalSize, which counts entities across all
+ * content packs.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class BlockEntityStorageComponent extends BlockComponent {
+    private constructor();
+    static readonly componentId = 'minecraft:entity_storage';
+    /**
+     * @remarks
+     * Returns information about the entities stored in this
+     * block's entity storage. The returned entities are not
+     * present in the world while they are stored. Only entities
+     * stored by the current content pack are included.
+     *
+     * @returns
+     * An array of {@link BlockEntityStorageInfo} values containing
+     * the unique ID and definition ID of each stored entity.
+     * Returns an empty array when no entities are stored by the
+     * current content pack.
+     * @throws
+     * Throws if the block entity is invalid or the block's
+     * location is not loaded or is outside the world boundaries.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidBlockComponentError}
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    getEntities(): BlockEntityStorageInfo[];
+    /**
+     * @remarks
+     * Releases a stored entity from this block's entity storage
+     * and spawns it back into the world, at the same location it
+     * was when stored.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param entityId
+     * The unique ID of the stored entity. Use the value returned
+     * by {@link BlockEntityStorageComponent.store} or the
+     * `uniqueId` property from {@link BlockEntityStorageInfo}.
+     * @returns
+     * The released {@link Entity}. The released entity receives a
+     * new runtime ID.
+     * @throws
+     * Throws if the entity ID is invalid or does not identify an
+     * entity stored by the current content pack, if the stored
+     * entity cannot be loaded or spawned, or if the block entity
+     * is invalid.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidBlockComponentError}
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    release(entityId: string): Entity;
+    /**
+     * @remarks
+     * Permanently removes a stored entity from the current content
+     * pack's storage without releasing it into the world. No
+     * entity, experience, or item drops are spawned.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param entityId
+     * The unique ID of an entity stored by the current content
+     * pack. Use the value returned by
+     * {@link BlockEntityStorageComponent.store} or the `uniqueId`
+     * property from {@link BlockEntityStorageInfo}.
+     * @throws
+     * Throws if the entity ID is invalid or does not identify an
+     * entity stored by the current content pack, if the block
+     * entity is invalid, or if the block's location is not loaded
+     * or is outside the world boundaries.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidBlockComponentError}
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    remove(entityId: string): void;
+    /**
+     * @remarks
+     * Returns the number of entities stored in this block's entity
+     * storage by the current content pack.
+     *
+     * @returns
+     * The number of entities stored by the current content pack.
+     * @throws
+     * Throws if the block entity is invalid or the block's
+     * location is not loaded or is outside the world boundaries.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidBlockComponentError}
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    size(): number;
+    /**
+     * @remarks
+     * Serializes and stores an entity in this block's entity
+     * storage. The entity is removed from the world after it is
+     * stored. Only non-player mob entities can be stored. Entities
+     * with passengers or that are passengers cannot be stored.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param entity
+     * The {@link Entity} to store.
+     * @returns
+     * The unique ID assigned to the stored entity. Keep this ID to
+     * release, transfer, or inspect the stored entity later.
+     * @throws
+     * Throws if the storage is full, the entity is already stored,
+     * the entity cannot be serialized, or the block entity is
+     * invalid.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidBlockComponentError}
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    store(entity: Entity): string;
+    /**
+     * @remarks
+     * Returns the total number of entities stored in this block's
+     * entity storage across all content packs.
+     *
+     * @returns
+     * The number of stored entities across all content packs.
+     * @throws
+     * Throws if the block entity is invalid or the block's
+     * location is not loaded or is outside the world boundaries.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidBlockComponentError}
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    totalSize(): number;
+    /**
+     * @remarks
+     * Moves a stored entity from this block's entity storage to
+     * the target block's entity storage without releasing it into
+     * the world.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param entityId
+     * The unique ID of the stored entity. Use the value returned
+     * by {@link BlockEntityStorageComponent.store} or the
+     * `uniqueId` property from {@link BlockEntityStorageInfo}.
+     * @param targetBlock
+     * The target {@link Block} with an entity storage component.
+     * The target block must be in the same dimension as this
+     * block.
+     * @throws
+     * Throws if the entity ID is invalid or not stored by the
+     * current content pack, if the target block is invalid, in
+     * another dimension, lacks entity storage, or is full, or if
+     * the source and target blocks are the same.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidBlockComponentError}
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    transfer(entityId: string, targetBlock: Block): void;
+}
+
+/**
+ * @beta
+ * Contains identifying information about an entity stored in a
+ * {@link BlockEntityStorageComponent}. Stored entities are not
+ * present in the world until they are released.
+ */
+export class BlockEntityStorageInfo {
+    private constructor();
+    /**
+     * @remarks
+     * The entity's definition ID, such as `minecraft:pig`.
+     *
+     */
+    readonly definitionId: string;
+    /**
+     * @remarks
+     * The unique ID of the stored entity. Use this ID with
+     * {@link BlockEntityStorageComponent.release} or
+     * {@link BlockEntityStorageComponent.transfer}.
+     *
+     */
+    readonly uniqueId: string;
+}
+
+/**
  * Contains information regarding an event that impacts a
  * specific block.
  */
@@ -5209,6 +6203,79 @@ export class BlockInventoryComponent extends BlockComponent {
 }
 
 /**
+ * @beta
+ * Represents the frame holding an item of a block in the
+ * world. You can replace the item, remove it, drop it into the
+ * world, or get and set its rotation.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class BlockItemFrameComponent extends BlockComponent {
+    private constructor();
+    static readonly componentId = 'minecraft:item_frame';
+    /**
+     * @remarks
+     * Removes the framed item and drops it into the world.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @throws This function can throw errors.
+     *
+     * {@link InvalidBlockComponentError}
+     */
+    dropFramedItem(): void;
+    /**
+     * @remarks
+     * Gets the item stack currently displayed in the frame.
+     *
+     * @returns
+     * The framed item stack, or undefined if the frame is empty.
+     * @throws This function can throw errors.
+     *
+     * {@link InvalidBlockComponentError}
+     */
+    getFramedItem(): ItemStack | undefined;
+    /**
+     * @remarks
+     * Gets the current rotation of the item frame.
+     *
+     * @returns
+     * The current {@link ItemFrameRotation} of the item frame.
+     * @throws This function can throw errors.
+     *
+     * {@link InvalidBlockComponentError}
+     */
+    getRotation(): ItemFrameRotation;
+    /**
+     * @remarks
+     * Sets or replaces the item displayed in the frame. Pass
+     * undefined to remove the item without dropping it.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param itemStack
+     * The item stack to display in the frame, or undefined to
+     * clear it without dropping it.
+     * @throws This function can throw errors.
+     *
+     * {@link InvalidBlockComponentError}
+     */
+    setFramedItem(itemStack?: ItemStack): void;
+    /**
+     * @remarks
+     * Sets the rotation of the item frame.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param rotation
+     * The {@link ItemFrameRotation} to apply to the item frame.
+     * @throws This function can throw errors.
+     *
+     * {@link InvalidBlockComponentError}
+     */
+    setRotation(rotation: ItemFrameRotation): void;
+}
+
+/**
  * A BlockLocationIterator returns the next block location of
  * the block volume across which it is iterating.
  * The BlockLocationIterator is used to abstract the shape of
@@ -5233,6 +6300,18 @@ export class BlockLocationIterator implements Iterable<Vector3> {
      *
      */
     [Symbol.iterator](): Iterator<Vector3>;
+    /**
+     * @beta
+     * @remarks
+     * Checks if the underlining block volume has been invalidated.
+     * Will return false if the block volume was modified between
+     * creating the iterator and iterating it, and true otherwise.
+     *
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.EngineError}
+     */
+    isValid(): boolean;
     /**
      * @remarks
      * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
@@ -5394,7 +6473,7 @@ export class BlockPermutation {
      * Gets a state for the permutation.
      *
      * @param stateName
-     * Name of the block state who's value is to be returned.
+     * Name of the block state whose value is to be returned.
      * @returns
      * Returns the state if the permutation has it, else
      * `undefined`.
@@ -5629,6 +6708,137 @@ export class BlockPrecipitationInteractionsComponent extends BlockComponent {
      * {@link LocationOutOfWorldBoundariesError}
      */
     obstructsRain(): boolean;
+}
+
+/**
+ * Represents a block component that provides access to recipe
+ * crafting.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class BlockRecipeCraftingComponent extends BlockComponent {
+    private constructor();
+    /**
+     * @remarks
+     * Returns an array of all players currently interacting with
+     * this block.
+     *
+     */
+    readonly players: Player[];
+    static readonly componentId = 'minecraft:recipe_crafting';
+    /**
+     * @remarks
+     * Gets the recipe crafting context for a player interacting
+     * with this block.
+     *
+     * @param player
+     * The player for whom to retrieve the crafting context.
+     * @returns
+     * The current recipe crafting context for the player, or
+     * undefined if the player isn't crafting.
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.EngineError}
+     *
+     * {@link InvalidEntityError}
+     */
+    getCraftingContext(player: Player): RecipeCraftingContext | undefined;
+}
+
+/**
+ * Represents a block component that provides access to recipe
+ * processing inputs and output.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class BlockRecipeProcessingComponent extends BlockComponent {
+    private constructor();
+    /**
+     * @remarks
+     * The number of addressable input slots for getInputItem,
+     * setInputItem, setInputSlotEnabled, and getInputSlotEnabled.
+     *
+     * @throws This property can throw when used.
+     *
+     * {@link InvalidBlockComponentError}
+     */
+    readonly inputSlotCount: number;
+    static readonly componentId = 'minecraft:recipe_processing';
+    /**
+     * @remarks
+     * Gets the item in the provided input slot.
+     *
+     * @param slot
+     * The zero-based input slot index.
+     * @returns
+     * The item stack in the input slot, or undefined if the slot
+     * is empty.
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.ArgumentOutOfBoundsError}
+     *
+     * {@link InvalidBlockComponentError}
+     */
+    getInputItem(slot: number): ItemStack | undefined;
+    /**
+     * @remarks
+     * Gets whether an input slot is enabled for recipe processing.
+     *
+     * @param slot
+     * The zero-based input slot index.
+     * @returns
+     * Whether the input slot is enabled.
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.ArgumentOutOfBoundsError}
+     *
+     * {@link InvalidBlockComponentError}
+     *
+     * {@link minecraftcommon.UnsupportedFunctionalityError}
+     */
+    getInputSlotEnabled(slot: number): boolean;
+    /**
+     * @remarks
+     * Gets the item produced by the current recipe processing
+     * inputs.
+     *
+     * @returns
+     * The output item stack, or undefined if the current inputs do
+     * not produce an item.
+     * @throws This function can throw errors.
+     *
+     * {@link InvalidBlockComponentError}
+     */
+    getOutputItem(): ItemStack | undefined;
+    /**
+     * @remarks
+     * Sets or clears an item in an input slot.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param slot
+     * The zero-based input slot index.
+     * @param item
+     * The item stack to place in the slot, or undefined to clear
+     * the slot.
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.ArgumentOutOfBoundsError}
+     *
+     * {@link InvalidBlockComponentError}
+     */
+    setInputItem(slot: number, item?: ItemStack): void;
+    /**
+     * @remarks
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.ArgumentOutOfBoundsError}
+     *
+     * {@link InvalidBlockComponentError}
+     *
+     * {@link minecraftcommon.UnsupportedFunctionalityError}
+     */
+    setInputSlotEnabled(slot: number, enabled: boolean): void;
 }
 
 /**
@@ -6054,6 +7264,48 @@ export class BlockTypes {
 }
 
 /**
+ * Represents the vibration properties of a block with a
+ * 'minecraft:vibration_properties' component.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class BlockVibrationPropertiesComponent extends BlockComponent {
+    private constructor();
+    static readonly componentId = 'minecraft:vibration_properties';
+    /**
+     * @remarks
+     * Gets whether this block can dampen vibrations. Vibrations
+     * that occur on this block will be discarded by this block if
+     * it can dampen vibrations. Returns false when the block does
+     * not define a 'minecraft:vibration_properties' component.
+     *
+     * @returns
+     * Whether this block can dampen vibrations.
+     * @throws This function can throw errors.
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    getCanDampenVibrations(): boolean;
+    /**
+     * @remarks
+     * Gets whether this block can occlude vibrations. Vibrations
+     * that pass through this block will be discarded if this block
+     * can occlude vibrations. Returns false when the block does
+     * not define a 'minecraft:vibration_properties' component.
+     *
+     * @returns
+     * Whether this block can occlude vibrations.
+     * @throws This function can throw errors.
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    getCanOccludeVibrations(): boolean;
+}
+
+/**
  * A BlockVolume is a simple interface to an object which
  * represents a 3D rectangle of a given size (in blocks) at a
  * world block location.
@@ -6148,6 +7400,15 @@ export class BlockVolumeBase {
      *
      */
     getBlockLocationIterator(): BlockLocationIterator;
+    /**
+     * @beta
+     * @remarks
+     * Return a {@link BlockBoundingBox} object which represents
+     * the validated min and max coordinates of the volume
+     *
+     * @throws This function can throw errors.
+     */
+    getBoundingBox(): BlockBoundingBox;
     /**
      * @remarks
      * Return the capacity (volume) of the BlockVolume (W*D*H)
@@ -6420,6 +7681,23 @@ export class Camera {
             | CameraTargetOptions,
     ): void;
     /**
+     * @beta
+     * @remarks
+     * Sets the current active camera with easing.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param cameraPreset
+     * Identifier of a camera preset file defined within JSON.
+     * @param easeOptions
+     * Options to ease the camera from the previous camera to the
+     * current one.
+     * @throws
+     * Throws when easing to minecraft:first_person presets
+     * currently without the experimental cameras toggle enabled.
+     */
+    setCameraWithEase(cameraPreset: string, easeOptions: EaseOptions): void;
+    /**
      * @remarks
      * Sets the current active camera for the specified player and
      * resets the position and rotation to the values defined in
@@ -6454,6 +7732,37 @@ export class Camera {
 }
 
 /**
+ * @beta
+ * Loot item function that will try to copy the block entity
+ * data from the destroyed block to the dropped item.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class CarryOverBlockEntityDataFunction extends LootItemFunction {
+    private constructor();
+    /**
+     * @remarks
+     * If true, and if the block entity had dynamic_properties, the
+     * function will copy the dynamic properties from the block
+     * entity to the dropped item.
+     *
+     */
+    readonly dynamicProperties: boolean;
+    /**
+     * @remarks
+     * If true, and if the block entity supports entity storage,
+     * the function will copy the stored entities from the block
+     * entity to the dropped item without releasing them. Placing
+     * the item restores the stored entities if the placed block
+     * supports entity storage. In loot table JSON, the optional
+     * entity_storage Boolean field defaults to false and is
+     * independent of dynamic_properties. Requires the Upcoming
+     * Creator Features experiment.
+     *
+     */
+    readonly entityStorage: boolean;
+}
+
+/**
  * CatmullRom spline creation.
  */
 export class CatmullRomSpline {
@@ -6465,6 +7774,165 @@ export class CatmullRomSpline {
      *
      */
     controlPoints: Vector3[];
+}
+
+/**
+ * @beta
+ * An event that fires as players enter chat messages.
+ */
+export class ChatSendAfterEvent {
+    private constructor();
+    /**
+     * @remarks
+     * Message that is being broadcast.
+     *
+     */
+    readonly message: string;
+    /**
+     * @remarks
+     * Player that sent the chat message.
+     *
+     */
+    readonly sender: Player;
+    /**
+     * @remarks
+     * Optional list of players that will receive this message. If
+     * defined, this message is directly targeted to one or more
+     * players (i.e., is not broadcast.)
+     *
+     */
+    readonly targets?: Player[];
+}
+
+/**
+ * @beta
+ * Manages callbacks that are connected to chat messages being
+ * sent.
+ */
+export class ChatSendAfterEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a callback that will be called when new chat messages
+     * are sent.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     */
+    subscribe(callback: (arg0: ChatSendAfterEvent) => void): (arg0: ChatSendAfterEvent) => void;
+    /**
+     * @remarks
+     * Removes a callback from being called when new chat messages
+     * are sent.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     */
+    unsubscribe(callback: (arg0: ChatSendAfterEvent) => void): void;
+}
+
+/**
+ * @beta
+ * An event that fires as players enter chat messages.
+ */
+export class ChatSendBeforeEvent {
+    private constructor();
+    /**
+     * @remarks
+     * If set to true in a beforeChat event handler, this message
+     * is not broadcast out.
+     *
+     */
+    cancel: boolean;
+    /**
+     * @remarks
+     * Message that is being broadcast.
+     *
+     */
+    readonly message: string;
+    /**
+     * @remarks
+     * Player that sent the chat message.
+     *
+     */
+    readonly sender: Player;
+    /**
+     * @remarks
+     * Optional list of players that will receive this message. If
+     * defined, this message is directly targeted to one or more
+     * players (i.e., is not broadcast). This list can be modified
+     * to change the message recipients.
+     *
+     */
+    targets?: Player[];
+}
+
+/**
+ * @beta
+ * Manages callbacks that are connected to an event that fires
+ * before chat messages are sent.
+ * @example customCommand.ts
+ * ```typescript
+ * import { world, DimensionLocation } from '@minecraft/server';
+ *
+ * function customCommand(targetLocation: DimensionLocation) {
+ *   const chatCallback = world.beforeEvents.chatSend.subscribe(eventData => {
+ *     if (eventData.message.includes('cancel')) {
+ *       // Cancel event if the message contains "cancel"
+ *       eventData.cancel = true;
+ *     } else {
+ *       const args = eventData.message.split(' ');
+ *
+ *       if (args.length > 0) {
+ *         switch (args[0].toLowerCase()) {
+ *           case 'echo':
+ *             // Send a modified version of chat message
+ *             world.sendMessage(`Echo '${eventData.message.substring(4).trim()}'`);
+ *             break;
+ *           case 'help':
+ *             world.sendMessage(`Available commands: echo <message>`);
+ *             break;
+ *         }
+ *       }
+ *     }
+ *   });
+ * }
+ * ```
+ */
+export class ChatSendBeforeEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a callback that will be called before new chat messages
+     * are sent.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * This closure is called with restricted-execution privilege.
+     * @returns
+     * Closure that is called with restricted-execution privilege.
+     */
+    subscribe(callback: (arg0: ChatSendBeforeEvent) => void): (arg0: ChatSendBeforeEvent) => void;
+    /**
+     * @remarks
+     * Removes a callback from being called before new chat
+     * messages are sent.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * This closure is called with restricted-execution privilege.
+     */
+    unsubscribe(callback: (arg0: ChatSendBeforeEvent) => void): void;
 }
 
 /**
@@ -6675,7 +8143,9 @@ export class Container {
      *
      * @param itemStack
      * The stack of items to add.
-     * @throws This function can throw errors.
+     * @throws
+     * Won't throw {@link ContainerRules} error for over weight
+     * limit but will instead add items up to the weight limit.
      *
      * {@link ContainerRulesError}
      *
@@ -6913,6 +8383,8 @@ export class Container {
      * @throws
      * Throws if either this container or `toContainer` are invalid
      * or if the `fromSlot` or `toSlot` indices out of bounds.
+     * Won't throw {@link ContainerRules} error for over weight
+     * limit but will instead add items up to the weight limit.
      *
      * {@link ContainerRulesError}
      *
@@ -7398,6 +8870,8 @@ export class CustomCommandRegistry {
      * {@link minecraftcommon.EngineError}
      *
      * {@link NamespaceNameError}
+     *
+     * {@link RawMessageError}
      */
     registerCommand(
         customCommand: CustomCommand,
@@ -7418,6 +8892,8 @@ export class CustomCommandRegistry {
      * {@link minecraftcommon.EngineError}
      *
      * {@link NamespaceNameError}
+     *
+     * {@link RawMessageError}
      */
     registerEnum(name: string, values: string[]): void;
 }
@@ -7539,6 +9015,14 @@ export class Dimension {
      *
      */
     readonly localizationKey: string;
+    /**
+     * @remarks
+     * Provides access to point-of-interest (POI) managers for this
+     * dimension. This property is available only when the POI
+     * experiment is enabled.
+     *
+     */
+    readonly poiManager: PoiManager;
     /**
      * @remarks
      * Calculates the location of the closest biome of a particular
@@ -7812,7 +9296,7 @@ export class Dimension {
      * The options to decide if a block is a valid result.
      * @throws This function can throw errors.
      */
-    getBlockAbove(location: Vector3, options?: BlockRaycastOptions): Block | undefined;
+    getBlockAbove(location: Vector3, options?: BlockSearchOptions): Block | undefined;
     /**
      * @remarks
      * Gets the first block found below a given block location
@@ -7825,7 +9309,7 @@ export class Dimension {
      * The options to decide if a block is a valid result.
      * @throws This function can throw errors.
      */
-    getBlockBelow(location: Vector3, options?: BlockRaycastOptions): Block | undefined;
+    getBlockBelow(location: Vector3, options?: BlockSearchOptions): Block | undefined;
     /**
      * @remarks
      * Gets the first block that intersects with a vector emanating
@@ -7842,10 +9326,14 @@ export class Dimension {
     getBlockFromRay(location: Vector3, direction: Vector3, options?: BlockRaycastOptions): BlockRaycastHit | undefined;
     /**
      * @remarks
-     * Gets all the blocks in a volume that satisfy the filter.
+     * Gets all the blocks in a volume that satisfy the block query
+     * options.
      *
      * @param volume
      * Volume of blocks that will be checked.
+     * @param options
+     * Block query options including filter criteria and optional
+     * closest/farthest distance sorting from a location.
      * @param allowUnloadedChunks
      * If set to true will suppress the UnloadedChunksError if some
      * or all of the block volume is outside of the loaded chunks.
@@ -7854,7 +9342,7 @@ export class Dimension {
      * Defaults to: false
      * @returns
      * Returns the ListBlockVolume that contains all the block
-     * locations that satisfied the block filter.
+     * locations that satisfied the block query options.
      * @throws This function can throw errors.
      *
      * {@link minecraftcommon.ArgumentOutOfBoundsError}
@@ -7980,6 +9468,26 @@ export class Dimension {
      */
     getEntitiesFromRay(location: Vector3, direction: Vector3, options?: EntityRaycastOptions): EntityRaycastHit[];
     /**
+     * @beta
+     * @remarks
+     * Returns a vector of generated structures that contain the
+     * specified location (ex: Pillager Outpost, Mineshaft, etc.).
+     * The vector will be empty if no structures are found.
+     *
+     * @param location
+     * Location at which to check for structures.
+     * @throws
+     * An error will be thrown if the location is out of world
+     * bounds.
+     * An error will be thrown if the location is in an unloaded
+     * chunk.
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    getGeneratedStructures(location: Vector3): (minecraftvanilladata.MinecraftFeatureTypes | string)[];
+    /**
      * @remarks
      * Returns the total brightness level of light shining on a
      * certain block position.
@@ -8040,6 +9548,16 @@ export class Dimension {
      * @throws This function can throw errors.
      */
     getTopmostBlock(locationXZ: VectorXZ, minHeight?: number): Block | undefined;
+    /**
+     * @beta
+     * @remarks
+     * Returns the current weather.
+     *
+     * @returns
+     * Returns a WeatherType that explains the broad category of
+     * weather that is currently going on.
+     */
+    getWeather(): WeatherType;
     /**
      * @remarks
      * Returns true if the chunk at the given location is loaded
@@ -8123,7 +9641,7 @@ export class Dimension {
      *
      * {@link minecraftcommon.PropertyOutOfBoundsError}
      */
-    playSound(soundId: string, location: Vector3, soundOptions?: WorldSoundOptions): SoundInstance;
+    playSound(soundId: string, location: Entity | Vector3, soundOptions?: WorldSoundOptions): SoundInstance;
     /**
      * @remarks
      * Runs a command synchronously using the context of the
@@ -8285,7 +9803,11 @@ export class Dimension {
      * }
      * ```
      */
-    spawnEntity(identifier: EntityType | string, location: Vector3, options?: SpawnEntityOptions): Entity;
+    spawnEntity<T = never>(
+        identifier: EntityIdentifierType<NoInfer<T>>,
+        location: Vector3,
+        options?: SpawnEntityOptions,
+    ): Entity;
     /**
      * @remarks
      * Creates a new item stack as an entity at the specified
@@ -8399,6 +9921,26 @@ export class Dimension {
      * {@link LocationOutOfWorldBoundariesError}
      */
     spawnXp(location: Vector3, amount: number): void;
+    /**
+     * @beta
+     * @remarks
+     * Stops all sounds from playing for all players.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     */
+    stopAllSounds(): void;
+    /**
+     * @beta
+     * @remarks
+     * Stops a sound from playing for all players.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param soundId
+     * Identifier of the sound.
+     */
+    stopSound(soundId: string): void;
 }
 
 /**
@@ -8884,6 +10426,16 @@ export class Entity {
      */
     readonly isOnGround: boolean;
     /**
+     * @beta
+     * @remarks
+     * Returns true if the entity is a passenger of a block.
+     *
+     * @throws This property can throw when used.
+     *
+     * {@link InvalidEntityError}
+     */
+    readonly isPassengerOfBlock: boolean;
+    /**
      * @remarks
      * If true, the entity is currently sleeping.
      *
@@ -8982,6 +10534,18 @@ export class Entity {
      *
      */
     readonly scoreboardIdentity?: ScoreboardIdentity;
+    /**
+     * @beta
+     * @remarks
+     * Retrieves or sets an entity that is used as the target of
+     * AI-related behaviors, like attacking. If the entity
+     * currently has no target returns undefined.
+     *
+     * @throws This property can throw when used.
+     *
+     * {@link InvalidEntityError}
+     */
+    readonly target?: Entity;
     /**
      * @remarks
      * Identifier of the type of the entity - for example,
@@ -9912,6 +11476,47 @@ export class Entity {
      */
     setRotation(rotation: Vector2): void;
     /**
+     * @beta
+     * @remarks
+     * Starts the entity as being a passenger of a block with the
+     * specified configuration.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param blockPosition
+     * The integer block position to ride.
+     * @param offset
+     * The offset from the block position.
+     * @param rotation
+     * The rotation of the passenger on the block.
+     * @param rotationLimit
+     * The maximum rotation range of the passenger on the block.
+     * @param emote
+     * The pose of the passenger on the block.
+     * @throws This function can throw errors.
+     *
+     * {@link InvalidEntityError}
+     */
+    startPassengerOfBlock(
+        blockPosition: Vector3,
+        offset: Vector3,
+        rotation: number,
+        rotationLimit: number,
+        emote: PassengerOfBlockEmoteType,
+    ): void;
+    /**
+     * @beta
+     * @remarks
+     * Stops the entity from being a passenger of a block.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @throws This function can throw errors.
+     *
+     * {@link InvalidEntityError}
+     */
+    stopPassengerOfBlock(): void;
+    /**
      * @remarks
      * Teleports the selected entity to a new location
      *
@@ -10227,6 +11832,18 @@ export class EntityBaseMovementComponent extends EntityComponent {
 export class EntityBreathableComponent extends EntityComponent {
     private constructor();
     /**
+     * @beta
+     * @remarks
+     * The current air supply of the entity.
+     *
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     * @throws
+     * Will throw an error if the air supply is out of bounds
+     * [suffocationTime, maxAirSupply].
+     */
+    airSupply: number;
+    /**
      * @remarks
      * If true, this entity can breathe in air.
      *
@@ -10254,6 +11871,14 @@ export class EntityBreathableComponent extends EntityComponent {
      * @throws This property can throw when used.
      */
     readonly breathesWater: boolean;
+    /**
+     * @beta
+     * @remarks
+     * If true, the entity is able to breathe.
+     *
+     * @throws This property can throw when used.
+     */
+    readonly canBreathe: boolean;
     /**
      * @remarks
      * If true, this entity will have visible bubbles while in
@@ -12225,6 +13850,42 @@ export class EntityNavigationWalkComponent extends EntityNavigationComponent {
 }
 
 /**
+ * @beta
+ * Adds NPC capabilities to an entity such as custom skin,
+ * name, and dialogue interactions.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class EntityNpcComponent extends EntityComponent {
+    private constructor();
+    /**
+     * @remarks
+     * The DialogueScene that is opened when players first interact
+     * with the NPC.
+     *
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     */
+    defaultScene: string;
+    /**
+     * @remarks
+     * The name of the NPC as it is displayed to players.
+     *
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     */
+    name: string;
+    /**
+     * @remarks
+     * The index of the skin the NPC will use.
+     *
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     */
+    skinIndex: number;
+    static readonly componentId = 'minecraft:npc';
+}
+
+/**
  * When present on an entity, this entity is on fire.
  * @example setOnFire.ts
  * ```typescript
@@ -13282,7 +14943,7 @@ export class EntityTypes {
      * Retrieves an entity type using a string-based identifier.
      *
      */
-    static get(identifier: string): EntityType | undefined;
+    static get<T = never>(identifier: EntityIdentifierType<NoInfer<T>>): EntityType | undefined;
     /**
      * @remarks
      * Retrieves a set of all entity types within this world.
@@ -14008,6 +15669,13 @@ export class GameRules {
      */
     playersSleepingPercentage: number;
     /**
+     * @beta
+     * @remarks
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     */
+    playerWaypoints: PlayerWaypointsMode;
+    /**
      * @remarks
      * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
      *
@@ -14170,7 +15838,7 @@ export class ISerializable {
 // @ts-ignore Class inheritance allowed for native defined classes
 export class ItemBlockDynamicPropertiesComponent extends ItemComponent {
     private constructor();
-    static readonly componentId = 'minecraft:block_actor_dynamic_properties';
+    static readonly componentId = 'minecraft:block_dynamic_properties';
     /**
      * @remarks
      * Returns a DynamicProperty that was stored with the provided
@@ -14214,6 +15882,176 @@ export class ItemBlockDynamicPropertiesComponent extends ItemComponent {
      * {@link InvalidItemStackError}
      */
     totalByteCount(): number;
+}
+
+/**
+ * @beta
+ * Stores serialized non-player mobs on an item stack. Each
+ * calling behavior pack can only access its manifest UUID
+ * bucket, except for totalSize, which counts entities across
+ * all packs. All buckets share a four-entity limit. Stored
+ * entities can be permanently removed without spawning them.
+ * Available on item stacks even when empty. Destroying the
+ * item discards its storage without spawning entities. Data is
+ * compatible with entity-storage block carry-over and
+ * placement.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class ItemBlockEntityStorageComponent extends ItemComponent {
+    private constructor();
+    static readonly componentId = 'minecraft:block_entity_storage';
+    /**
+     * @remarks
+     * Inspects the serialized entities in the calling pack's
+     * manifest UUID bucket without loading or spawning them.
+     *
+     * @returns
+     * Stored entity IDs and definition IDs, or an empty array for
+     * an empty bucket.
+     * @throws
+     * Throws if the item is invalid or its entity-storage format
+     * is unsupported.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidItemStackError}
+     */
+    getEntities(): BlockEntityStorageInfo[];
+    /**
+     * @remarks
+     * Releases a stored mob at the supplied dimension and world
+     * position. Does not require a block target. The serialized
+     * position is replaced before the actor is loaded. Removes the
+     * entry from this item after spawning it.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param entityId
+     * A stored entity ID in the calling pack's bucket.
+     * @param location
+     * The target DimensionLocation. Must be finite, within world
+     * bounds, and in a loaded, ticking chunk.
+     * @returns
+     * The spawned entity.
+     * @throws
+     * Throws for an invalid item, ID, dimension, or location, a
+     * missing entity, or a load or spawn failure. Failed releases
+     * preserve serialized storage.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidItemStackError}
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    release(entityId: string, location: DimensionLocation): Entity;
+    /**
+     * @remarks
+     * Permanently removes a stored entity from the calling pack's
+     * bucket without releasing it into the world. No entity,
+     * experience, or item drops are spawned. The removal is saved
+     * to the item stack.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param entityId
+     * A stored entity ID in the calling pack's bucket.
+     * @throws
+     * Throws if the item stack or entity ID is invalid, or the
+     * entity is not stored by the calling pack. Failed removals
+     * preserve serialized storage.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidItemStackError}
+     */
+    remove(entityId: string): void;
+    /**
+     * @remarks
+     * Returns the number of serialized entities in the calling
+     * pack's manifest UUID bucket.
+     *
+     * @returns
+     * The number of entities in this pack's bucket, or zero if
+     * empty.
+     * @throws
+     * Throws if the item is invalid or its entity-storage format
+     * is unsupported.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidItemStackError}
+     */
+    size(): number;
+    /**
+     * @remarks
+     * Serializes and despawns a non-player mob into the calling
+     * pack's item storage. Mounted entities and entities with
+     * passengers cannot be stored.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param entity
+     * The live mob to store.
+     * @returns
+     * The stored entity ID, used for inspection, release, or
+     * transfer.
+     * @throws
+     * Throws if the item or entity is invalid, storage is full,
+     * the entity is already stored, serialization fails, or the
+     * entity is not allowed. Rejected entities remain in the
+     * world.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidItemStackError}
+     */
+    store(entity: Entity): string;
+    /**
+     * @remarks
+     * Returns the total number of entities stored on this item
+     * stack across all content packs.
+     *
+     * @returns
+     * The number of stored entities across all content packs.
+     * @throws
+     * Throws if the item stack is invalid.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidItemStackError}
+     */
+    totalSize(): number;
+    /**
+     * @remarks
+     * Moves serialized ownership from the calling pack's item
+     * bucket into the same bucket of a block's entity-storage
+     * without loading or spawning the entity. The target can be in
+     * any dimension and must have entity storage.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param entityId
+     * A stored entity ID in the calling pack's bucket.
+     * @param targetBlock
+     * A loaded block with an entity-storage component and
+     * available capacity.
+     * @throws
+     * Throws for an invalid item, ID, or target, a missing entity,
+     * full target storage, or an ID already stored at the target.
+     * Failure preserves both owners.
+     *
+     * {@link Error}
+     *
+     * {@link InvalidItemStackError}
+     *
+     * {@link LocationInUnloadedChunkError}
+     *
+     * {@link LocationOutOfWorldBoundariesError}
+     */
+    transfer(entityId: string, targetBlock: Block): void;
 }
 
 /**
@@ -14671,6 +16509,34 @@ export class ItemComponentRegistry {
      * {@link NamespaceNameError}
      */
     registerCustomComponent(name: string, itemCustomComponent: ItemCustomComponent): void;
+}
+
+/**
+ * @beta
+ * Contains information about the release of an item being used
+ * through a custom item component.
+ */
+export class ItemComponentReleaseUseEvent {
+    private constructor();
+    /**
+     * @remarks
+     * The item stack that was released.
+     *
+     */
+    readonly itemStack: ItemStack;
+    /**
+     * @remarks
+     * The remaining use duration, in ticks, when the item was
+     * released.
+     *
+     */
+    readonly remainingUseDuration: number;
+    /**
+     * @remarks
+     * The player who released the item.
+     *
+     */
+    readonly source: Player;
 }
 
 /**
@@ -16925,6 +18791,33 @@ export class MatchToolCondition extends LootItemCondition {
 }
 
 /**
+ * @beta
+ * A specific currently-internal event used for passing
+ * messages from client to server.
+ */
+export class MessageReceiveAfterEvent {
+    private constructor();
+    /**
+     * @remarks
+     * The message identifier.
+     *
+     */
+    readonly id: string;
+    /**
+     * @remarks
+     * The message.
+     *
+     */
+    readonly message: string;
+    /**
+     * @remarks
+     * The player who sent the message.
+     *
+     */
+    readonly player: Player;
+}
+
+/**
  * Contains a set of additional variable values for further
  * defining how rendering and animations function.
  */
@@ -16990,6 +18883,49 @@ export class MolangVariableMap {
      * @throws This function can throw errors.
      */
     setVector3(variableName: string, vector: Vector3): void;
+}
+
+/**
+ * @beta
+ * Pack setting name and value that changed.
+ */
+export class PackSettingChangeAfterEvent {
+    private constructor();
+    /**
+     * @remarks
+     * The name of the setting.
+     *
+     */
+    readonly settingName: string;
+    /**
+     * @remarks
+     * The value of the setting.
+     *
+     */
+    readonly settingValue: string[] | boolean | number | string;
+}
+
+/**
+ * @beta
+ */
+export class PackSettingChangeAfterEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     */
+    subscribe(callback: (arg0: PackSettingChangeAfterEvent) => void): (arg0: PackSettingChangeAfterEvent) => void;
+    /**
+     * @remarks
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     */
+    unsubscribe(callback: (arg0: PackSettingChangeAfterEvent) => void): void;
 }
 
 /**
@@ -17160,6 +19096,63 @@ export class Player extends Entity {
      */
     readonly camera: Camera;
     /**
+     * @beta
+     * @remarks
+     * The player's chat display name, composed from
+     * {@link Player.chatNamePrefix} + {@link Player.name} +
+     * {@link Player.chatNameSuffix}. This is the name shown as the
+     * author of chat messages sent by this player. To change the
+     * name shown above the player's head, use
+     * {@link Entity.nameTag}.
+     *
+     * @throws This property can throw when used.
+     *
+     * {@link InvalidEntityError}
+     */
+    readonly chatDisplayName: string;
+    /**
+     * @beta
+     * @remarks
+     * An optional string that, when set, is prepended to the text
+     * of chat messages sent by this player. Useful for applying
+     * formatting or color codes to a player's messages (e.g., '§a'
+     * to make their messages green). Does not affect the player's
+     * name display - use {@link Player.chatNamePrefix} for the
+     * name shown in chat, or {@link Entity.nameTag} for the name
+     * above the player's head. Set to undefined to clear.
+     *
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     */
+    chatMessagePrefix?: string;
+    /**
+     * @beta
+     * @remarks
+     * An optional string that, when set, is prepended to the
+     * player's name in chat messages. Does not affect the name tag
+     * above the player's head or the player list - use
+     * {@link Entity.nameTag} for that. To prefix the message text
+     * itself, use {@link Player.chatMessagePrefix}. Set to
+     * undefined to clear.
+     *
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     */
+    chatNamePrefix?: string;
+    /**
+     * @beta
+     * @remarks
+     * An optional string that, when set, is appended to the
+     * player's name in chat messages. Does not affect the name tag
+     * above the player's head or the player list - use
+     * {@link Entity.nameTag} for that. See also
+     * {@link Player.chatNamePrefix}. Set to undefined to clear.
+     *
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     */
+    chatNameSuffix?: string;
+    /**
      * @remarks
      * Contains the player's device information.
      *
@@ -17263,6 +19256,19 @@ export class Player extends Entity {
      */
     readonly onScreenDisplay: ScreenDisplay;
     /**
+     * @beta
+     * @remarks
+     * An identifier that can be used to identify a player across
+     * sessions.
+     *
+     * @throws This property can throw when used.
+     *
+     * {@link minecraftcommon.EngineError}
+     *
+     * {@link InvalidEntityError}
+     */
+    readonly persistentId: string;
+    /**
      * @throws This property can throw when used.
      *
      * {@link InvalidEntityError}
@@ -17336,6 +19342,20 @@ export class Player extends Entity {
      */
     clearPropertyOverridesForEntity(targetEntity: Entity | string): void;
     /**
+     * @beta
+     * @remarks
+     * Eats an item, providing the item's hunger and saturation
+     * effects to the player. Can only be used on food items.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param itemStack
+     * The item to eat.
+     * @throws
+     * Throws if the item is not a food item.
+     */
+    eatItem(itemStack: ItemStack): void;
+    /**
      * @remarks
      * The player's aim-assist settings.
      *
@@ -17369,12 +19389,41 @@ export class Player extends Entity {
      */
     getItemCooldown(cooldownCategory: string): number;
     /**
+     * @beta
+     * @remarks
+     * Gets the player's ping in milliseconds.
+     *
+     * @returns
+     * The player's ping in milliseconds.
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.EngineError}
+     *
+     * {@link InvalidEntityError}
+     */
+    getPing(): number;
+    /**
      * @remarks
      * Gets the current spawn point of the player.
      *
      * @throws This function can throw errors.
      */
     getSpawnPoint(): DimensionLocation | undefined;
+    /**
+     * @beta
+     * @remarks
+     * Returns the split screen slot of the player.
+     *
+     * @returns
+     * The split screen slot of the player or undefined if the
+     * player is not in a split screen session.
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.EngineError}
+     *
+     * {@link InvalidEntityError}
+     */
+    getSplitScreenSlot(): PlayerSplitScreenSlot | undefined;
     /**
      * @remarks
      *  Gets the total experience of the Player.
@@ -17394,8 +19443,12 @@ export class Player extends Entity {
      * @param musicOptions
      * Additional options for the music track.
      * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.EngineError}
+     *
+     * {@link minecraftcommon.PropertyOutOfBoundsError}
      */
-    playMusic(trackId: string, musicOptions?: MusicOptions): void;
+    playMusic(trackId: SoundDefinition | string, musicOptions?: MusicOptions): SoundInstance | undefined;
     /**
      * @remarks
      * Plays a sound that only this particular player can hear.
@@ -17439,6 +19492,17 @@ export class Player extends Entity {
      * ```
      */
     playSound(soundId: SoundDefinition | string, soundOptions?: PlayerSoundOptions): SoundInstance;
+    /**
+     * @beta
+     * @remarks
+     * This is an internal-facing method for posting a system
+     * message to downstream clients.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @throws This function can throw errors.
+     */
+    postClientMessage(id: string, value: string): void;
     /**
      * @remarks
      * Queues an additional music track that only this particular
@@ -17715,6 +19779,18 @@ export class Player extends Entity {
      */
     startItemCooldown(cooldownCategory: string, tickDuration: number): void;
     /**
+     * @beta
+     * @remarks
+     * Stops all sounds from playing for this particular player.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @throws This function can throw errors.
+     *
+     * {@link InvalidEntityError}
+     */
+    stopAllSounds(): void;
+    /**
      * @remarks
      * Stops any music tracks from playing for this particular
      * player.
@@ -17724,6 +19800,20 @@ export class Player extends Entity {
      * @throws This function can throw errors.
      */
     stopMusic(): void;
+    /**
+     * @beta
+     * @remarks
+     * Stops a sound from playing for this particular player.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param soundId
+     * Identifier of the sound.
+     * @throws This function can throw errors.
+     *
+     * {@link InvalidEntityError}
+     */
+    stopSound(soundId: string): void;
 }
 
 /**
@@ -18033,6 +20123,70 @@ export class PlayerCancelBreakingBlockAfterEventSignal {
 }
 
 /**
+ * Contains information regarding a player crafting a recipe.
+ */
+export class PlayerCraftRecipeAfterEvent {
+    private constructor();
+    /**
+     * @remarks
+     * The block where the recipe was crafted, if applicable.
+     *
+     */
+    readonly block?: Block;
+    /**
+     * @remarks
+     * The item stack crafted by the player.
+     *
+     */
+    readonly itemStack?: ItemStack;
+    /**
+     * @remarks
+     * The player who crafted the recipe.
+     *
+     */
+    readonly player: Player;
+}
+
+/**
+ * Manages callbacks that are connected to when a player crafts
+ * a recipe.
+ */
+export class PlayerCraftRecipeAfterEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a callback that will be called when a player crafts a
+     * recipe.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * Function callback that is called when this event fires.
+     * @param options
+     * Additional filtering options for the event subscription.
+     */
+    subscribe(
+        callback: (arg0: PlayerCraftRecipeAfterEvent) => void,
+        options?: PlayerCraftRecipeEventOptions,
+    ): (arg0: PlayerCraftRecipeAfterEvent) => void;
+    /**
+     * @remarks
+     * Removes a callback from being called when a player crafts a
+     * recipe.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * The callback to remove from the event subscription.
+     */
+    unsubscribe(callback: (arg0: PlayerCraftRecipeAfterEvent) => void): void;
+}
+
+/**
  * Represents the players cursor inventory. Used when moving
  * items between between containers in the inventory UI. Not
  * used with touch controls.
@@ -18060,6 +20214,114 @@ export class PlayerCursorInventoryComponent extends EntityComponent {
 }
 
 /**
+ * Contains information about an item moved from a container to
+ * a player's cursor.
+ */
+export class PlayerCursorItemGrabAfterEvent {
+    private constructor();
+    /**
+     * @remarks
+     * The item stack moved to the player's cursor.
+     *
+     */
+    readonly item: ItemStack;
+    /**
+     * @remarks
+     * The player whose cursor item changed.
+     *
+     */
+    readonly player: Player;
+}
+
+/**
+ * Manages callbacks for items grabbed from a container to a
+ * player's cursor.
+ */
+export class PlayerCursorItemGrabAfterEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a callback that is called when a player grabs an item
+     * from a container to their cursor.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * The callback function invoked when the event fires.
+     */
+    subscribe(callback: (arg0: PlayerCursorItemGrabAfterEvent) => void): (arg0: PlayerCursorItemGrabAfterEvent) => void;
+    /**
+     * @remarks
+     * Removes a previously registered event callback.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * The callback function to remove.
+     */
+    unsubscribe(callback: (arg0: PlayerCursorItemGrabAfterEvent) => void): void;
+}
+
+/**
+ * Contains information about an item moved from a player's
+ * cursor to a container.
+ */
+export class PlayerCursorItemReleaseAfterEvent {
+    private constructor();
+    /**
+     * @remarks
+     * The item stack from the player's cursor.
+     *
+     */
+    readonly item: ItemStack;
+    /**
+     * @remarks
+     * The player whose cursor item changed.
+     *
+     */
+    readonly player: Player;
+}
+
+/**
+ * Manages callbacks for items released from a player's cursor
+ * to a container.
+ */
+export class PlayerCursorItemReleaseAfterEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a callback that is called when a player releases an
+     * item from their cursor to a container.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * The callback function invoked when the event fires.
+     */
+    subscribe(
+        callback: (arg0: PlayerCursorItemReleaseAfterEvent) => void,
+    ): (arg0: PlayerCursorItemReleaseAfterEvent) => void;
+    /**
+     * @remarks
+     * Removes a previously registered event callback.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * The callback function to remove.
+     */
+    unsubscribe(callback: (arg0: PlayerCursorItemReleaseAfterEvent) => void): void;
+}
+
+/**
  * Contains information related to changes to a player's
  * dimension having been changed.
  */
@@ -18083,6 +20345,14 @@ export class PlayerDimensionChangeAfterEvent {
      *
      */
     readonly player: Player;
+    /**
+     * @beta
+     * @remarks
+     * What caused the player to change dimensions, see
+     * {@link PlayerDimensionChangeSource}.
+     *
+     */
+    readonly source: PlayerDimensionChangeSource;
     /**
      * @remarks
      * The dimension that the player is changing to.
@@ -19084,6 +21354,88 @@ export class PlayerPlaceBlockAfterEventSignal {
 }
 
 /**
+ * @beta
+ * Contains information regarding an event before a player
+ * places a block.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class PlayerPlaceBlockBeforeEvent extends BlockEvent {
+    private constructor();
+    /**
+     * @remarks
+     * If set to true, cancels the block place event.
+     *
+     */
+    cancel: boolean;
+    /**
+     * @remarks
+     * The face of the block that the new block is being placed on.
+     *
+     */
+    readonly face: Direction;
+    /**
+     * @remarks
+     * Location relative to the bottom north-west corner of the
+     * block where the new block is being placed onto.
+     *
+     */
+    readonly faceLocation: Vector3;
+    /**
+     * @remarks
+     * The block permutation that will be placed if the event is
+     * not cancelled.
+     *
+     */
+    readonly permutationToPlace: BlockPermutation;
+    /**
+     * @remarks
+     * Player that is placing the block for this event.
+     *
+     */
+    readonly player: Player;
+}
+
+/**
+ * @beta
+ * Manages callbacks that are connected to before a block is
+ * placed by a player.
+ */
+export class PlayerPlaceBlockBeforeEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a callback that will be called before a block is placed
+     * by a player.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * This closure is called with restricted-execution privilege.
+     * @returns
+     * Closure that is called with restricted-execution privilege.
+     */
+    subscribe(
+        callback: (arg0: PlayerPlaceBlockBeforeEvent) => void,
+        options?: BlockEventOptions,
+    ): (arg0: PlayerPlaceBlockBeforeEvent) => void;
+    /**
+     * @remarks
+     * Removes a callback from being called before an block is
+     * placed by a player.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * This closure is called with restricted-execution privilege.
+     */
+    unsubscribe(callback: (arg0: PlayerPlaceBlockBeforeEvent) => void): void;
+}
+
+/**
  * An event that contains more information about a player
  * spawning.
  */
@@ -19270,6 +21622,80 @@ export class PlayerSwingStartAfterEventSignal {
 }
 
 /**
+ * @beta
+ * Contains information related to when a player successfully
+ * names an Entity with a named Name Tag item.
+ */
+export class PlayerUseNameTagAfterEvent {
+    private constructor();
+    /**
+     * @remarks
+     * The entity that was named by the player.
+     *
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     */
+    entityNamed: Entity;
+    /**
+     * @remarks
+     * The new name that the player has given to the entity.
+     *
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     */
+    newName: string;
+    /**
+     * @remarks
+     * Handle to the player that used the name tag.
+     *
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     */
+    player: Player;
+    /**
+     * @remarks
+     * The previous name of the entity before the player used the
+     * name tag. This will be undefined if the entity was not
+     * previously named.
+     *
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     */
+    previousName?: string;
+}
+
+/**
+ * @beta
+ * Manages callbacks that are connected to when a player
+ * successfully names an Entity with a named Name Tag item.
+ */
+export class PlayerUseNameTagAfterEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Subscribes the specified callback to a player use name tag
+     * after event.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     */
+    subscribe(callback: (arg0: PlayerUseNameTagAfterEvent) => void): (arg0: PlayerUseNameTagAfterEvent) => void;
+    /**
+     * @remarks
+     * Removes the specified callback from a player use name tag
+     * after event.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     */
+    unsubscribe(callback: (arg0: PlayerUseNameTagAfterEvent) => void): void;
+}
+
+/**
  * Waypoint that tracks a player's position. Extends
  * {@link EntityWaypoint} with additional player-specific
  * visibility rules such as hidden state and spectator mode.
@@ -19300,6 +21726,352 @@ export class PlayerWaypoint extends EntityWaypoint {
         playerRules: PlayerVisibilityRules,
         color?: RGB,
     );
+}
+
+/**
+ * Describes a block point-of-interest instance returned by a
+ * query.
+ */
+export class PoiBlockInstance {
+    private constructor();
+    /**
+     * @remarks
+     * Block position of this POI instance.
+     *
+     */
+    readonly position: Vector3;
+    /**
+     * @remarks
+     * Number of tickets currently available to be claimed from
+     * this POI instance.
+     *
+     */
+    readonly tickets: number;
+    /**
+     * @remarks
+     * Type of this POI instance.
+     *
+     */
+    readonly 'type': PoiBlockType;
+}
+
+/**
+ * Provides methods for querying and managing block-based
+ * points of interest in a dimension.
+ */
+export class PoiBlockManager {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a block point of interest at a position. This method is
+     * intended for temporary usage. Will be replaced when chunk is
+     * reloaded
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param position
+     * Block position at which to add the POI.
+     * @param poi
+     * POI type to add, specified by numeric type Id, type name, or
+     * POI type object.
+     */
+    addTemporary(position: Vector3, poi: PoiBlockType | string | number): void;
+    /**
+     * @remarks
+     * Gets the type of the block point of interest at a position.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param position
+     * Block position to inspect.
+     * @returns
+     * The POI type at the position, or undefined if no POI exists
+     * there.
+     */
+    at(position: Vector3): PoiBlockType | undefined;
+    /**
+     * @remarks
+     * Tests whether a block point of interest at a position
+     * matches a type filter.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param position
+     * Block position to inspect.
+     * @param filter
+     * Filter used to select the POI type. A callback receives the
+     * POI type and returns whether it matches; a name filter
+     * matches a type name; and a tag filter requires all specified
+     * tags.
+     * @returns
+     * True if a POI exists at the position and its type matches
+     * the filter; otherwise false.
+     */
+    exists(position: Vector3, filter: ((arg0: PoiBlockType) => boolean) | PoiNameFilter | PoiTagFilter): boolean;
+    /**
+     * @remarks
+     * Returns block points of interest that match the supplied
+     * type and occupancy filters within the specified distance of
+     * a location.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param filter
+     * Filter used to select POI types. A callback receives each
+     * POI type and returns whether it should be included; a name
+     * filter matches a type name; and a tag filter requires all
+     * specified tags.
+     * @param center
+     * Center of the search.
+     * @param blockRadius
+     * Maximum three-dimensional distance from the center, in
+     * blocks.
+     * @param occupancyFilter
+     * Optional filter applied to the occupancy state of matching
+     * POIs. If omitted, POIs in any occupancy state are returned.
+     * @returns
+     * The matching POI instances within range. The result order is
+     * not guaranteed.
+     */
+    getInRange(
+        filter: ((arg0: PoiBlockType) => boolean) | PoiNameFilter | PoiTagFilter,
+        center: Vector3,
+        blockRadius: number,
+        occupancyFilter?: PoiBlockOccupancyFilter,
+    ): PoiBlockInstance[];
+    /**
+     * @remarks
+     * Returns block points of interest that match the supplied
+     * type and occupancy filters within an axis-aligned square
+     * centered on the specified location, sorted from nearest to
+     * farthest.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param filter
+     * Filter used to select POI types. A callback receives each
+     * POI type and returns whether it should be included; a name
+     * filter matches a type name; and a tag filter requires all
+     * specified tags.
+     * @param center
+     * Center of the search and the location from which distances
+     * are calculated.
+     * @param blockRadius
+     * Maximum three-dimensional distance from the center, in
+     * blocks.
+     * @param occupancyFilter
+     * Optional filter applied to the occupancy state of matching
+     * POIs. If omitted, POIs in any occupancy state are returned.
+     * @returns
+     * The matching POI instances and their squared distances from
+     * the center, sorted in ascending distance order.
+     */
+    getInRangeSorted(
+        filter: ((arg0: PoiBlockType) => boolean) | PoiNameFilter | PoiTagFilter,
+        center: Vector3,
+        blockRadius: number,
+        occupancyFilter?: PoiBlockOccupancyFilter,
+    ): PoiDistancePair[];
+    /**
+     * @remarks
+     * Returns block points of interest that match the supplied
+     * type and occupancy filters within an axis-aligned square
+     * centered on the specified location.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param filter
+     * Filter used to select POI types. A callback receives each
+     * POI type and returns whether it should be included; a name
+     * filter matches a type name; and a tag filter requires all
+     * specified tags.
+     * @param center
+     * Center of the search volume.
+     * @param blockRadius
+     * Half-size of the search volume, in blocks, along each axis.
+     * @param occupancyFilter
+     * Optional filter applied to the occupancy state of matching
+     * POIs. If omitted, POIs in any occupancy state are returned.
+     * @returns
+     * The matching POI instances in the search volume.
+     */
+    getInSquare(
+        filter: ((arg0: PoiBlockType) => boolean) | PoiNameFilter | PoiTagFilter,
+        center: Vector3,
+        blockRadius: number,
+        occupancyFilter?: PoiBlockOccupancyFilter,
+    ): PoiBlockInstance[];
+    /**
+     * @remarks
+     * Releases one previously claimed ticket at a block point of
+     * interest.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param center
+     * Block position of the POI whose ticket should be released.
+     * @returns
+     * True if a ticket was released; false if no POI exists at the
+     * position or the POI has no claimed tickets.
+     */
+    release(center: Vector3): boolean;
+    /**
+     * @remarks
+     * Claims one available ticket from a matching block point of
+     * interest within range.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param filter
+     * Filter used to select the POI type to claim. A callback
+     * receives each POI type and returns whether it should be
+     * included; a name filter matches a type name; and a tag
+     * filter requires all specified tags.
+     * @param center
+     * Center of the search.
+     * @param blockRadius
+     * Maximum three-dimensional distance from the center, in
+     * blocks.
+     * @returns
+     * The block position of the claimed POI, or undefined if no
+     * matching POI has an available ticket.
+     */
+    take(
+        filter: ((arg0: PoiBlockType) => boolean) | PoiNameFilter | PoiTagFilter,
+        center: Vector3,
+        blockRadius: number,
+    ): Vector3 | undefined;
+}
+
+/**
+ * Describes a block point-of-interest type.
+ */
+export class PoiBlockType {
+    private constructor();
+    /**
+     * @remarks
+     * Numeric identifier of this POI type.
+     *
+     */
+    readonly id: number;
+    /**
+     * @remarks
+     * Namespaced identifier of this POI type.
+     *
+     */
+    readonly name: string;
+    /**
+     * @remarks
+     * Maximum number of tickets that can be claimed from each POI
+     * instance of this type.
+     *
+     */
+    readonly tickets: number;
+    /**
+     * @remarks
+     * Maximum range, in blocks, at which this POI type is
+     * considered usable.
+     *
+     */
+    readonly usableRange: number;
+    /**
+     * @remarks
+     * Tests whether this object and another object describe the
+     * same POI type.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param other
+     * POI type to compare with this type.
+     * @returns
+     * True if both objects describe the same POI type; otherwise
+     * false.
+     */
+    equals(other: PoiBlockType): boolean;
+    /**
+     * @remarks
+     * Tests whether the type has the provided tag attribute
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param tag
+     * POI tag to check.
+     * @returns
+     * True if the POI conatains the tag; otherwise false.
+     */
+    hasTag(tag: string): boolean;
+}
+
+/**
+ * Provides access to point-of-interest (POI) data in a
+ * dimension.
+ */
+export class PoiManager {
+    private constructor();
+    /**
+     * @remarks
+     * Provides access to block-based points of interest in the
+     * dimension.
+     *
+     */
+    readonly blocks: PoiBlockManager;
+}
+
+/**
+ * @beta
+ * Contains information about a successfully activated Nether
+ * portal, including its dimension, ignition location, and
+ * initiating player (when known).
+ */
+export class PortalActivateAfterEvent {
+    private constructor();
+    /**
+     * @remarks
+     * The dimension in which the portal was activated, not its
+     * destination dimension.
+     *
+     */
+    readonly dimension: Dimension;
+    /**
+     * @remarks
+     * The coordinates of the ignition position used to activate
+     * the portal. This is not necessarily the center or corner of
+     * the portal.
+     *
+     */
+    readonly location: Vector3;
+    /**
+     * @remarks
+     * The player who directly activated the portal using an item,
+     * if known. Undefined for fire-based activation without a
+     * known initiating player, including dispenser-fired fire
+     * charges. Nearby players are not used for attribution.
+     *
+     */
+    readonly player?: Player;
+}
+
+/**
+ * @beta
+ */
+export class PortalActivateAfterEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     */
+    subscribe(callback: (arg0: PortalActivateAfterEvent) => void): (arg0: PortalActivateAfterEvent) => void;
+    /**
+     * @remarks
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     */
+    unsubscribe(callback: (arg0: PortalActivateAfterEvent) => void): void;
 }
 
 /**
@@ -19384,10 +22156,10 @@ export class Potions {
      *
      * {@link InvalidPotionEffectTypeError}
      */
-    static resolve(
-        potionEffectType: PotionEffectType | string,
-        potionDeliveryType: PotionDeliveryType | string,
-    ): ItemStack;
+    static resolve<
+        T extends string = minecraftvanilladata.MinecraftPotionEffectTypes,
+        U extends string = minecraftvanilladata.MinecraftPotionDeliveryTypes,
+    >(potionEffectType: PotionEffectType | T, potionDeliveryType: PotionDeliveryType | U): ItemStack;
 }
 
 /**
@@ -19524,6 +22296,15 @@ export class PrimitiveShape {
     color: RGBA;
     /**
      * @remarks
+     * Defaults to true. If set to true, we default to being
+     * visible to all players if visibleTo is empty - hiddenFrom
+     * still applies afterwards. If set to false, we default to
+     * hiding the shape from all players if visibleTo is empty.
+     *
+     */
+    defaultVisibleToAll: boolean;
+    /**
+     * @remarks
      * The dimension the shape is visible within. If the dimension
      * is undefined, it will display in all dimensions.
      *
@@ -19536,6 +22317,14 @@ export class PrimitiveShape {
      *
      */
     readonly hasDuration: boolean;
+    /**
+     * @remarks
+     * The list of players that this shape will be hidden from. If
+     * a player is listed in both this and visibleTo, this takes
+     * priority (it will be hidden from the player).
+     *
+     */
+    hiddenFrom: Player[];
     /**
      * @remarks
      * The location of the shape.
@@ -19923,6 +22712,103 @@ export class RandomRegionalDifficultyChanceCondition extends LootItemCondition {
      *
      */
     readonly maxChance: number;
+}
+
+/**
+ * Provides access to the slots and recipe of a players active
+ * crafting UI ie. stonecutter.
+ */
+export class RecipeCraftingContext {
+    private constructor();
+    /**
+     * @remarks
+     * The amount of addressable input slots for getInputItem and
+     * setInputItem.
+     *
+     * @throws This property can throw when used.
+     *
+     * {@link minecraftcommon.EngineError}
+     */
+    readonly inputSlotCount: number;
+    /**
+     * @remarks
+     * Whether this recipe crafting context is valid. Invalidates
+     * when the player closes the crafting UI or leaves.
+     *
+     */
+    readonly isValid: boolean;
+    /**
+     * @remarks
+     * The identifiers of the recipes that are valid for the
+     * current input items.
+     *
+     * @throws This property can throw when used.
+     *
+     * {@link minecraftcommon.EngineError}
+     */
+    readonly validRecipes: string[];
+    /**
+     * @remarks
+     * Gets the item in the provided input slot.
+     *
+     * @param slot
+     * The zero-based input slot index.
+     * @returns
+     * The item stack in the input slot, or undefined if the slot
+     * is empty.
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.ArgumentOutOfBoundsError}
+     *
+     * {@link minecraftcommon.EngineError}
+     */
+    getInputItem(slot: number): ItemStack | undefined;
+    /**
+     * @remarks
+     * Gets the item produced by the currently selected recipe.
+     *
+     * @returns
+     * The output item stack, or undefined if there is no output.
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.ArgumentOutOfBoundsError}
+     *
+     * {@link minecraftcommon.EngineError}
+     */
+    getOutputItem(): ItemStack | undefined;
+    /**
+     * @remarks
+     * Sets or clears an item in an input slot.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param slot
+     * The zero-based input slot index.
+     * @param item
+     * The item stack to place in the slot, or undefined to clear
+     * the slot.
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.ArgumentOutOfBoundsError}
+     *
+     * {@link minecraftcommon.EngineError}
+     */
+    setInputItem(slot: number, item?: ItemStack): void;
+    /**
+     * @remarks
+     * Selects a recipe for the current crafting operation.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param recipeId
+     * The identifier of a valid recipe to select.
+     * @throws This function can throw errors.
+     *
+     * {@link minecraftcommon.EngineError}
+     *
+     * {@link InvalidRecipeError}
+     */
+    setSelectedRecipe(recipeId: string): void;
 }
 
 /**
@@ -20606,6 +23492,38 @@ export class Seat {
 }
 
 /**
+ * @beta
+ * Manages callbacks that are message passing to a server. This
+ * event is not currently fully implemented, and should not be
+ * used.
+ */
+export class ServerMessageAfterEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a callback that will be called when an internal message
+     * is passed.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     */
+    subscribe(callback: (arg0: MessageReceiveAfterEvent) => void): (arg0: MessageReceiveAfterEvent) => void;
+    /**
+     * @remarks
+     * Removes a callback from being called when an internal
+     * message is passed.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     */
+    unsubscribe(callback: (arg0: MessageReceiveAfterEvent) => void): void;
+}
+
+/**
  * Loot item function that modifies the trim on a dropped armor
  * item.
  */
@@ -20633,6 +23551,21 @@ export class SetArmorTrimFunction extends LootItemFunction {
 // @ts-ignore Class inheritance allowed for native defined classes
 export class SetBannerDetailsFunction extends LootItemFunction {
     private constructor();
+    /**
+     * @beta
+     * @remarks
+     * The base color for the dropped banner.
+     *
+     */
+    readonly baseColor: string;
+    /**
+     * @beta
+     * @remarks
+     * An array of {@link BannerPattern} objects used to decorate
+     * the banner, including color and pattern type.
+     *
+     */
+    readonly patterns: BannerPattern[];
     /**
      * @remarks
      * The type of banner to drop.
@@ -21031,6 +23964,14 @@ export class SoundDurationInfo {
  */
 export class SoundInstance {
     private constructor();
+    /**
+     * @beta
+     * @remarks
+     * The attached entity, or undefined if the sound is not
+     * attached to an entity.
+     *
+     */
+    readonly attachedEntity?: Entity;
     /**
      * @remarks
      * Gets duration and playback information for this sound.
@@ -21862,6 +24803,19 @@ export class SystemBeforeEvents {
      *
      */
     readonly startup: StartupBeforeEventSignal;
+    /**
+     * @beta
+     * @remarks
+     * Fires when the scripting watchdog shuts down the server. The
+     * can be due to using too much memory, or by causing
+     * significant slowdown or hang.
+     * To prevent shutdown, set the event's cancel property to
+     * true.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly watchdogTerminate: WatchdogTerminateBeforeEventSignal;
 }
 
 /**
@@ -22293,6 +25247,343 @@ export class TripWireTripAfterEventSignal {
 }
 
 /**
+ * @beta
+ * A container that only exists in memory. It is not tied to a
+ * block, an entity or the world, is never saved, and is
+ * destroyed once the script no longer references it and no
+ * player is viewing it. It supports the full Container API and
+ * can be shown to any number of players at once with open.
+ * When the world shuts down or scripts reload, open screens
+ * close without raising close events; save the contents from
+ * system.beforeEvents.shutdown if they need to outlive the
+ * session.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class VirtualContainer extends Container {
+    private constructor();
+    /**
+     * @remarks
+     * The heading shown on the container screen. It is localized
+     * when it names a localization key.
+     *
+     */
+    readonly title: string;
+    /**
+     * @remarks
+     * Requests closure of the container screen of a player, or of
+     * every player viewing this container when no player is given.
+     * From then on, those players can no longer change the
+     * container through their screens. Each screen raises a
+     * VirtualContainerCloseAfterEvent with the ServerClosed reason
+     * after the client has closed its UI and pending inventory
+     * requests have finished. Closure may complete on a later
+     * tick.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param player
+     * The player whose screen to close. When omitted, every
+     * viewer's screen is closed.
+     * @returns
+     * The number of screens asked to close. A screen that is
+     * already closing is not counted again.
+     * @throws
+     * Throws if the given player is no longer valid.
+     *
+     * {@link InvalidEntityError}
+     */
+    close(player?: Player): number;
+    /**
+     * @remarks
+     * Gets the players currently viewing this container.
+     *
+     * @returns
+     * The players that have a screen open onto this container.
+     */
+    getViewers(): Player[];
+    /**
+     * @remarks
+     * Shows a chest style screen onto this container to a player.
+     * Only that player sees the screen; any number of players can
+     * view the same container at once, each with a screen of their
+     * own. Changing dimension closes the screen with the
+     * ServerClosed reason, dying closes it with the PlayerDied
+     * reason, and switching to spectator mode closes it with the
+     * PlayerSpectating reason.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param player
+     * The player to show the container to.
+     * @throws
+     * Throws VirtualContainerOpenError when the screen request
+     * cannot be sent, with a reason that names why, such as the
+     * player still loading or already having a container screen
+     * open; try again later. Not throwing means the request was
+     * sent, not that the screen has already appeared: the player's
+     * device can still decline to show it, which closes it with
+     * the UserBusy reason. Throws InvalidEntityError if the player
+     * is no longer valid or is leaving the game.
+     *
+     * {@link minecraftcommon.EngineError}
+     *
+     * {@link InvalidEntityError}
+     *
+     * {@link VirtualContainerOpenError}
+     */
+    open(player: Player): void;
+}
+
+/**
+ * @beta
+ * Contains information about a player's virtual container
+ * screen that closed, including the contents of the container
+ * at that moment.
+ */
+export class VirtualContainerCloseAfterEvent {
+    private constructor();
+    /**
+     * @remarks
+     * The container whose screen closed.
+     *
+     */
+    readonly container: VirtualContainer;
+    /**
+     * @remarks
+     * The contents of every slot of the container when the screen
+     * closed. Empty slots are undefined. Storage items such as
+     * bundles hold their contents as they were at that moment.
+     *
+     */
+    readonly items: (ItemStack | undefined)[];
+    /**
+     * @remarks
+     * The player whose screen closed. When the reason is
+     * PlayerLeft the player is no longer valid.
+     *
+     */
+    readonly player: Player;
+    /**
+     * @remarks
+     * Why the screen closed.
+     *
+     */
+    readonly reason: VirtualContainerCloseReason;
+}
+
+/**
+ * @beta
+ * Manages callbacks that are invoked when a player's virtual
+ * container screen closes.
+ */
+export class VirtualContainerCloseAfterEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a callback that will be called when a player's virtual
+     * container screen closes.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * Function callback that is called when this event fires.
+     * @param options
+     * Additional filtering options for the event subscription.
+     */
+    subscribe(
+        callback: (arg0: VirtualContainerCloseAfterEvent) => void,
+        options?: VirtualContainerEventOptions,
+    ): (arg0: VirtualContainerCloseAfterEvent) => void;
+    /**
+     * @remarks
+     * Removes a callback from being called when a player's virtual
+     * container screen closes.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     */
+    unsubscribe(callback: (arg0: VirtualContainerCloseAfterEvent) => void): void;
+}
+
+/**
+ * @beta
+ * Contains information about a slot of a virtual container
+ * that a player changed through its screen. Changes made by
+ * scripts do not raise this event.
+ */
+export class VirtualContainerItemChangeAfterEvent {
+    private constructor();
+    /**
+     * @remarks
+     * The item that was in the slot before the change, if any. A
+     * storage item such as a bundle holds its contents as they
+     * were at the change, unless it was dropped from the slot onto
+     * the ground: its contents then go to the dropped item.
+     *
+     */
+    readonly beforeItemStack?: ItemStack;
+    /**
+     * @remarks
+     * The container that changed.
+     *
+     */
+    readonly container: VirtualContainer;
+    /**
+     * @remarks
+     * The item in the slot after the change, if any. A storage
+     * item such as a bundle holds its contents as they were at the
+     * change.
+     *
+     */
+    readonly itemStack?: ItemStack;
+    /**
+     * @remarks
+     * The player who made the change.
+     *
+     */
+    readonly player: Player;
+    /**
+     * @remarks
+     * The slot that changed.
+     *
+     */
+    readonly slot: number;
+}
+
+/**
+ * @beta
+ * Manages callbacks that are invoked when a player changes a
+ * slot of a virtual container.
+ */
+export class VirtualContainerItemChangeAfterEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a callback that will be called when a player changes a
+     * slot of a virtual container.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * Function callback that is called when this event fires.
+     * @param options
+     * Additional filtering options for the event subscription.
+     */
+    subscribe(
+        callback: (arg0: VirtualContainerItemChangeAfterEvent) => void,
+        options?: VirtualContainerEventOptions,
+    ): (arg0: VirtualContainerItemChangeAfterEvent) => void;
+    /**
+     * @remarks
+     * Removes a callback from being called when a player changes a
+     * slot of a virtual container.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     */
+    unsubscribe(callback: (arg0: VirtualContainerItemChangeAfterEvent) => void): void;
+}
+
+/**
+ * @beta
+ * Creates virtual containers: containers that only exist in
+ * memory and belong to the script that created them.
+ */
+export class VirtualContainerManager {
+    private constructor();
+    /**
+     * @remarks
+     * Creates a new, empty virtual container.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param options
+     * The number of slots and the title of the container.
+     * @returns
+     * The new container.
+     * @throws
+     * Throws if the size is not between 1 and 54, or if the title
+     * is longer than 256 bytes.
+     *
+     * {@link minecraftcommon.PropertyOutOfBoundsError}
+     */
+    create(options: VirtualContainerOptions): VirtualContainer;
+}
+
+/**
+ * @beta
+ * Contains information related to a script watchdog
+ * termination.
+ */
+export class WatchdogTerminateBeforeEvent {
+    private constructor();
+    /**
+     * @remarks
+     * If set to true, cancels the termination of the script
+     * runtime. Note that depending on server configuration
+     * settings, cancellation of the termination may not be
+     * allowed.
+     *
+     */
+    cancel: boolean;
+    /**
+     * @remarks
+     * Contains the reason why a script runtime is to be
+     * terminated.
+     *
+     */
+    readonly terminateReason: WatchdogTerminateReason;
+}
+
+/**
+ * @beta
+ * Manages callbacks that are connected to a callback that will
+ * be called when a script runtime is being terminated due to a
+ * violation of the performance watchdog system.
+ */
+export class WatchdogTerminateBeforeEventSignal {
+    private constructor();
+    /**
+     * @remarks
+     * Adds a callback that will be called when a script runtime is
+     * being terminated due to a violation of the performance
+     * watchdog system.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * This closure is called with restricted-execution privilege.
+     * @returns
+     * Closure that is called with restricted-execution privilege.
+     */
+    subscribe(callback: (arg0: WatchdogTerminateBeforeEvent) => void): (arg0: WatchdogTerminateBeforeEvent) => void;
+    /**
+     * @remarks
+     * Removes a callback from being called when a script runtime
+     * is being terminated due to a violation of the performance
+     * watchdog system.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @privilege early-execution-allowed - This function can be called in early-execution mode.
+     *
+     * @param callback
+     * This closure is called with restricted-execution privilege.
+     */
+    unsubscribe(callback: (arg0: WatchdogTerminateBeforeEvent) => void): void;
+}
+
+/**
  * Base class for waypoints displayed on the player's locator
  * bar. Waypoints can track locations or entities and are
  * rendered with customizable textures and colors.
@@ -22508,6 +25799,15 @@ export class World {
      */
     readonly afterEvents: WorldAfterEvents;
     /**
+     * @beta
+     * @remarks
+     * Enables or disables cheats.
+     *
+     * @privilege restricted-execution-read-only - This property can't be edited in restricted-execution mode.
+     *
+     */
+    allowCheats: boolean;
+    /**
      * @remarks
      * Contains a set of events that are applicable to the entirety
      * of the world. Event callbacks are called immediately. Event
@@ -22591,6 +25891,28 @@ export class World {
      *
      */
     readonly tickingAreaManager: TickingAreaManager;
+    /**
+     * @beta
+     * @remarks
+     * Manager for creating virtual containers, containers that
+     * only exist in memory.
+     *
+     */
+    readonly virtualContainerManager: VirtualContainerManager;
+    /**
+     * @beta
+     * @remarks
+     * A method that is internal-only, used for broadcasting
+     * specific messages between client and server.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param id
+     * The message identifier.
+     * @param value
+     * The message.
+     */
+    broadcastClientMessage(id: string, value: string): void;
     /**
      * @remarks
      * Clears the set of dynamic properties declared for this
@@ -22841,6 +26163,8 @@ export class World {
      *
      * @throws This function can throw errors.
      *
+     * {@link minecraftcommon.EngineError}
+     *
      * {@link minecraftcommon.PropertyOutOfBoundsError}
      * @example playMusicAndSound.ts
      * ```typescript
@@ -22871,7 +26195,7 @@ export class World {
      * }
      * ```
      */
-    playMusic(trackId: string, musicOptions?: MusicOptions): void;
+    playMusic(trackId: SoundDefinition | string, musicOptions?: MusicOptions): SoundInstance | undefined;
     /**
      * @remarks
      * Queues an additional music track for players. If a track is
@@ -23095,6 +26419,16 @@ export class WorldAfterEvents {
      *
      */
     readonly buttonPush: ButtonPushAfterEventSignal;
+    /**
+     * @beta
+     * @remarks
+     * This event is triggered after a chat message has been
+     * broadcast or sent to players.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly chatSend: ChatSendAfterEventSignal;
     /**
      * @remarks
      * This event is fired when an entity event has been triggered
@@ -23339,6 +26673,25 @@ export class WorldAfterEvents {
      */
     readonly leverAction: LeverActionAfterEventSignal;
     /**
+     * @beta
+     * @remarks
+     * This event is an internal implementation detail, and is
+     * otherwise not currently functional.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly messageReceive: ServerMessageAfterEventSignal;
+    /**
+     * @beta
+     * @remarks
+     * This event is triggered when a pack setting is changed.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly packSettingChange: PackSettingChangeAfterEventSignal;
+    /**
      * @remarks
      * This event fires when a piston expands or retracts.
      *
@@ -23371,6 +26724,32 @@ export class WorldAfterEvents {
      *
      */
     readonly playerCancelBreakingBlock: PlayerCancelBreakingBlockAfterEventSignal;
+    /**
+     * @remarks
+     * This event fires when a player crafts a recipe.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly playerCraftRecipe: PlayerCraftRecipeAfterEventSignal;
+    /**
+     * @remarks
+     * Event signal that fires when a player grabs an item from a
+     * container to their cursor.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly playerCursorItemGrab: PlayerCursorItemGrabAfterEventSignal;
+    /**
+     * @remarks
+     * Event signal that fires when a player releases an item from
+     * their cursor into a container.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly playerCursorItemRelease: PlayerCursorItemReleaseAfterEventSignal;
     /**
      * @remarks
      * Fires when a player moved to a different dimension.
@@ -23491,6 +26870,29 @@ export class WorldAfterEvents {
      */
     readonly playerSwingStart: PlayerSwingStartAfterEventSignal;
     /**
+     * @beta
+     * @remarks
+     * An event for when a player uses a named name tag on an
+     * entity.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly playerUseNameTag: PlayerUseNameTagAfterEventSignal;
+    /**
+     * @beta
+     * @remarks
+     * Fires after a portal is successfully activated, with an
+     * initiating player when known. Currently fires for Nether
+     * portals only, including activation by fire without a player.
+     * Does not fire merely for frame construction or for failed
+     * activation attempts.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly portalActivate: PortalActivateAfterEventSignal;
+    /**
      * @remarks
      * A pressure plate has popped back up (i.e., there are no
      * entities on the pressure plate.)
@@ -23548,6 +26950,26 @@ export class WorldAfterEvents {
      *
      */
     readonly tripWireTrip: TripWireTripAfterEventSignal;
+    /**
+     * @beta
+     * @remarks
+     * This event fires when a player's virtual container screen
+     * closes, with the container's contents at that moment.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly virtualContainerClose: VirtualContainerCloseAfterEventSignal;
+    /**
+     * @beta
+     * @remarks
+     * This event fires when a player changes a slot of a virtual
+     * container through its screen.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly virtualContainerItemChange: VirtualContainerItemChangeAfterEventSignal;
     /**
      * @remarks
      * This event will be triggered when the weather changes within
@@ -23611,6 +27033,43 @@ export class WorldAfterEvents {
  */
 export class WorldBeforeEvents {
     private constructor();
+    /**
+     * @beta
+     * @remarks
+     * This event is triggered after a chat message has been
+     * broadcast or sent to players.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     * @example customCommand.ts
+     * ```typescript
+     * import { world, DimensionLocation } from '@minecraft/server';
+     *
+     * function customCommand(targetLocation: DimensionLocation) {
+     *   const chatCallback = world.beforeEvents.chatSend.subscribe(eventData => {
+     *     if (eventData.message.includes('cancel')) {
+     *       // Cancel event if the message contains "cancel"
+     *       eventData.cancel = true;
+     *     } else {
+     *       const args = eventData.message.split(' ');
+     *
+     *       if (args.length > 0) {
+     *         switch (args[0].toLowerCase()) {
+     *           case 'echo':
+     *             // Send a modified version of chat message
+     *             world.sendMessage(`Echo '${eventData.message.substring(4).trim()}'`);
+     *             break;
+     *           case 'help':
+     *             world.sendMessage(`Available commands: echo <message>`);
+     *             break;
+     *         }
+     *       }
+     *     }
+     *   });
+     * }
+     * ```
+     */
+    readonly chatSend: ChatSendBeforeEventSignal;
     /**
      * @remarks
      * This event is triggered after an event has been added to an
@@ -23712,6 +27171,15 @@ export class WorldBeforeEvents {
      *
      */
     readonly playerLeave: PlayerLeaveBeforeEventSignal;
+    /**
+     * @beta
+     * @remarks
+     * This event fires before a block is placed by a player.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly playerPlaceBlock: PlayerPlaceBlockBeforeEventSignal;
     /**
      * @remarks
      * @privilege early-execution-readable - This property can be read in early-execution mode.
@@ -24214,10 +27682,57 @@ export interface AnimationOptions {
     totalTimeSeconds: number;
 }
 
+/**
+ * Options to include or exclude biomes based on biome names,
+ * tags, or namespaces. If no include options are added it will
+ * select all biomes that are not rejected by the exclude
+ * options. If at least one include option is added the biome
+ * must match one of the include options to not be rejected.
+ */
 export interface BiomeFilter {
+    /**
+     * @remarks
+     * Array of biome names that the filter should reject if any
+     * matches.
+     *
+     */
     excludeBiomes?: string[];
+    /**
+     * @beta
+     * @remarks
+     * Array of namespaces that the filter should reject if the
+     * biome belongs to at least one.
+     *
+     */
+    excludeNamespaces?: string[];
+    /**
+     * @remarks
+     * Array of biome tags that the filter should reject if any
+     * matches.
+     *
+     */
     excludeTags?: string[];
+    /**
+     * @remarks
+     * Array of biome names that the filter should select if at
+     * least one matches.
+     *
+     */
     includeBiomes?: string[];
+    /**
+     * @beta
+     * @remarks
+     * Array of namespaces that the filter should select if the
+     * biome belongs to at least one.
+     *
+     */
+    includeNamespaces?: string[];
+    /**
+     * @remarks
+     * Array of biome tags that the filter should select if at
+     * least one matches.
+     *
+     */
     includeTags?: string[];
 }
 
@@ -24238,7 +27753,9 @@ export interface BiomeSearchOptions {
  * A BlockBoundingBox is an interface to an object which
  * represents an AABB aligned rectangle.
  * The BlockBoundingBox assumes that it was created in a valid
- * state (min <= max) but cannot guarantee it.
+ * state (min <= max) but cannot guarantee it (unless it was
+ * created using the associated {@link BlockBoundingBoxUtils}
+ * utility functions.
  * The min/max coordinates represent the diametrically opposite
  * corners of the rectangle.
  * The BlockBoundingBox is not a representation of blocks - it
@@ -24325,6 +27842,8 @@ export interface BlockCustomComponent {
      *
      */
     onEntityFallOn?: (arg0: BlockComponentEntityFallOnEvent, arg1: CustomComponentParameters) => void;
+    onNamedTick?: (arg0: BlockComponentNamedTickEvent, arg1: CustomComponentParameters) => void;
+    onNeighborChanged?: (arg0: BlockComponentNeighborChangedAfterEvent, arg1: CustomComponentParameters) => void;
     /**
      * @remarks
      * This function will be called when the block that this custom
@@ -24421,13 +27940,22 @@ export interface BlockFillOptions {
 }
 
 /**
- * Options to include or exclude blocks based on type, tag or
- * permutation. If no include options are added it will select
- * all blocks that are not rejected by the exclude options. If
- * at least one include option is added the block must match
- * one of the include options to not be rejected.
+ * Options to include or exclude blocks based on type, tag,
+ * permutation, or namespaces. If no include options are added
+ * it will select all blocks that are not rejected by the
+ * exclude options. If at least one include option is added the
+ * block must match one of the include options to not be
+ * rejected.
  */
 export interface BlockFilter {
+    /**
+     * @beta
+     * @remarks
+     * Array of namespaces that the filter should reject if the
+     * block belongs to at least one.
+     *
+     */
+    excludeNamespaces?: string[];
     /**
      * @remarks
      * Array of block permutations that the filter should reject if
@@ -24449,6 +27977,14 @@ export interface BlockFilter {
      *
      */
     excludeTypes?: string[];
+    /**
+     * @beta
+     * @remarks
+     * Array of namespaces that the filter should select if the
+     * block belongs to at least one.
+     *
+     */
+    includeNamespaces?: string[];
     /**
      * @remarks
      * Array of block permutations that the filter should select if
@@ -24577,7 +28113,43 @@ export interface BlockRaycastOptions extends BlockFilter {
     includePassableBlocks?: boolean;
     /**
      * @remarks
-     * Maximum distance, in blocks, to process the raycast.
+     * Maximum raycast distance, in blocks.
+     *
+     * Bounds: [-2147483648, 2147483647]
+     */
+    maxDistance?: number;
+    /**
+     * @beta
+     * @remarks
+     * When true, keeps fractional distances and checks the full
+     * ray. Defaults to false.
+     *
+     */
+    usePreciseRaycast?: boolean;
+}
+
+/**
+ * Options for finding blocks.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export interface BlockSearchOptions extends BlockFilter {
+    /**
+     * @remarks
+     * When true, includes liquid blocks.
+     *
+     */
+    includeLiquidBlocks?: boolean;
+    /**
+     * @remarks
+     * When true, includes passable blocks, such as vines and
+     * flowers.
+     *
+     */
+    includePassableBlocks?: boolean;
+    /**
+     * @remarks
+     * Maximum search distance, in blocks. Vertical searches use
+     * whole blocks.
      *
      */
     maxDistance?: number;
@@ -24865,6 +28437,15 @@ export interface CustomCommand {
  */
 export interface CustomCommandParameter {
     /**
+     * @beta
+     * @remarks
+     * Can be used to reference the enum name when
+     * {@link CustomCommandParamType} is 'Enum'. Allows the
+     * parameter name to be different from the enum name.
+     *
+     */
+    enumName?: string;
+    /**
      * @remarks
      * The name of parameter as it appears on the command line.
      *
@@ -24884,10 +28465,11 @@ export interface CustomCommandParameter {
 export interface CustomCommandResult {
     /**
      * @remarks
-     * Message displayed to chat after command execution.
+     * Message displayed to chat after command execution. Accepts a
+     * {@link RawMessage} or a plain string.
      *
      */
-    message?: string;
+    message?: RawMessage | string;
     /**
      * @remarks
      * Command execution Success or Failure. Determines how the
@@ -24942,6 +28524,14 @@ export interface DefinitionModifier {
      *
      */
     removedComponentGroups: string[];
+    /**
+     * @beta
+     * @remarks
+     * The list of entity definition events that will be fired via
+     * this update.
+     *
+     */
+    triggers: Trigger[];
 }
 
 /**
@@ -25189,6 +28779,14 @@ export interface EntityFilter {
      */
     excludeNames?: string[];
     /**
+     * @beta
+     * @remarks
+     * Excludes entities that have a namespace that matches one of
+     * the specified values.
+     *
+     */
+    excludeNamespaces?: string[];
+    /**
      * @remarks
      * Excludes entities with a tag that matches one of the
      * specified values.
@@ -25263,6 +28861,13 @@ export interface EntityFilter {
      *
      */
     name?: string;
+    /**
+     * @beta
+     * @remarks
+     * Includes entities with the specified namespace.
+     *
+     */
+    namespaces?: string[];
     propertyOptions?: EntityQueryPropertyOptions[];
     /**
      * @remarks
@@ -25738,10 +29343,20 @@ export interface EntityRaycastOptions extends EntityFilter {
     includePassableBlocks?: boolean;
     /**
      * @remarks
-     * Maximum distance, in blocks, to process the raycast.
+     * Maximum raycast distance, in blocks.
      *
+     * Bounds: [-2147483648, 2147483647]
      */
     maxDistance?: number;
+    /**
+     * @beta
+     * @remarks
+     * When true, keeps fractional distances and checks the full
+     * ray. Defaults to false. When true, negative distances throw
+     * InvalidArgumentError.
+     *
+     */
+    usePreciseRaycast?: boolean;
 }
 
 /**
@@ -26045,6 +29660,15 @@ export interface ItemCustomComponent {
      */
     onMineBlock?: (arg0: ItemComponentMineBlockEvent, arg1: CustomComponentParameters) => void;
     /**
+     * @beta
+     * @remarks
+     * This function will be called when a player releases use of
+     * an item containing this component. It will only be called if
+     * the item has the minecraft:use_duration component.
+     *
+     */
+    onReleaseUse?: (arg0: ItemComponentReleaseUseEvent, arg1: CustomComponentParameters) => void;
+    /**
      * @remarks
      * This function will be called when an item containing this
      * component is used by a player.
@@ -26186,6 +29810,34 @@ export interface MusicOptions {
 }
 
 /**
+ * Contains information regarding a block change in one
+ * neighboring direction.
+ */
+export interface NeighborChange {
+    /**
+     * @remarks
+     * The permutation of the neighboring block after its last
+     * change during the tick.
+     *
+     */
+    blockPermutation: BlockPermutation;
+    /**
+     * @remarks
+     * Direction from the block receiving the event to the
+     * neighboring block that changed.
+     *
+     */
+    direction: Direction;
+    /**
+     * @remarks
+     * The permutation of the neighboring block before its first
+     * change during the tick.
+     *
+     */
+    previousPermutation: BlockPermutation;
+}
+
+/**
  * Not equal to operator.
  */
 export interface NotEqualsComparison {
@@ -26294,6 +29946,30 @@ export interface PlayerBreakingBlockEventOptions {
 }
 
 /**
+ * Contains options for filtering player craft recipe events.
+ */
+export interface PlayerCraftRecipeEventOptions {
+    /**
+     * @remarks
+     * Filter for the block where the recipe is crafted.
+     *
+     */
+    blockFilter?: BlockFilter;
+    /**
+     * @remarks
+     * Filter for the item crafted by the player.
+     *
+     */
+    itemFilter?: ItemFilter;
+    /**
+     * @remarks
+     * Filter for the player crafting the recipe.
+     *
+     */
+    playerFilter?: EntityFilter;
+}
+
+/**
  * Additional options for how a sound plays for a player.
  */
 export interface PlayerSoundOptions {
@@ -26385,6 +30061,53 @@ export interface PlayerVisibilityRules extends EntityVisibilityRules {
      *
      */
     showSpectatorToSpectator?: boolean;
+}
+
+/**
+ * Associates a block point-of-interest instance with its
+ * squared distance from a query center.
+ */
+export interface PoiDistancePair {
+    /**
+     * @remarks
+     * Squared three-dimensional distance, in blocks squared, from
+     * the query center to the POI position.
+     *
+     */
+    distance: number;
+    /**
+     * @remarks
+     * POI instance at this distance.
+     *
+     */
+    poi: PoiBlockInstance;
+}
+
+/**
+ * Selects block point-of-interest types by their exact
+ * namespaced identifier.
+ */
+export interface PoiNameFilter {
+    /**
+     * @remarks
+     * Exact namespaced POI type identifier to match.
+     *
+     */
+    name: string;
+}
+
+/**
+ * Selects block point-of-interest types that have all
+ * specified tags.
+ */
+export interface PoiTagFilter {
+    /**
+     * @remarks
+     * Namespaced POI tags that a matching type must contain. All
+     * tags in the array are required.
+     *
+     */
+    tags: string[];
 }
 
 /**
@@ -26709,6 +30432,11 @@ export interface RotationKeyFrame {
      *
      */
     timeSeconds: number;
+}
+
+export interface ScheduledNamedTick {
+    eventName: string;
+    tickDelay: number;
 }
 
 /**
@@ -27278,6 +31006,50 @@ export interface VectorXZ {
 }
 
 /**
+ * @beta
+ * Contains optional parameters for registering a virtual
+ * container event.
+ */
+export interface VirtualContainerEventOptions {
+    /**
+     * @remarks
+     * If this value is set, this event will only fire for the
+     * virtual containers within this collection.
+     *
+     */
+    containers?: VirtualContainer[];
+}
+
+/**
+ * @beta
+ * Options for creating a virtual container with
+ * VirtualContainerManager.create. The size sets its number of
+ * slots, from 1 to 54, which its screen lays out nine per row.
+ * The optional title is the heading on its screen, which is
+ * empty by default. A title can be up to 256 bytes and is
+ * localized when it names a localization key, in which case
+ * the limit applies to the key rather than the localized text.
+ * Neither can be changed once the container is created.
+ */
+export interface VirtualContainerOptions {
+    /**
+     * @remarks
+     * The number of slots in the container, from 1 to 54. The
+     * screen lays them out nine per row.
+     *
+     */
+    size: number;
+    /**
+     * @remarks
+     * The heading shown on the container screen, up to 256 bytes.
+     * It is localized when it names a localization key. Defaults
+     * to no heading.
+     *
+     */
+    title?: string;
+}
+
+/**
  * Defines a texture and the distance range in which it should
  * be displayed. Used within a {@link WaypointTextureSelector}
  * to create distance-based texture switching.
@@ -27688,6 +31460,22 @@ export class InvalidPotionEffectTypeError extends Error {
 }
 
 /**
+ * Thrown when an invalid recipe identifier is used.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class InvalidRecipeError extends Error {
+    private constructor();
+    /**
+     * @remarks
+     * The identifier of the invalid recipe.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly recipeId: string;
+}
+
+/**
  * Thrown when a Structure is invalid. A structure becomes
  * invalid when it is deleted.
  */
@@ -27839,6 +31627,26 @@ export class TickingAreaError extends Error {
 // @ts-ignore Class inheritance allowed for native defined classes
 export class UnloadedChunksError extends Error {
     private constructor();
+}
+
+/**
+ * @beta
+ * Error thrown when a virtual container cannot be shown to a
+ * player. Contains a reason code indicating why the screen
+ * request was not sent.
+ */
+// @ts-ignore Class inheritance allowed for native defined classes
+export class VirtualContainerOpenError extends Error {
+    private constructor();
+    /**
+     * @remarks
+     * The {@link VirtualContainerOpenErrorReason} code that
+     * indicates why the screen request was not sent.
+     *
+     * @privilege early-execution-readable - This property can be read in early-execution mode.
+     *
+     */
+    readonly reason: VirtualContainerOpenErrorReason;
 }
 
 /**

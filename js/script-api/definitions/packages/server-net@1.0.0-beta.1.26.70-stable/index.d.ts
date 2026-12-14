@@ -1,7 +1,7 @@
 // Type definitions for Minecraft Bedrock Edition script APIs
-// Project: https://docs.microsoft.com/minecraft/creator/
+// Project: https://learn.microsoft.com/minecraft/creator/
 // Definitions by: Jake Shirley <https://github.com/JakeShirley>
-//                 Mike Ammerlaan <https://github.com/mammerla>
+//                 Raphael Landaverde <https://github.com/rlandav>
 
 /* *****************************************************************************
    Copyright (c) Microsoft Corporation.
@@ -155,7 +155,6 @@ export enum PacketId {
     AddItemActorPacket = 'AddItemActorPacket',
     AddPaintingPacket = 'AddPaintingPacket',
     AddPlayerPacket = 'AddPlayerPacket',
-    AddVolumeEntityPacket = 'AddVolumeEntityPacket',
     AgentActionEventPacket = 'AgentActionEventPacket',
     AgentAnimationPacket = 'AgentAnimationPacket',
     AnimateEntityPacket = 'AnimateEntityPacket',
@@ -181,6 +180,7 @@ export enum PacketId {
     CameraSplinePacket = 'CameraSplinePacket',
     ChangeDimensionPacket = 'ChangeDimensionPacket',
     ChangeMobPropertyPacket = 'ChangeMobPropertyPacket',
+    ChatPacket = 'ChatPacket',
     ChunkRadiusUpdatedPacket = 'ChunkRadiusUpdatedPacket',
     ClientboundAttributeLayerSyncPacket = 'ClientboundAttributeLayerSyncPacket',
     ClientboundCloseFormPacket = 'ClientboundCloseFormPacket',
@@ -192,6 +192,8 @@ export enum PacketId {
     ClientboundDebugRendererPacket = 'ClientboundDebugRendererPacket',
     ClientboundMapItemDataPacket = 'ClientboundMapItemDataPacket',
     ClientboundMatchmakingStatePacket = 'ClientboundMatchmakingStatePacket',
+    ClientboundMusicPlaybackFailurePacket = 'ClientboundMusicPlaybackFailurePacket',
+    ClientboundOnlineMusicPlaybackResponsePacket = 'ClientboundOnlineMusicPlaybackResponsePacket',
     ClientboundPlayAudioContentPacket = 'ClientboundPlayAudioContentPacket',
     ClientboundStonecutterSetRecipePacket = 'ClientboundStonecutterSetRecipePacket',
     ClientboundTextureShiftPacket = 'ClientboundTextureShiftPacket',
@@ -285,6 +287,7 @@ export enum PacketId {
     PlayerLocationPacket = 'PlayerLocationPacket',
     PlayerSkinPacket = 'PlayerSkinPacket',
     PlayerStartItemCooldownPacket = 'PlayerStartItemCooldownPacket',
+    PlayerToggleArmorVisibilityRequestPacket = 'PlayerToggleArmorVisibilityRequestPacket',
     PlayerToggleCrafterSlotRequestPacket = 'PlayerToggleCrafterSlotRequestPacket',
     PlayerUpdateEntityOverridesPacket = 'PlayerUpdateEntityOverridesPacket',
     PlaySoundPacket = 'PlaySoundPacket',
@@ -297,7 +300,6 @@ export enum PacketId {
     RefreshEntitlementsPacket = 'RefreshEntitlementsPacket',
     RemoveActorPacket = 'RemoveActorPacket',
     RemoveObjectivePacket = 'RemoveObjectivePacket',
-    RemoveVolumeEntityPacket = 'RemoveVolumeEntityPacket',
     RequestAbilityPacket = 'RequestAbilityPacket',
     RequestChunkRadiusPacket = 'RequestChunkRadiusPacket',
     RequestNetworkSettingsPacket = 'RequestNetworkSettingsPacket',
@@ -320,6 +322,7 @@ export enum PacketId {
     ServerboundMatchmakingCancelPacket = 'ServerboundMatchmakingCancelPacket',
     ServerboundPackSettingChangePacket = 'ServerboundPackSettingChangePacket',
     ServerboundRegisterAudioContentPacket = 'ServerboundRegisterAudioContentPacket',
+    ServerboundRequestOnlineMusicPlaybackPacket = 'ServerboundRequestOnlineMusicPlaybackPacket',
     ServerboundStonecutterSetRecipePacket = 'ServerboundStonecutterSetRecipePacket',
     ServerPlayerPostMovePositionPacket = 'ServerPlayerPostMovePositionPacket',
     ServerPresenceInfoPacket = 'ServerPresenceInfoPacket',
@@ -385,6 +388,8 @@ export enum PacketId {
     UpdateSoftEnumPacket = 'UpdateSoftEnumPacket',
     UpdateSubChunkBlocksPacket = 'UpdateSubChunkBlocksPacket',
     UpdateTradePacket = 'UpdateTradePacket',
+    VirtualContainerClosePacket = 'VirtualContainerClosePacket',
+    VirtualContainerOpenPacket = 'VirtualContainerOpenPacket',
     VoxelShapesPacket = 'VoxelShapesPacket',
 }
 

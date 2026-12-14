@@ -1,13 +1,12 @@
 // Type definitions for Minecraft Bedrock Edition script APIs
-// Project: https://docs.microsoft.com/minecraft/creator/
+// Project: https://learn.microsoft.com/minecraft/creator/
 // Definitions by: Jake Shirley <https://github.com/JakeShirley>
-//                 Mike Ammerlaan <https://github.com/mammerla>
+//                 Raphael Landaverde <https://github.com/rlandav>
 
 /* *****************************************************************************
    Copyright (c) Microsoft Corporation.
    ***************************************************************************** */
 /**
- * @beta
  * @packageDocumentation
  * The `@minecraft/server-ui` module contains types for
  * expressing simple dialog-based user experiences.
@@ -26,7 +25,7 @@
  * ```json
  * {
  *   "module_name": "@minecraft/server-ui",
- *   "version": "2.4.0-beta"
+ *   "version": "2.4.0"
  * }
  * ```
  *
@@ -379,7 +378,6 @@ export class CustomForm {
     constructor(
         player: minecraftserver.Player,
         title: ObservableString | ObservableUIRawMessage | string | UIRawMessage,
-        options?: CustomFormOptions,
     );
     /**
      * @remarks
@@ -551,7 +549,6 @@ export class CustomForm {
      */
     label(text: ObservableString | ObservableUIRawMessage | string | UIRawMessage, options?: TextOptions): CustomForm;
     /**
-     * @beta
      * @remarks
      * Adds a horizontal row of up to three clickable buttons to
      * the form layout. Returns the form instance to allow method
@@ -754,10 +751,7 @@ export class MessageBox {
      *
      * {@link InvalidFormModificationError}
      */
-    body(
-        body: ObservableString | ObservableUIRawMessage | string | UIRawMessage,
-        options?: MessageBoxBodyOptions,
-    ): MessageBox;
+    body(body: ObservableString | ObservableUIRawMessage | string | UIRawMessage): MessageBox;
     /**
      * @remarks
      * Sets the label for the first button of the message box.
@@ -841,7 +835,6 @@ export class MessageBox {
         options?: MessageBoxButtonOptions,
     ): MessageBox;
     /**
-     * @beta
      * @remarks
      * Sets the label and options for the third button of the
      * message box. Returns the message box instance to allow
@@ -1628,7 +1621,6 @@ export class UIManager {
 }
 
 /**
- * @beta
  * Data used to configure a button.
  */
 export interface ButtonData {
@@ -1686,11 +1678,6 @@ export interface ButtonOptions {
      */
     visible?: boolean | ObservableBoolean;
 }
-
-/**
- * @beta
- */
-export interface CustomFormOptions {}
 
 /**
  * Options for configuring a divider component in a CustomForm.
@@ -1822,11 +1809,6 @@ export interface ImageOptions {
 }
 
 /**
- * @beta
- */
-export interface MessageBoxBodyOptions {}
-
-/**
  * Options for configuring a message box button.
  */
 export interface MessageBoxButtonOptions {
@@ -1846,7 +1828,6 @@ export interface MessageBoxButtonOptions {
 }
 
 /**
- * @beta
  * Options for configuring a message box.
  */
 export interface MessageBoxOptions {
@@ -1975,7 +1956,6 @@ export interface ModalFormDataToggleOptions {
 }
 
 /**
- * @beta
  * Options for configuring a multi-button row component.
  */
 export interface MultiButtonRowOptions {
@@ -2020,15 +2000,6 @@ export interface SliderOptions {
      *
      */
     disabled?: boolean | ObservableBoolean;
-    /**
-     * @beta
-     * @remarks
-     * If set, displays the number of digits after the decimal
-     * point in fixed-point notation. For example, if set to 2, the
-     * value 3.14159 will be displayed as 3.14.
-     *
-     */
-    fixedFormatDigits?: number | ObservableNumber;
     /**
      * @remarks
      * The increment amount between each slider step. Defaults to 1

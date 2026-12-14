@@ -1,7 +1,7 @@
 // Type definitions for Minecraft Bedrock Edition script APIs
-// Project: https://docs.microsoft.com/minecraft/creator/
+// Project: https://learn.microsoft.com/minecraft/creator/
 // Definitions by: Jake Shirley <https://github.com/JakeShirley>
-//                 Mike Ammerlaan <https://github.com/mammerla>
+//                 Raphael Landaverde <https://github.com/rlandav>
 
 /* *****************************************************************************
    Copyright (c) Microsoft Corporation.
@@ -525,6 +525,68 @@ export interface TransferPlayerNetherNetOptions {
 }
 
 /**
+ * Customizes the progress screen shown while transferring a
+ * player to another server. Text fields accept strings or
+ * RawMessage values. RawMessage translations are resolved in
+ * the receiving player's language.
+ */
+export interface TransferPlayerUIOptions {
+    /**
+     * @remarks
+     * Custom body text for the transfer progress screen. Accepts a
+     * string or a RawMessage. If omitted, the default progress
+     * message is used.
+     *
+     */
+    bodyText?: minecraftserver.RawMessage | string;
+    /**
+     * @remarks
+     * Boolean to determine if the body text is visible on the
+     * server transfer loading screen.
+     *
+     */
+    bodyVisible?: boolean;
+    /**
+     * @remarks
+     * A delay in seconds before the cancel button is made visible
+     * on the server transfer loading screen. This will override
+     * the 'cancelButtonVisible' option if set.
+     *
+     */
+    cancelButtonDelaySeconds?: number;
+    /**
+     * @remarks
+     * Custom label for the transfer progress screen's cancel
+     * button. Accepts a string or a RawMessage. If omitted, the
+     * default cancel label is used.
+     *
+     */
+    cancelButtonText?: minecraftserver.RawMessage | string;
+    /**
+     * @remarks
+     * Boolean to determine if the cance button text is visible on
+     * the server transfer loading screen.
+     *
+     */
+    cancelButtonVisible?: boolean;
+    /**
+     * @remarks
+     * Custom title for the transfer progress screen. Accepts a
+     * string or a RawMessage. If omitted, the default progress
+     * title is used.
+     *
+     */
+    titleText?: minecraftserver.RawMessage | string;
+    /**
+     * @remarks
+     * Boolean to determine if the title text is visible on the
+     * server transfer loading screen.
+     *
+     */
+    titleVisible?: boolean;
+}
+
+/**
  * An error that is thrown when the allow list file fails to
  * reload.
  */
@@ -659,11 +721,25 @@ export function opPlayer(player: minecraftserver.Player): void;
  * Player to transfer.
  * @param options
  * Options for where to send the player.
- * @throws This function can throw errors.
+ * @param UIOptions
+ * Optional progress screen settings. Text fields accept
+ * strings or RawMessage values with client-side localization.
+ * @throws
+ * Throws RawMessageError if a RawMessage in UIOptions is
+ * invalid.
+ *
+ * {@link minecraftcommon.ArgumentOutOfBoundsError}
+ *
+ * {@link minecraftcommon.EngineError}
+ *
+ * {@link minecraftcommon.InvalidArgumentError}
+ *
+ * {@link minecraftserver.RawMessageError}
  */
 export function transferPlayer(
     player: minecraftserver.Player,
     options: TransferPlayerIpPortOptions | TransferPlayerNetherNetOptions,
+    UIOptions?: TransferPlayerUIOptions,
 ): void;
 export const beforeEvents: AdminBeforeEvents;
 /**

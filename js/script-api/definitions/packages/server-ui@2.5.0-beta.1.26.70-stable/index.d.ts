@@ -1,12 +1,13 @@
 // Type definitions for Minecraft Bedrock Edition script APIs
-// Project: https://docs.microsoft.com/minecraft/creator/
+// Project: https://learn.microsoft.com/minecraft/creator/
 // Definitions by: Jake Shirley <https://github.com/JakeShirley>
-//                 Mike Ammerlaan <https://github.com/mammerla>
+//                 Raphael Landaverde <https://github.com/rlandav>
 
 /* *****************************************************************************
    Copyright (c) Microsoft Corporation.
    ***************************************************************************** */
 /**
+ * @beta
  * @packageDocumentation
  * The `@minecraft/server-ui` module contains types for
  * expressing simple dialog-based user experiences.
@@ -25,7 +26,7 @@
  * ```json
  * {
  *   "module_name": "@minecraft/server-ui",
- *   "version": "2.3.0"
+ *   "version": "2.5.0-beta"
  * }
  * ```
  *
@@ -378,6 +379,7 @@ export class CustomForm {
     constructor(
         player: minecraftserver.Player,
         title: ObservableString | ObservableUIRawMessage | string | UIRawMessage,
+        options?: CustomFormOptions,
     );
     /**
      * @remarks
@@ -550,6 +552,24 @@ export class CustomForm {
     label(text: ObservableString | ObservableUIRawMessage | string | UIRawMessage, options?: TextOptions): CustomForm;
     /**
      * @remarks
+     * Adds a horizontal row of up to three clickable buttons to
+     * the form layout. Returns the form instance to allow method
+     * chaining.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param buttons
+     * The buttons to display in the row.
+     * Maximum Length: 3
+     * @param options
+     * Optional configuration for the row, such as visibility.
+     * @throws This function can throw errors.
+     *
+     * {@link InvalidFormModificationError}
+     */
+    multiButtonRow(buttons: ButtonData[], options?: MultiButtonRowOptions): CustomForm;
+    /**
+     * @remarks
      * Shows the form to the player. Returns a promise that
      * resolves with a DataDrivenScreenClosedReason indicating how
      * the form was closed.
@@ -707,6 +727,9 @@ export class MessageBox {
      * The player to show this message box to.
      * @param title
      * The title text to display at the top of the message box.
+     * @param options
+     * Optional configuration for the message box, such as the
+     * button layout.
      * @throws This function can throw errors.
      *
      * {@link minecraftserver.InvalidEntityError}
@@ -714,6 +737,7 @@ export class MessageBox {
     constructor(
         player: minecraftserver.Player,
         title: ObservableString | ObservableUIRawMessage | string | UIRawMessage,
+        options?: MessageBoxOptions,
     );
     /**
      * @remarks
@@ -729,7 +753,10 @@ export class MessageBox {
      *
      * {@link InvalidFormModificationError}
      */
-    body(body: ObservableString | ObservableUIRawMessage | string | UIRawMessage): MessageBox;
+    body(
+        body: ObservableString | ObservableUIRawMessage | string | UIRawMessage,
+        options?: MessageBoxBodyOptions,
+    ): MessageBox;
     /**
      * @remarks
      * Sets the label for the first button of the message box.
@@ -809,6 +836,27 @@ export class MessageBox {
      * {@link InvalidFormModificationError}
      */
     button2WithOptions(
+        label: ObservableString | ObservableUIRawMessage | string | UIRawMessage,
+        options?: MessageBoxButtonOptions,
+    ): MessageBox;
+    /**
+     * @remarks
+     * Sets the label and options for the third button of the
+     * message box. Returns the message box instance to allow
+     * method chaining.
+     *
+     * @privilege no-restricted-execution - This function can't be called in restricted-execution mode.
+     *
+     * @param label
+     * The text label to display on the third button.
+     * @param options
+     * Optional configuration for the third button, such as tooltip
+     * and image.
+     * @throws This function can throw errors.
+     *
+     * {@link InvalidFormModificationError}
+     */
+    button3WithOptions(
         label: ObservableString | ObservableUIRawMessage | string | UIRawMessage,
         options?: MessageBoxButtonOptions,
     ): MessageBox;
@@ -1578,6 +1626,32 @@ export class UIManager {
 }
 
 /**
+ * Data used to configure a button.
+ */
+export interface ButtonData {
+    /**
+     * @remarks
+     * The text label to display on the button.
+     *
+     */
+    label: ObservableString | ObservableUIRawMessage | string | UIRawMessage;
+    /**
+     * @remarks
+     * A callback function that is invoked when the player clicks
+     * the button.
+     *
+     */
+    onClick: () => void;
+    /**
+     * @remarks
+     * Optional configuration for the button, such as a tooltip,
+     * disabled state, image, or visibility.
+     *
+     */
+    options?: ButtonOptions;
+}
+
+/**
  * Options for configuring a button component.
  */
 export interface ButtonOptions {
@@ -1608,6 +1682,20 @@ export interface ButtonOptions {
      *
      */
     visible?: boolean | ObservableBoolean;
+}
+
+/**
+ * @beta
+ * Options for configuring a CustomForm.
+ */
+export interface CustomFormOptions {
+    /**
+     * @remarks
+     * Controls whether the form's top-right close button is
+     * visible. Defaults to true.
+     *
+     */
+    topCloseButtonVisible?: boolean | ObservableBoolean;
 }
 
 /**
@@ -1740,6 +1828,11 @@ export interface ImageOptions {
 }
 
 /**
+ * @beta
+ */
+export interface MessageBoxBodyOptions {}
+
+/**
  * Options for configuring a message box button.
  */
 export interface MessageBoxButtonOptions {
@@ -1756,6 +1849,20 @@ export interface MessageBoxButtonOptions {
      *
      */
     tooltip?: ObservableString | ObservableUIRawMessage | string | UIRawMessage;
+}
+
+/**
+ * Options for configuring a message box.
+ */
+export interface MessageBoxOptions {
+    /**
+     * @remarks
+     * Sets the desired layout for the buttons. True displays the
+     * buttons horizontally, false displays them vertically.
+     * Defaults to false.
+     *
+     */
+    showHorizontalButtons: boolean;
 }
 
 /**
@@ -1873,6 +1980,18 @@ export interface ModalFormDataToggleOptions {
 }
 
 /**
+ * Options for configuring a multi-button row component.
+ */
+export interface MultiButtonRowOptions {
+    /**
+     * @remarks
+     * When false or bound to a false, the entire row is hidden.
+     *
+     */
+    visible?: boolean | ObservableBoolean;
+}
+
+/**
  * Configuration options for creating an Observable. Controls
  * how the observable value can be accessed and modified.
  */
@@ -1905,6 +2024,15 @@ export interface SliderOptions {
      *
      */
     disabled?: boolean | ObservableBoolean;
+    /**
+     * @beta
+     * @remarks
+     * If set, displays the number of digits after the decimal
+     * point in fixed-point notation. For example, if set to 2, the
+     * value 3.14159 will be displayed as 3.14.
+     *
+     */
+    fixedFormatDigits?: number | ObservableNumber;
     /**
      * @remarks
      * The increment amount between each slider step. Defaults to 1

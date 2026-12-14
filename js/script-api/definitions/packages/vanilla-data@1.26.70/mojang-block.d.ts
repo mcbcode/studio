@@ -142,6 +142,7 @@ export declare enum MinecraftBlockTypes {
     BrickSlab = "minecraft:brick_slab",
     BrickStairs = "minecraft:brick_stairs",
     BrickWall = "minecraft:brick_wall",
+    BrittleIce = "minecraft:brittle_ice",
     BrownCandle = "minecraft:brown_candle",
     BrownCandleCake = "minecraft:brown_candle_cake",
     BrownCarpet = "minecraft:brown_carpet",
@@ -172,6 +173,11 @@ export declare enum MinecraftBlockTypes {
     CactusFlower = "minecraft:cactus_flower",
     Cake = "minecraft:cake",
     Calcite = "minecraft:calcite",
+    CalciteDoubleSlab = "minecraft:calcite_double_slab",
+    CalcitePillar = "minecraft:calcite_pillar",
+    CalciteSlab = "minecraft:calcite_slab",
+    CalciteStairs = "minecraft:calcite_stairs",
+    CalciteWall = "minecraft:calcite_wall",
     CalibratedSculkSensor = "minecraft:calibrated_sculk_sensor",
     Camera = "minecraft:camera",
     Campfire = "minecraft:campfire",
@@ -211,11 +217,13 @@ export declare enum MinecraftBlockTypes {
     ChiseledCopper = "minecraft:chiseled_copper",
     ChiseledDeepslate = "minecraft:chiseled_deepslate",
     ChiseledNetherBricks = "minecraft:chiseled_nether_bricks",
+    ChiseledPackedIce = "minecraft:chiseled_packed_ice",
     ChiseledPolishedBlackstone = "minecraft:chiseled_polished_blackstone",
     ChiseledQuartzBlock = "minecraft:chiseled_quartz_block",
     ChiseledRedSandstone = "minecraft:chiseled_red_sandstone",
     ChiseledResinBricks = "minecraft:chiseled_resin_bricks",
     ChiseledSandstone = "minecraft:chiseled_sandstone",
+    ChiseledSoulshale = "minecraft:chiseled_soulshale",
     ChiseledStoneBricks = "minecraft:chiseled_stone_bricks",
     ChiseledSulfur = "minecraft:chiseled_sulfur",
     ChiseledTuff = "minecraft:chiseled_tuff",
@@ -401,7 +409,6 @@ export declare enum MinecraftBlockTypes {
     DioriteWall = "minecraft:diorite_wall",
     Dirt = "minecraft:dirt",
     DirtWithRoots = "minecraft:dirt_with_roots",
-    DiscPress = "minecraft:disc_press",
     Dispenser = "minecraft:dispenser",
     DoubleCutCopperSlab = "minecraft:double_cut_copper_slab",
     DragonEgg = "minecraft:dragon_egg",
@@ -934,6 +941,11 @@ export declare enum MinecraftBlockTypes {
     OxidizedDoubleCutCopperSlab = "minecraft:oxidized_double_cut_copper_slab",
     OxidizedLightningRod = "minecraft:oxidized_lightning_rod",
     PackedIce = "minecraft:packed_ice",
+    PackedIceBrickDoubleSlab = "minecraft:packed_ice_brick_double_slab",
+    PackedIceBrickSlab = "minecraft:packed_ice_brick_slab",
+    PackedIceBrickStairs = "minecraft:packed_ice_brick_stairs",
+    PackedIceBrickWall = "minecraft:packed_ice_brick_wall",
+    PackedIceBricks = "minecraft:packed_ice_bricks",
     PackedMud = "minecraft:packed_mud",
     PaleHangingMoss = "minecraft:pale_hanging_moss",
     PaleMossBlock = "minecraft:pale_moss_block",
@@ -1004,6 +1016,16 @@ export declare enum MinecraftBlockTypes {
     PolishedBlackstoneSlab = "minecraft:polished_blackstone_slab",
     PolishedBlackstoneStairs = "minecraft:polished_blackstone_stairs",
     PolishedBlackstoneWall = "minecraft:polished_blackstone_wall",
+    PolishedCalcite = "minecraft:polished_calcite",
+    PolishedCalciteBrickDoubleSlab = "minecraft:polished_calcite_brick_double_slab",
+    PolishedCalciteBrickSlab = "minecraft:polished_calcite_brick_slab",
+    PolishedCalciteBrickStairs = "minecraft:polished_calcite_brick_stairs",
+    PolishedCalciteBrickWall = "minecraft:polished_calcite_brick_wall",
+    PolishedCalciteBricks = "minecraft:polished_calcite_bricks",
+    PolishedCalciteDoubleSlab = "minecraft:polished_calcite_double_slab",
+    PolishedCalciteSlab = "minecraft:polished_calcite_slab",
+    PolishedCalciteStairs = "minecraft:polished_calcite_stairs",
+    PolishedCalciteWall = "minecraft:polished_calcite_wall",
     PolishedCinnabar = "minecraft:polished_cinnabar",
     PolishedCinnabarDoubleSlab = "minecraft:polished_cinnabar_double_slab",
     PolishedCinnabarSlab = "minecraft:polished_cinnabar_slab",
@@ -1194,6 +1216,11 @@ export declare enum MinecraftBlockTypes {
     SmoothStoneSlab = "minecraft:smooth_stone_slab",
     SnifferEgg = "minecraft:sniffer_egg",
     Snow = "minecraft:snow",
+    SnowBrickDoubleSlab = "minecraft:snow_brick_double_slab",
+    SnowBrickSlab = "minecraft:snow_brick_slab",
+    SnowBrickStairs = "minecraft:snow_brick_stairs",
+    SnowBrickWall = "minecraft:snow_brick_wall",
+    SnowBricks = "minecraft:snow_bricks",
     SnowLayer = "minecraft:snow_layer",
     SoulCampfire = "minecraft:soul_campfire",
     SoulFire = "minecraft:soul_fire",
@@ -1491,6 +1518,7 @@ export type BlockStateSuperset = {
     ['block_light_level']?: number;
     ['bloom']?: boolean;
     ['books_stored']?: number;
+    ['bottom']?: boolean;
     ['brewing_stand_slot_a_bit']?: boolean;
     ['brewing_stand_slot_b_bit']?: boolean;
     ['brewing_stand_slot_c_bit']?: boolean;
@@ -1546,6 +1574,7 @@ export type BlockStateSuperset = {
     ['lever_direction']?: string;
     ['liquid_depth']?: number;
     ['lit']?: boolean;
+    ['locked']?: boolean;
     ['minecraft:block_face']?: string;
     ['minecraft:cardinal_direction']?: string;
     ['minecraft:connection_down']?: boolean;
@@ -2060,6 +2089,10 @@ export type BrickStairsStates = Pick<BlockStateSuperset, 'minecraft:corner' | 'u
  */
 export type BrickWallStates = Pick<BlockStateSuperset, 'wall_connection_type_east' | 'wall_connection_type_north' | 'wall_connection_type_south' | 'wall_connection_type_west' | 'wall_post_bit'>;
 /**
+ * States specific to BrittleIce
+ */
+export type BrittleIceStates = Pick<BlockStateSuperset, 'age'>;
+/**
  * States specific to BrownCandle
  */
 export type BrownCandleStates = Pick<BlockStateSuperset, 'candles' | 'lit'>;
@@ -2123,6 +2156,26 @@ export type CactusStates = Pick<BlockStateSuperset, 'age'>;
  * States specific to Cake
  */
 export type CakeStates = Pick<BlockStateSuperset, 'bite_counter'>;
+/**
+ * States specific to CalciteDoubleSlab
+ */
+export type CalciteDoubleSlabStates = Pick<BlockStateSuperset, 'minecraft:vertical_half'>;
+/**
+ * States specific to CalcitePillar
+ */
+export type CalcitePillarStates = Pick<BlockStateSuperset, 'pillar_axis'>;
+/**
+ * States specific to CalciteSlab
+ */
+export type CalciteSlabStates = Pick<BlockStateSuperset, 'minecraft:vertical_half'>;
+/**
+ * States specific to CalciteStairs
+ */
+export type CalciteStairsStates = Pick<BlockStateSuperset, 'minecraft:corner' | 'upside_down_bit' | 'weirdo_direction'>;
+/**
+ * States specific to CalciteWall
+ */
+export type CalciteWallStates = Pick<BlockStateSuperset, 'wall_connection_type_east' | 'wall_connection_type_north' | 'wall_connection_type_south' | 'wall_connection_type_west' | 'wall_post_bit'>;
 /**
  * States specific to CalibratedSculkSensor
  */
@@ -2715,10 +2768,6 @@ export type DioriteStairsStates = Pick<BlockStateSuperset, 'minecraft:corner' | 
  * States specific to DioriteWall
  */
 export type DioriteWallStates = Pick<BlockStateSuperset, 'wall_connection_type_east' | 'wall_connection_type_north' | 'wall_connection_type_south' | 'wall_connection_type_west' | 'wall_post_bit'>;
-/**
- * States specific to DiscPress
- */
-export type DiscPressStates = Pick<BlockStateSuperset, 'minecraft:cardinal_direction'>;
 /**
  * States specific to Dispenser
  */
@@ -3708,6 +3757,22 @@ export type OxidizedDoubleCutCopperSlabStates = Pick<BlockStateSuperset, 'minecr
  */
 export type OxidizedLightningRodStates = Pick<BlockStateSuperset, 'facing_direction' | 'powered_bit'>;
 /**
+ * States specific to PackedIceBrickDoubleSlab
+ */
+export type PackedIceBrickDoubleSlabStates = Pick<BlockStateSuperset, 'minecraft:vertical_half'>;
+/**
+ * States specific to PackedIceBrickSlab
+ */
+export type PackedIceBrickSlabStates = Pick<BlockStateSuperset, 'minecraft:vertical_half'>;
+/**
+ * States specific to PackedIceBrickStairs
+ */
+export type PackedIceBrickStairsStates = Pick<BlockStateSuperset, 'minecraft:corner' | 'upside_down_bit' | 'weirdo_direction'>;
+/**
+ * States specific to PackedIceBrickWall
+ */
+export type PackedIceBrickWallStates = Pick<BlockStateSuperset, 'wall_connection_type_east' | 'wall_connection_type_north' | 'wall_connection_type_south' | 'wall_connection_type_west' | 'wall_post_bit'>;
+/**
  * States specific to PaleHangingMoss
  */
 export type PaleHangingMossStates = Pick<BlockStateSuperset, 'tip'>;
@@ -3928,6 +3993,38 @@ export type PolishedBlackstoneStairsStates = Pick<BlockStateSuperset, 'minecraft
  */
 export type PolishedBlackstoneWallStates = Pick<BlockStateSuperset, 'wall_connection_type_east' | 'wall_connection_type_north' | 'wall_connection_type_south' | 'wall_connection_type_west' | 'wall_post_bit'>;
 /**
+ * States specific to PolishedCalciteBrickDoubleSlab
+ */
+export type PolishedCalciteBrickDoubleSlabStates = Pick<BlockStateSuperset, 'minecraft:vertical_half'>;
+/**
+ * States specific to PolishedCalciteBrickSlab
+ */
+export type PolishedCalciteBrickSlabStates = Pick<BlockStateSuperset, 'minecraft:vertical_half'>;
+/**
+ * States specific to PolishedCalciteBrickStairs
+ */
+export type PolishedCalciteBrickStairsStates = Pick<BlockStateSuperset, 'minecraft:corner' | 'upside_down_bit' | 'weirdo_direction'>;
+/**
+ * States specific to PolishedCalciteBrickWall
+ */
+export type PolishedCalciteBrickWallStates = Pick<BlockStateSuperset, 'wall_connection_type_east' | 'wall_connection_type_north' | 'wall_connection_type_south' | 'wall_connection_type_west' | 'wall_post_bit'>;
+/**
+ * States specific to PolishedCalciteDoubleSlab
+ */
+export type PolishedCalciteDoubleSlabStates = Pick<BlockStateSuperset, 'minecraft:vertical_half'>;
+/**
+ * States specific to PolishedCalciteSlab
+ */
+export type PolishedCalciteSlabStates = Pick<BlockStateSuperset, 'minecraft:vertical_half'>;
+/**
+ * States specific to PolishedCalciteStairs
+ */
+export type PolishedCalciteStairsStates = Pick<BlockStateSuperset, 'minecraft:corner' | 'upside_down_bit' | 'weirdo_direction'>;
+/**
+ * States specific to PolishedCalciteWall
+ */
+export type PolishedCalciteWallStates = Pick<BlockStateSuperset, 'wall_connection_type_east' | 'wall_connection_type_north' | 'wall_connection_type_south' | 'wall_connection_type_west' | 'wall_post_bit'>;
+/**
  * States specific to PolishedCinnabarDoubleSlab
  */
 export type PolishedCinnabarDoubleSlabStates = Pick<BlockStateSuperset, 'minecraft:vertical_half'>;
@@ -4098,7 +4195,7 @@ export type PoweredComparatorStates = Pick<BlockStateSuperset, 'minecraft:cardin
 /**
  * States specific to PoweredRepeater
  */
-export type PoweredRepeaterStates = Pick<BlockStateSuperset, 'minecraft:cardinal_direction' | 'repeater_delay'>;
+export type PoweredRepeaterStates = Pick<BlockStateSuperset, 'locked' | 'minecraft:cardinal_direction' | 'repeater_delay'>;
 /**
  * States specific to PrismarineBrickDoubleSlab
  */
@@ -4362,7 +4459,7 @@ export type SandstoneWallStates = Pick<BlockStateSuperset, 'wall_connection_type
 /**
  * States specific to Scaffolding
  */
-export type ScaffoldingStates = Pick<BlockStateSuperset, 'stability' | 'stability_check'>;
+export type ScaffoldingStates = Pick<BlockStateSuperset, 'bottom' | 'stability' | 'stability_check'>;
 /**
  * States specific to SculkCatalyst
  */
@@ -4463,6 +4560,22 @@ export type SmoothStoneSlabStates = Pick<BlockStateSuperset, 'minecraft:vertical
  * States specific to SnifferEgg
  */
 export type SnifferEggStates = Pick<BlockStateSuperset, 'cracked_state'>;
+/**
+ * States specific to SnowBrickDoubleSlab
+ */
+export type SnowBrickDoubleSlabStates = Pick<BlockStateSuperset, 'minecraft:vertical_half'>;
+/**
+ * States specific to SnowBrickSlab
+ */
+export type SnowBrickSlabStates = Pick<BlockStateSuperset, 'minecraft:vertical_half'>;
+/**
+ * States specific to SnowBrickStairs
+ */
+export type SnowBrickStairsStates = Pick<BlockStateSuperset, 'minecraft:corner' | 'upside_down_bit' | 'weirdo_direction'>;
+/**
+ * States specific to SnowBrickWall
+ */
+export type SnowBrickWallStates = Pick<BlockStateSuperset, 'wall_connection_type_east' | 'wall_connection_type_north' | 'wall_connection_type_south' | 'wall_connection_type_west' | 'wall_post_bit'>;
 /**
  * States specific to SnowLayer
  */
@@ -4862,7 +4975,7 @@ export type UnpoweredComparatorStates = Pick<BlockStateSuperset, 'minecraft:card
 /**
  * States specific to UnpoweredRepeater
  */
-export type UnpoweredRepeaterStates = Pick<BlockStateSuperset, 'minecraft:cardinal_direction' | 'repeater_delay'>;
+export type UnpoweredRepeaterStates = Pick<BlockStateSuperset, 'locked' | 'minecraft:cardinal_direction' | 'repeater_delay'>;
 /**
  * States specific to Vault
  */
@@ -5306,7 +5419,7 @@ export type ZombieHeadStates = Pick<BlockStateSuperset, 'facing_direction'>;
 /**
  * Union of all types for Block states
  */
-export type BlockStates = AcaciaButtonStates | AcaciaDoorStates | AcaciaDoubleSlabStates | AcaciaFenceStates | AcaciaFenceGateStates | AcaciaHangingSignStates | AcaciaLeavesStates | AcaciaLogStates | AcaciaPressurePlateStates | AcaciaSaplingStates | AcaciaShelfStates | AcaciaSlabStates | AcaciaStairsStates | AcaciaStandingSignStates | AcaciaTrapdoorStates | AcaciaWallSignStates | AcaciaWoodStates | ActivatorRailStates | AmethystClusterStates | AndesiteDoubleSlabStates | AndesiteSlabStates | AndesiteStairsStates | AndesiteWallStates | AnvilStates | AzaleaLeavesStates | AzaleaLeavesFloweredStates | BambooStates | BambooBlockStates | BambooButtonStates | BambooDoorStates | BambooDoubleSlabStates | BambooFenceStates | BambooFenceGateStates | BambooHangingSignStates | BambooMosaicDoubleSlabStates | BambooMosaicSlabStates | BambooMosaicStairsStates | BambooPressurePlateStates | BambooSaplingStates | BambooShelfStates | BambooSlabStates | BambooStairsStates | BambooStandingSignStates | BambooTrapdoorStates | BambooWallSignStates | BarrelStates | BasaltStates | BedStates | BedrockStates | BeeNestStates | BeehiveStates | BeetrootStates | BellStates | BigDripleafStates | BirchButtonStates | BirchDoorStates | BirchDoubleSlabStates | BirchFenceStates | BirchFenceGateStates | BirchHangingSignStates | BirchLeavesStates | BirchLogStates | BirchPressurePlateStates | BirchSaplingStates | BirchShelfStates | BirchSlabStates | BirchStairsStates | BirchStandingSignStates | BirchTrapdoorStates | BirchWallSignStates | BirchWoodStates | BlackCandleStates | BlackCandleCakeStates | BlackConcreteDoubleSlabStates | BlackConcreteSlabStates | BlackConcreteStairsStates | BlackGlazedTerracottaStates | BlackStainedGlassPaneStates | BlackWoolDoubleSlabStates | BlackWoolSlabStates | BlackWoolStairsStates | BlackstoneDoubleSlabStates | BlackstoneSlabStates | BlackstoneStairsStates | BlackstoneWallStates | BlastFurnaceStates | BlueCandleStates | BlueCandleCakeStates | BlueConcreteDoubleSlabStates | BlueConcreteSlabStates | BlueConcreteStairsStates | BlueGlazedTerracottaStates | BlueStainedGlassPaneStates | BlueWoolDoubleSlabStates | BlueWoolSlabStates | BlueWoolStairsStates | BoneBlockStates | BorderBlockStates | BrainCoralFanStates | BrainCoralWallFanStates | BrewingStandStates | BrickDoubleSlabStates | BrickSlabStates | BrickStairsStates | BrickWallStates | BrownCandleStates | BrownCandleCakeStates | BrownConcreteDoubleSlabStates | BrownConcreteSlabStates | BrownConcreteStairsStates | BrownGlazedTerracottaStates | BrownMushroomBlockStates | BrownStainedGlassPaneStates | BrownWoolDoubleSlabStates | BrownWoolSlabStates | BrownWoolStairsStates | BubbleColumnStates | BubbleCoralFanStates | BubbleCoralWallFanStates | CactusStates | CakeStates | CalibratedSculkSensorStates | CampfireStates | CandleStates | CandleCakeStates | CarrotsStates | CarvedPumpkinStates | CauldronStates | CaveVinesStates | CaveVinesBodyWithBerriesStates | CaveVinesHeadWithBerriesStates | ChainCommandBlockStates | CherryButtonStates | CherryDoorStates | CherryDoubleSlabStates | CherryFenceStates | CherryFenceGateStates | CherryHangingSignStates | CherryLeavesStates | CherryLogStates | CherryPressurePlateStates | CherrySaplingStates | CherryShelfStates | CherrySlabStates | CherryStairsStates | CherryStandingSignStates | CherryTrapdoorStates | CherryWallSignStates | CherryWoodStates | ChestStates | ChippedAnvilStates | ChiseledBookshelfStates | ChiseledQuartzBlockStates | ChorusFlowerStates | ChorusPlantStates | CinnabarBrickDoubleSlabStates | CinnabarBrickSlabStates | CinnabarBrickStairsStates | CinnabarBrickWallStates | CinnabarDoubleSlabStates | CinnabarSlabStates | CinnabarStairsStates | CinnabarWallStates | CobbledDeepslateDoubleSlabStates | CobbledDeepslateSlabStates | CobbledDeepslateStairsStates | CobbledDeepslateWallStates | CobblestoneDoubleSlabStates | CobblestoneSlabStates | CobblestoneWallStates | CocoaStates | ColoredTorchBlueStates | ColoredTorchGreenStates | ColoredTorchPurpleStates | ColoredTorchRedStates | CommandBlockStates | ComposterStates | CompoundCreatorStates | CopperBarsStates | CopperBulbStates | CopperChainStates | CopperChestStates | CopperDoorStates | CopperGolemStatueStates | CopperLanternStates | CopperTorchStates | CopperTrapdoorStates | CrafterStates | CreakingHeartStates | CreeperHeadStates | CrimsonButtonStates | CrimsonDoorStates | CrimsonDoubleSlabStates | CrimsonFenceStates | CrimsonFenceGateStates | CrimsonHangingSignStates | CrimsonHyphaeStates | CrimsonPressurePlateStates | CrimsonShelfStates | CrimsonSlabStates | CrimsonStairsStates | CrimsonStandingSignStates | CrimsonStemStates | CrimsonTrapdoorStates | CrimsonWallSignStates | CutCopperSlabStates | CutCopperStairsStates | CutRedSandstoneDoubleSlabStates | CutRedSandstoneSlabStates | CutSandstoneDoubleSlabStates | CutSandstoneSlabStates | CyanCandleStates | CyanCandleCakeStates | CyanConcreteDoubleSlabStates | CyanConcreteSlabStates | CyanConcreteStairsStates | CyanGlazedTerracottaStates | CyanStainedGlassPaneStates | CyanWoolDoubleSlabStates | CyanWoolSlabStates | CyanWoolStairsStates | DamagedAnvilStates | DarkOakButtonStates | DarkOakDoorStates | DarkOakDoubleSlabStates | DarkOakFenceStates | DarkOakFenceGateStates | DarkOakHangingSignStates | DarkOakLeavesStates | DarkOakLogStates | DarkOakPressurePlateStates | DarkOakSaplingStates | DarkOakShelfStates | DarkOakSlabStates | DarkOakStairsStates | DarkOakTrapdoorStates | DarkOakWoodStates | DarkPrismarineDoubleSlabStates | DarkPrismarineSlabStates | DarkPrismarineStairsStates | DarkoakStandingSignStates | DarkoakWallSignStates | DaylightDetectorStates | DaylightDetectorInvertedStates | DeadBrainCoralFanStates | DeadBrainCoralWallFanStates | DeadBubbleCoralFanStates | DeadBubbleCoralWallFanStates | DeadFireCoralFanStates | DeadFireCoralWallFanStates | DeadHornCoralFanStates | DeadHornCoralWallFanStates | DeadTubeCoralFanStates | DeadTubeCoralWallFanStates | DecoratedPotStates | DeepslateStates | DeepslateBrickDoubleSlabStates | DeepslateBrickSlabStates | DeepslateBrickStairsStates | DeepslateBrickWallStates | DeepslateTileDoubleSlabStates | DeepslateTileSlabStates | DeepslateTileStairsStates | DeepslateTileWallStates | DetectorRailStates | DioriteDoubleSlabStates | DioriteSlabStates | DioriteStairsStates | DioriteWallStates | DiscPressStates | DispenserStates | DoubleCutCopperSlabStates | DragonHeadStates | DriedGhastStates | DropperStates | ElementConstructorStates | EndBrickStairsStates | EndPortalFrameStates | EndRodStates | EndStoneBrickDoubleSlabStates | EndStoneBrickSlabStates | EndStoneBrickWallStates | EnderChestStates | ExposedCopperBarsStates | ExposedCopperBulbStates | ExposedCopperChainStates | ExposedCopperChestStates | ExposedCopperDoorStates | ExposedCopperGolemStatueStates | ExposedCopperLanternStates | ExposedCopperTrapdoorStates | ExposedCutCopperSlabStates | ExposedCutCopperStairsStates | ExposedDoubleCutCopperSlabStates | ExposedLightningRodStates | FarmlandStates | FenceGateStates | FireStates | FireCoralFanStates | FireCoralWallFanStates | FlowerPotStates | FlowingLavaStates | FlowingWaterStates | FrameStates | FrostedIceStates | FurnaceStates | GlassPaneStates | GlowFrameStates | GlowLichenStates | GoldenRailStates | GraniteDoubleSlabStates | GraniteSlabStates | GraniteStairsStates | GraniteWallStates | GrayCandleStates | GrayCandleCakeStates | GrayConcreteDoubleSlabStates | GrayConcreteSlabStates | GrayConcreteStairsStates | GrayGlazedTerracottaStates | GrayStainedGlassPaneStates | GrayWoolDoubleSlabStates | GrayWoolSlabStates | GrayWoolStairsStates | GreenCandleStates | GreenCandleCakeStates | GreenConcreteDoubleSlabStates | GreenConcreteSlabStates | GreenConcreteStairsStates | GreenGlazedTerracottaStates | GreenStainedGlassPaneStates | GreenWoolDoubleSlabStates | GreenWoolSlabStates | GreenWoolStairsStates | GrindstoneStates | HardBlackStainedGlassPaneStates | HardBlueStainedGlassPaneStates | HardBrownStainedGlassPaneStates | HardCyanStainedGlassPaneStates | HardGlassPaneStates | HardGrayStainedGlassPaneStates | HardGreenStainedGlassPaneStates | HardLightBlueStainedGlassPaneStates | HardLightGrayStainedGlassPaneStates | HardLimeStainedGlassPaneStates | HardMagentaStainedGlassPaneStates | HardOrangeStainedGlassPaneStates | HardPinkStainedGlassPaneStates | HardPurpleStainedGlassPaneStates | HardRedStainedGlassPaneStates | HardWhiteStainedGlassPaneStates | HardYellowStainedGlassPaneStates | HayBlockStates | HeavyWeightedPressurePlateStates | HopperStates | HornCoralFanStates | HornCoralWallFanStates | IceCrystalStates | IcicleStates | InfestedDeepslateStates | IronBarsStates | IronChainStates | IronDoorStates | IronTrapdoorStates | JigsawStates | JungleButtonStates | JungleDoorStates | JungleDoubleSlabStates | JungleFenceStates | JungleFenceGateStates | JungleHangingSignStates | JungleLeavesStates | JungleLogStates | JunglePressurePlateStates | JungleSaplingStates | JungleShelfStates | JungleSlabStates | JungleStairsStates | JungleStandingSignStates | JungleTrapdoorStates | JungleWallSignStates | JungleWoodStates | KelpStates | LabTableStates | LadderStates | LanternStates | LargeAmethystBudStates | LargeFernStates | LavaStates | LeafLitterStates | LecternStates | LeverStates | LightBlueCandleStates | LightBlueCandleCakeStates | LightBlueConcreteDoubleSlabStates | LightBlueConcreteSlabStates | LightBlueConcreteStairsStates | LightBlueGlazedTerracottaStates | LightBlueStainedGlassPaneStates | LightBlueWoolDoubleSlabStates | LightBlueWoolSlabStates | LightBlueWoolStairsStates | LightGrayCandleStates | LightGrayCandleCakeStates | LightGrayConcreteDoubleSlabStates | LightGrayConcreteSlabStates | LightGrayConcreteStairsStates | LightGrayStainedGlassPaneStates | LightGrayWoolDoubleSlabStates | LightGrayWoolSlabStates | LightGrayWoolStairsStates | LightWeightedPressurePlateStates | LightningRodStates | LilacStates | LimeCandleStates | LimeCandleCakeStates | LimeConcreteDoubleSlabStates | LimeConcreteSlabStates | LimeConcreteStairsStates | LimeGlazedTerracottaStates | LimeStainedGlassPaneStates | LimeWoolDoubleSlabStates | LimeWoolSlabStates | LimeWoolStairsStates | LitBlastFurnaceStates | LitFurnaceStates | LitPumpkinStates | LitSmokerStates | LoomStates | MagentaCandleStates | MagentaCandleCakeStates | MagentaConcreteDoubleSlabStates | MagentaConcreteSlabStates | MagentaConcreteStairsStates | MagentaGlazedTerracottaStates | MagentaStainedGlassPaneStates | MagentaWoolDoubleSlabStates | MagentaWoolSlabStates | MagentaWoolStairsStates | MangroveButtonStates | MangroveDoorStates | MangroveDoubleSlabStates | MangroveFenceStates | MangroveFenceGateStates | MangroveHangingSignStates | MangroveLeavesStates | MangroveLogStates | MangrovePressurePlateStates | MangrovePropaguleStates | MangroveShelfStates | MangroveSlabStates | MangroveStairsStates | MangroveStandingSignStates | MangroveTrapdoorStates | MangroveWallSignStates | MangroveWoodStates | MaterialReducerStates | MediumAmethystBudStates | MelonStemStates | MossyCobblestoneDoubleSlabStates | MossyCobblestoneSlabStates | MossyCobblestoneStairsStates | MossyCobblestoneWallStates | MossyStoneBrickDoubleSlabStates | MossyStoneBrickSlabStates | MossyStoneBrickStairsStates | MossyStoneBrickWallStates | MudBrickDoubleSlabStates | MudBrickSlabStates | MudBrickStairsStates | MudBrickWallStates | MuddyMangroveRootsStates | MushroomStemStates | NetherBrickDoubleSlabStates | NetherBrickFenceStates | NetherBrickSlabStates | NetherBrickStairsStates | NetherBrickWallStates | NetherWartStates | NormalStoneDoubleSlabStates | NormalStoneSlabStates | NormalStoneStairsStates | OakDoubleSlabStates | OakFenceStates | OakHangingSignStates | OakLeavesStates | OakLogStates | OakSaplingStates | OakShelfStates | OakSlabStates | OakStairsStates | OakWoodStates | ObserverStates | OchreFroglightStates | OrangeCandleStates | OrangeCandleCakeStates | OrangeConcreteDoubleSlabStates | OrangeConcreteSlabStates | OrangeConcreteStairsStates | OrangeGlazedTerracottaStates | OrangePoplarLeavesStates | OrangeStainedGlassPaneStates | OrangeWoolDoubleSlabStates | OrangeWoolSlabStates | OrangeWoolStairsStates | OxidizedCopperBarsStates | OxidizedCopperBulbStates | OxidizedCopperChainStates | OxidizedCopperChestStates | OxidizedCopperDoorStates | OxidizedCopperGolemStatueStates | OxidizedCopperLanternStates | OxidizedCopperTrapdoorStates | OxidizedCutCopperSlabStates | OxidizedCutCopperStairsStates | OxidizedDoubleCutCopperSlabStates | OxidizedLightningRodStates | PaleHangingMossStates | PaleMossCarpetStates | PaleOakButtonStates | PaleOakDoorStates | PaleOakDoubleSlabStates | PaleOakFenceStates | PaleOakFenceGateStates | PaleOakHangingSignStates | PaleOakLeavesStates | PaleOakLogStates | PaleOakPressurePlateStates | PaleOakSaplingStates | PaleOakShelfStates | PaleOakSlabStates | PaleOakStairsStates | PaleOakStandingSignStates | PaleOakTrapdoorStates | PaleOakWallSignStates | PaleOakWoodStates | PearlescentFroglightStates | PeonyStates | PetrifiedOakDoubleSlabStates | PetrifiedOakSlabStates | PiglinHeadStates | PinkCandleStates | PinkCandleCakeStates | PinkConcreteDoubleSlabStates | PinkConcreteSlabStates | PinkConcreteStairsStates | PinkGlazedTerracottaStates | PinkPetalsStates | PinkStainedGlassPaneStates | PinkWoolDoubleSlabStates | PinkWoolSlabStates | PinkWoolStairsStates | PistonStates | PistonArmCollisionStates | PitcherCropStates | PitcherPlantStates | PlayerHeadStates | PointedDripstoneStates | PolishedAndesiteDoubleSlabStates | PolishedAndesiteSlabStates | PolishedAndesiteStairsStates | PolishedBasaltStates | PolishedBlackstoneBrickDoubleSlabStates | PolishedBlackstoneBrickSlabStates | PolishedBlackstoneBrickStairsStates | PolishedBlackstoneBrickWallStates | PolishedBlackstoneButtonStates | PolishedBlackstoneDoubleSlabStates | PolishedBlackstonePressurePlateStates | PolishedBlackstoneSlabStates | PolishedBlackstoneStairsStates | PolishedBlackstoneWallStates | PolishedCinnabarDoubleSlabStates | PolishedCinnabarSlabStates | PolishedCinnabarStairsStates | PolishedCinnabarWallStates | PolishedDeepslateDoubleSlabStates | PolishedDeepslateSlabStates | PolishedDeepslateStairsStates | PolishedDeepslateWallStates | PolishedDioriteDoubleSlabStates | PolishedDioriteSlabStates | PolishedDioriteStairsStates | PolishedGraniteDoubleSlabStates | PolishedGraniteSlabStates | PolishedGraniteStairsStates | PolishedSulfurDoubleSlabStates | PolishedSulfurSlabStates | PolishedSulfurStairsStates | PolishedSulfurWallStates | PolishedTuffDoubleSlabStates | PolishedTuffSlabStates | PolishedTuffStairsStates | PolishedTuffWallStates | PoplarButtonStates | PoplarDoorStates | PoplarDoubleSlabStates | PoplarFenceStates | PoplarFenceGateStates | PoplarHangingSignStates | PoplarLogStates | PoplarPressurePlateStates | PoplarSaplingStates | PoplarShelfStates | PoplarSlabStates | PoplarStairsStates | PoplarStandingSignStates | PoplarTrapdoorStates | PoplarWallSignStates | PoplarWoodStates | PortalStates | PotatoesStates | PotentSulfurStates | PoweredComparatorStates | PoweredRepeaterStates | PrismarineBrickDoubleSlabStates | PrismarineBrickSlabStates | PrismarineBricksStairsStates | PrismarineDoubleSlabStates | PrismarineSlabStates | PrismarineStairsStates | PrismarineWallStates | PumpkinStates | PumpkinStemStates | PurpleCandleStates | PurpleCandleCakeStates | PurpleConcreteDoubleSlabStates | PurpleConcreteSlabStates | PurpleConcreteStairsStates | PurpleGlazedTerracottaStates | PurpleStainedGlassPaneStates | PurpleWoolDoubleSlabStates | PurpleWoolSlabStates | PurpleWoolStairsStates | PurpurBlockStates | PurpurDoubleSlabStates | PurpurPillarStates | PurpurSlabStates | PurpurStairsStates | QuartzBlockStates | QuartzDoubleSlabStates | QuartzPillarStates | QuartzSlabStates | QuartzStairsStates | RailStates | RedCandleStates | RedCandleCakeStates | RedConcreteDoubleSlabStates | RedConcreteSlabStates | RedConcreteStairsStates | RedGlazedTerracottaStates | RedMushroomBlockStates | RedNetherBrickDoubleSlabStates | RedNetherBrickSlabStates | RedNetherBrickStairsStates | RedNetherBrickWallStates | RedPoplarLeavesStates | RedSandstoneDoubleSlabStates | RedSandstoneSlabStates | RedSandstoneStairsStates | RedSandstoneWallStates | RedStainedGlassPaneStates | RedWoolDoubleSlabStates | RedWoolSlabStates | RedWoolStairsStates | RedstoneTorchStates | RedstoneWireStates | ReedsStates | RepeatingCommandBlockStates | ResinBrickDoubleSlabStates | ResinBrickSlabStates | ResinBrickStairsStates | ResinBrickWallStates | ResinClumpStates | RespawnAnchorStates | RoseBushStates | SandstoneDoubleSlabStates | SandstoneSlabStates | SandstoneStairsStates | SandstoneWallStates | ScaffoldingStates | SculkCatalystStates | SculkSensorStates | SculkShriekerStates | SculkVeinStates | SeaPickleStates | SeagrassStates | ShelfMushroomStates | SilverGlazedTerracottaStates | SkeletonSkullStates | SmallAmethystBudStates | SmallDripleafBlockStates | SmokerStates | SmoothQuartzStates | SmoothQuartzDoubleSlabStates | SmoothQuartzSlabStates | SmoothQuartzStairsStates | SmoothRedSandstoneDoubleSlabStates | SmoothRedSandstoneSlabStates | SmoothRedSandstoneStairsStates | SmoothSandstoneDoubleSlabStates | SmoothSandstoneSlabStates | SmoothSandstoneStairsStates | SmoothStoneDoubleSlabStates | SmoothStoneSlabStates | SnifferEggStates | SnowLayerStates | SoulCampfireStates | SoulFireStates | SoulLanternStates | SoulTorchStates | SpruceButtonStates | SpruceDoorStates | SpruceDoubleSlabStates | SpruceFenceStates | SpruceFenceGateStates | SpruceHangingSignStates | SpruceLeavesStates | SpruceLogStates | SprucePressurePlateStates | SpruceSaplingStates | SpruceShelfStates | SpruceSlabStates | SpruceStairsStates | SpruceStandingSignStates | SpruceTrapdoorStates | SpruceWallSignStates | SpruceWoodStates | StandingBannerStates | StandingSignStates | StickyPistonStates | StickyPistonArmCollisionStates | StoneBrickDoubleSlabStates | StoneBrickSlabStates | StoneBrickStairsStates | StoneBrickWallStates | StoneButtonStates | StonePressurePlateStates | StoneStairsStates | StonecutterBlockStates | StrawBedStates | StrippedAcaciaLogStates | StrippedAcaciaWoodStates | StrippedBambooBlockStates | StrippedBirchLogStates | StrippedBirchWoodStates | StrippedCherryLogStates | StrippedCherryWoodStates | StrippedCrimsonHyphaeStates | StrippedCrimsonStemStates | StrippedDarkOakLogStates | StrippedDarkOakWoodStates | StrippedJungleLogStates | StrippedJungleWoodStates | StrippedMangroveLogStates | StrippedMangroveWoodStates | StrippedOakLogStates | StrippedOakWoodStates | StrippedPaleOakLogStates | StrippedPaleOakWoodStates | StrippedPoplarLogStates | StrippedPoplarWoodStates | StrippedSpruceLogStates | StrippedSpruceWoodStates | StrippedWarpedHyphaeStates | StrippedWarpedStemStates | StructureBlockStates | SulfurBrickDoubleSlabStates | SulfurBrickSlabStates | SulfurBrickStairsStates | SulfurBrickWallStates | SulfurDoubleSlabStates | SulfurSlabStates | SulfurSpikeStates | SulfurStairsStates | SulfurWallStates | SunflowerStates | SuspiciousGravelStates | SuspiciousSandStates | SweetBerryBushStates | TallGrassStates | TntStates | TorchStates | TorchflowerCropStates | TrapdoorStates | TrappedChestStates | TrialSpawnerStates | TripWireStates | TripwireHookStates | TubeCoralFanStates | TubeCoralWallFanStates | TuffBrickDoubleSlabStates | TuffBrickSlabStates | TuffBrickStairsStates | TuffBrickWallStates | TuffDoubleSlabStates | TuffSlabStates | TuffStairsStates | TuffWallStates | TurtleEggStates | TwistingVinesStates | UnderwaterTntStates | UnderwaterTorchStates | UnlitRedstoneTorchStates | UnpoweredComparatorStates | UnpoweredRepeaterStates | VaultStates | VerdantFroglightStates | VineStates | WallBannerStates | WallSignStates | WarpedButtonStates | WarpedDoorStates | WarpedDoubleSlabStates | WarpedFenceStates | WarpedFenceGateStates | WarpedHangingSignStates | WarpedHyphaeStates | WarpedPressurePlateStates | WarpedShelfStates | WarpedSlabStates | WarpedStairsStates | WarpedStandingSignStates | WarpedStemStates | WarpedTrapdoorStates | WarpedWallSignStates | WaterStates | WaxedCopperBarsStates | WaxedCopperBulbStates | WaxedCopperChainStates | WaxedCopperChestStates | WaxedCopperDoorStates | WaxedCopperGolemStatueStates | WaxedCopperLanternStates | WaxedCopperTrapdoorStates | WaxedCutCopperSlabStates | WaxedCutCopperStairsStates | WaxedDoubleCutCopperSlabStates | WaxedExposedCopperBarsStates | WaxedExposedCopperBulbStates | WaxedExposedCopperChainStates | WaxedExposedCopperChestStates | WaxedExposedCopperDoorStates | WaxedExposedCopperGolemStatueStates | WaxedExposedCopperLanternStates | WaxedExposedCopperTrapdoorStates | WaxedExposedCutCopperSlabStates | WaxedExposedCutCopperStairsStates | WaxedExposedDoubleCutCopperSlabStates | WaxedExposedLightningRodStates | WaxedLightningRodStates | WaxedOxidizedCopperBarsStates | WaxedOxidizedCopperBulbStates | WaxedOxidizedCopperChainStates | WaxedOxidizedCopperChestStates | WaxedOxidizedCopperDoorStates | WaxedOxidizedCopperGolemStatueStates | WaxedOxidizedCopperLanternStates | WaxedOxidizedCopperTrapdoorStates | WaxedOxidizedCutCopperSlabStates | WaxedOxidizedCutCopperStairsStates | WaxedOxidizedDoubleCutCopperSlabStates | WaxedOxidizedLightningRodStates | WaxedWeatheredCopperBarsStates | WaxedWeatheredCopperBulbStates | WaxedWeatheredCopperChainStates | WaxedWeatheredCopperChestStates | WaxedWeatheredCopperDoorStates | WaxedWeatheredCopperGolemStatueStates | WaxedWeatheredCopperLanternStates | WaxedWeatheredCopperTrapdoorStates | WaxedWeatheredCutCopperSlabStates | WaxedWeatheredCutCopperStairsStates | WaxedWeatheredDoubleCutCopperSlabStates | WaxedWeatheredLightningRodStates | WeatheredCopperBarsStates | WeatheredCopperBulbStates | WeatheredCopperChainStates | WeatheredCopperChestStates | WeatheredCopperDoorStates | WeatheredCopperGolemStatueStates | WeatheredCopperLanternStates | WeatheredCopperTrapdoorStates | WeatheredCutCopperSlabStates | WeatheredCutCopperStairsStates | WeatheredDoubleCutCopperSlabStates | WeatheredLightningRodStates | WeepingVinesStates | WheatStates | WhiteCandleStates | WhiteCandleCakeStates | WhiteConcreteDoubleSlabStates | WhiteConcreteSlabStates | WhiteConcreteStairsStates | WhiteGlazedTerracottaStates | WhiteStainedGlassPaneStates | WhiteWoolDoubleSlabStates | WhiteWoolSlabStates | WhiteWoolStairsStates | WildflowersStates | WitherSkeletonSkullStates | WoodenButtonStates | WoodenDoorStates | WoodenPressurePlateStates | YellowCandleStates | YellowCandleCakeStates | YellowConcreteDoubleSlabStates | YellowConcreteSlabStates | YellowConcreteStairsStates | YellowGlazedTerracottaStates | YellowPoplarLeavesStates | YellowStainedGlassPaneStates | YellowWoolDoubleSlabStates | YellowWoolSlabStates | YellowWoolStairsStates | ZombieHeadStates;
+export type BlockStates = AcaciaButtonStates | AcaciaDoorStates | AcaciaDoubleSlabStates | AcaciaFenceStates | AcaciaFenceGateStates | AcaciaHangingSignStates | AcaciaLeavesStates | AcaciaLogStates | AcaciaPressurePlateStates | AcaciaSaplingStates | AcaciaShelfStates | AcaciaSlabStates | AcaciaStairsStates | AcaciaStandingSignStates | AcaciaTrapdoorStates | AcaciaWallSignStates | AcaciaWoodStates | ActivatorRailStates | AmethystClusterStates | AndesiteDoubleSlabStates | AndesiteSlabStates | AndesiteStairsStates | AndesiteWallStates | AnvilStates | AzaleaLeavesStates | AzaleaLeavesFloweredStates | BambooStates | BambooBlockStates | BambooButtonStates | BambooDoorStates | BambooDoubleSlabStates | BambooFenceStates | BambooFenceGateStates | BambooHangingSignStates | BambooMosaicDoubleSlabStates | BambooMosaicSlabStates | BambooMosaicStairsStates | BambooPressurePlateStates | BambooSaplingStates | BambooShelfStates | BambooSlabStates | BambooStairsStates | BambooStandingSignStates | BambooTrapdoorStates | BambooWallSignStates | BarrelStates | BasaltStates | BedStates | BedrockStates | BeeNestStates | BeehiveStates | BeetrootStates | BellStates | BigDripleafStates | BirchButtonStates | BirchDoorStates | BirchDoubleSlabStates | BirchFenceStates | BirchFenceGateStates | BirchHangingSignStates | BirchLeavesStates | BirchLogStates | BirchPressurePlateStates | BirchSaplingStates | BirchShelfStates | BirchSlabStates | BirchStairsStates | BirchStandingSignStates | BirchTrapdoorStates | BirchWallSignStates | BirchWoodStates | BlackCandleStates | BlackCandleCakeStates | BlackConcreteDoubleSlabStates | BlackConcreteSlabStates | BlackConcreteStairsStates | BlackGlazedTerracottaStates | BlackStainedGlassPaneStates | BlackWoolDoubleSlabStates | BlackWoolSlabStates | BlackWoolStairsStates | BlackstoneDoubleSlabStates | BlackstoneSlabStates | BlackstoneStairsStates | BlackstoneWallStates | BlastFurnaceStates | BlueCandleStates | BlueCandleCakeStates | BlueConcreteDoubleSlabStates | BlueConcreteSlabStates | BlueConcreteStairsStates | BlueGlazedTerracottaStates | BlueStainedGlassPaneStates | BlueWoolDoubleSlabStates | BlueWoolSlabStates | BlueWoolStairsStates | BoneBlockStates | BorderBlockStates | BrainCoralFanStates | BrainCoralWallFanStates | BrewingStandStates | BrickDoubleSlabStates | BrickSlabStates | BrickStairsStates | BrickWallStates | BrittleIceStates | BrownCandleStates | BrownCandleCakeStates | BrownConcreteDoubleSlabStates | BrownConcreteSlabStates | BrownConcreteStairsStates | BrownGlazedTerracottaStates | BrownMushroomBlockStates | BrownStainedGlassPaneStates | BrownWoolDoubleSlabStates | BrownWoolSlabStates | BrownWoolStairsStates | BubbleColumnStates | BubbleCoralFanStates | BubbleCoralWallFanStates | CactusStates | CakeStates | CalciteDoubleSlabStates | CalcitePillarStates | CalciteSlabStates | CalciteStairsStates | CalciteWallStates | CalibratedSculkSensorStates | CampfireStates | CandleStates | CandleCakeStates | CarrotsStates | CarvedPumpkinStates | CauldronStates | CaveVinesStates | CaveVinesBodyWithBerriesStates | CaveVinesHeadWithBerriesStates | ChainCommandBlockStates | CherryButtonStates | CherryDoorStates | CherryDoubleSlabStates | CherryFenceStates | CherryFenceGateStates | CherryHangingSignStates | CherryLeavesStates | CherryLogStates | CherryPressurePlateStates | CherrySaplingStates | CherryShelfStates | CherrySlabStates | CherryStairsStates | CherryStandingSignStates | CherryTrapdoorStates | CherryWallSignStates | CherryWoodStates | ChestStates | ChippedAnvilStates | ChiseledBookshelfStates | ChiseledQuartzBlockStates | ChorusFlowerStates | ChorusPlantStates | CinnabarBrickDoubleSlabStates | CinnabarBrickSlabStates | CinnabarBrickStairsStates | CinnabarBrickWallStates | CinnabarDoubleSlabStates | CinnabarSlabStates | CinnabarStairsStates | CinnabarWallStates | CobbledDeepslateDoubleSlabStates | CobbledDeepslateSlabStates | CobbledDeepslateStairsStates | CobbledDeepslateWallStates | CobblestoneDoubleSlabStates | CobblestoneSlabStates | CobblestoneWallStates | CocoaStates | ColoredTorchBlueStates | ColoredTorchGreenStates | ColoredTorchPurpleStates | ColoredTorchRedStates | CommandBlockStates | ComposterStates | CompoundCreatorStates | CopperBarsStates | CopperBulbStates | CopperChainStates | CopperChestStates | CopperDoorStates | CopperGolemStatueStates | CopperLanternStates | CopperTorchStates | CopperTrapdoorStates | CrafterStates | CreakingHeartStates | CreeperHeadStates | CrimsonButtonStates | CrimsonDoorStates | CrimsonDoubleSlabStates | CrimsonFenceStates | CrimsonFenceGateStates | CrimsonHangingSignStates | CrimsonHyphaeStates | CrimsonPressurePlateStates | CrimsonShelfStates | CrimsonSlabStates | CrimsonStairsStates | CrimsonStandingSignStates | CrimsonStemStates | CrimsonTrapdoorStates | CrimsonWallSignStates | CutCopperSlabStates | CutCopperStairsStates | CutRedSandstoneDoubleSlabStates | CutRedSandstoneSlabStates | CutSandstoneDoubleSlabStates | CutSandstoneSlabStates | CyanCandleStates | CyanCandleCakeStates | CyanConcreteDoubleSlabStates | CyanConcreteSlabStates | CyanConcreteStairsStates | CyanGlazedTerracottaStates | CyanStainedGlassPaneStates | CyanWoolDoubleSlabStates | CyanWoolSlabStates | CyanWoolStairsStates | DamagedAnvilStates | DarkOakButtonStates | DarkOakDoorStates | DarkOakDoubleSlabStates | DarkOakFenceStates | DarkOakFenceGateStates | DarkOakHangingSignStates | DarkOakLeavesStates | DarkOakLogStates | DarkOakPressurePlateStates | DarkOakSaplingStates | DarkOakShelfStates | DarkOakSlabStates | DarkOakStairsStates | DarkOakTrapdoorStates | DarkOakWoodStates | DarkPrismarineDoubleSlabStates | DarkPrismarineSlabStates | DarkPrismarineStairsStates | DarkoakStandingSignStates | DarkoakWallSignStates | DaylightDetectorStates | DaylightDetectorInvertedStates | DeadBrainCoralFanStates | DeadBrainCoralWallFanStates | DeadBubbleCoralFanStates | DeadBubbleCoralWallFanStates | DeadFireCoralFanStates | DeadFireCoralWallFanStates | DeadHornCoralFanStates | DeadHornCoralWallFanStates | DeadTubeCoralFanStates | DeadTubeCoralWallFanStates | DecoratedPotStates | DeepslateStates | DeepslateBrickDoubleSlabStates | DeepslateBrickSlabStates | DeepslateBrickStairsStates | DeepslateBrickWallStates | DeepslateTileDoubleSlabStates | DeepslateTileSlabStates | DeepslateTileStairsStates | DeepslateTileWallStates | DetectorRailStates | DioriteDoubleSlabStates | DioriteSlabStates | DioriteStairsStates | DioriteWallStates | DispenserStates | DoubleCutCopperSlabStates | DragonHeadStates | DriedGhastStates | DropperStates | ElementConstructorStates | EndBrickStairsStates | EndPortalFrameStates | EndRodStates | EndStoneBrickDoubleSlabStates | EndStoneBrickSlabStates | EndStoneBrickWallStates | EnderChestStates | ExposedCopperBarsStates | ExposedCopperBulbStates | ExposedCopperChainStates | ExposedCopperChestStates | ExposedCopperDoorStates | ExposedCopperGolemStatueStates | ExposedCopperLanternStates | ExposedCopperTrapdoorStates | ExposedCutCopperSlabStates | ExposedCutCopperStairsStates | ExposedDoubleCutCopperSlabStates | ExposedLightningRodStates | FarmlandStates | FenceGateStates | FireStates | FireCoralFanStates | FireCoralWallFanStates | FlowerPotStates | FlowingLavaStates | FlowingWaterStates | FrameStates | FrostedIceStates | FurnaceStates | GlassPaneStates | GlowFrameStates | GlowLichenStates | GoldenRailStates | GraniteDoubleSlabStates | GraniteSlabStates | GraniteStairsStates | GraniteWallStates | GrayCandleStates | GrayCandleCakeStates | GrayConcreteDoubleSlabStates | GrayConcreteSlabStates | GrayConcreteStairsStates | GrayGlazedTerracottaStates | GrayStainedGlassPaneStates | GrayWoolDoubleSlabStates | GrayWoolSlabStates | GrayWoolStairsStates | GreenCandleStates | GreenCandleCakeStates | GreenConcreteDoubleSlabStates | GreenConcreteSlabStates | GreenConcreteStairsStates | GreenGlazedTerracottaStates | GreenStainedGlassPaneStates | GreenWoolDoubleSlabStates | GreenWoolSlabStates | GreenWoolStairsStates | GrindstoneStates | HardBlackStainedGlassPaneStates | HardBlueStainedGlassPaneStates | HardBrownStainedGlassPaneStates | HardCyanStainedGlassPaneStates | HardGlassPaneStates | HardGrayStainedGlassPaneStates | HardGreenStainedGlassPaneStates | HardLightBlueStainedGlassPaneStates | HardLightGrayStainedGlassPaneStates | HardLimeStainedGlassPaneStates | HardMagentaStainedGlassPaneStates | HardOrangeStainedGlassPaneStates | HardPinkStainedGlassPaneStates | HardPurpleStainedGlassPaneStates | HardRedStainedGlassPaneStates | HardWhiteStainedGlassPaneStates | HardYellowStainedGlassPaneStates | HayBlockStates | HeavyWeightedPressurePlateStates | HopperStates | HornCoralFanStates | HornCoralWallFanStates | IceCrystalStates | IcicleStates | InfestedDeepslateStates | IronBarsStates | IronChainStates | IronDoorStates | IronTrapdoorStates | JigsawStates | JungleButtonStates | JungleDoorStates | JungleDoubleSlabStates | JungleFenceStates | JungleFenceGateStates | JungleHangingSignStates | JungleLeavesStates | JungleLogStates | JunglePressurePlateStates | JungleSaplingStates | JungleShelfStates | JungleSlabStates | JungleStairsStates | JungleStandingSignStates | JungleTrapdoorStates | JungleWallSignStates | JungleWoodStates | KelpStates | LabTableStates | LadderStates | LanternStates | LargeAmethystBudStates | LargeFernStates | LavaStates | LeafLitterStates | LecternStates | LeverStates | LightBlueCandleStates | LightBlueCandleCakeStates | LightBlueConcreteDoubleSlabStates | LightBlueConcreteSlabStates | LightBlueConcreteStairsStates | LightBlueGlazedTerracottaStates | LightBlueStainedGlassPaneStates | LightBlueWoolDoubleSlabStates | LightBlueWoolSlabStates | LightBlueWoolStairsStates | LightGrayCandleStates | LightGrayCandleCakeStates | LightGrayConcreteDoubleSlabStates | LightGrayConcreteSlabStates | LightGrayConcreteStairsStates | LightGrayStainedGlassPaneStates | LightGrayWoolDoubleSlabStates | LightGrayWoolSlabStates | LightGrayWoolStairsStates | LightWeightedPressurePlateStates | LightningRodStates | LilacStates | LimeCandleStates | LimeCandleCakeStates | LimeConcreteDoubleSlabStates | LimeConcreteSlabStates | LimeConcreteStairsStates | LimeGlazedTerracottaStates | LimeStainedGlassPaneStates | LimeWoolDoubleSlabStates | LimeWoolSlabStates | LimeWoolStairsStates | LitBlastFurnaceStates | LitFurnaceStates | LitPumpkinStates | LitSmokerStates | LoomStates | MagentaCandleStates | MagentaCandleCakeStates | MagentaConcreteDoubleSlabStates | MagentaConcreteSlabStates | MagentaConcreteStairsStates | MagentaGlazedTerracottaStates | MagentaStainedGlassPaneStates | MagentaWoolDoubleSlabStates | MagentaWoolSlabStates | MagentaWoolStairsStates | MangroveButtonStates | MangroveDoorStates | MangroveDoubleSlabStates | MangroveFenceStates | MangroveFenceGateStates | MangroveHangingSignStates | MangroveLeavesStates | MangroveLogStates | MangrovePressurePlateStates | MangrovePropaguleStates | MangroveShelfStates | MangroveSlabStates | MangroveStairsStates | MangroveStandingSignStates | MangroveTrapdoorStates | MangroveWallSignStates | MangroveWoodStates | MaterialReducerStates | MediumAmethystBudStates | MelonStemStates | MossyCobblestoneDoubleSlabStates | MossyCobblestoneSlabStates | MossyCobblestoneStairsStates | MossyCobblestoneWallStates | MossyStoneBrickDoubleSlabStates | MossyStoneBrickSlabStates | MossyStoneBrickStairsStates | MossyStoneBrickWallStates | MudBrickDoubleSlabStates | MudBrickSlabStates | MudBrickStairsStates | MudBrickWallStates | MuddyMangroveRootsStates | MushroomStemStates | NetherBrickDoubleSlabStates | NetherBrickFenceStates | NetherBrickSlabStates | NetherBrickStairsStates | NetherBrickWallStates | NetherWartStates | NormalStoneDoubleSlabStates | NormalStoneSlabStates | NormalStoneStairsStates | OakDoubleSlabStates | OakFenceStates | OakHangingSignStates | OakLeavesStates | OakLogStates | OakSaplingStates | OakShelfStates | OakSlabStates | OakStairsStates | OakWoodStates | ObserverStates | OchreFroglightStates | OrangeCandleStates | OrangeCandleCakeStates | OrangeConcreteDoubleSlabStates | OrangeConcreteSlabStates | OrangeConcreteStairsStates | OrangeGlazedTerracottaStates | OrangePoplarLeavesStates | OrangeStainedGlassPaneStates | OrangeWoolDoubleSlabStates | OrangeWoolSlabStates | OrangeWoolStairsStates | OxidizedCopperBarsStates | OxidizedCopperBulbStates | OxidizedCopperChainStates | OxidizedCopperChestStates | OxidizedCopperDoorStates | OxidizedCopperGolemStatueStates | OxidizedCopperLanternStates | OxidizedCopperTrapdoorStates | OxidizedCutCopperSlabStates | OxidizedCutCopperStairsStates | OxidizedDoubleCutCopperSlabStates | OxidizedLightningRodStates | PackedIceBrickDoubleSlabStates | PackedIceBrickSlabStates | PackedIceBrickStairsStates | PackedIceBrickWallStates | PaleHangingMossStates | PaleMossCarpetStates | PaleOakButtonStates | PaleOakDoorStates | PaleOakDoubleSlabStates | PaleOakFenceStates | PaleOakFenceGateStates | PaleOakHangingSignStates | PaleOakLeavesStates | PaleOakLogStates | PaleOakPressurePlateStates | PaleOakSaplingStates | PaleOakShelfStates | PaleOakSlabStates | PaleOakStairsStates | PaleOakStandingSignStates | PaleOakTrapdoorStates | PaleOakWallSignStates | PaleOakWoodStates | PearlescentFroglightStates | PeonyStates | PetrifiedOakDoubleSlabStates | PetrifiedOakSlabStates | PiglinHeadStates | PinkCandleStates | PinkCandleCakeStates | PinkConcreteDoubleSlabStates | PinkConcreteSlabStates | PinkConcreteStairsStates | PinkGlazedTerracottaStates | PinkPetalsStates | PinkStainedGlassPaneStates | PinkWoolDoubleSlabStates | PinkWoolSlabStates | PinkWoolStairsStates | PistonStates | PistonArmCollisionStates | PitcherCropStates | PitcherPlantStates | PlayerHeadStates | PointedDripstoneStates | PolishedAndesiteDoubleSlabStates | PolishedAndesiteSlabStates | PolishedAndesiteStairsStates | PolishedBasaltStates | PolishedBlackstoneBrickDoubleSlabStates | PolishedBlackstoneBrickSlabStates | PolishedBlackstoneBrickStairsStates | PolishedBlackstoneBrickWallStates | PolishedBlackstoneButtonStates | PolishedBlackstoneDoubleSlabStates | PolishedBlackstonePressurePlateStates | PolishedBlackstoneSlabStates | PolishedBlackstoneStairsStates | PolishedBlackstoneWallStates | PolishedCalciteBrickDoubleSlabStates | PolishedCalciteBrickSlabStates | PolishedCalciteBrickStairsStates | PolishedCalciteBrickWallStates | PolishedCalciteDoubleSlabStates | PolishedCalciteSlabStates | PolishedCalciteStairsStates | PolishedCalciteWallStates | PolishedCinnabarDoubleSlabStates | PolishedCinnabarSlabStates | PolishedCinnabarStairsStates | PolishedCinnabarWallStates | PolishedDeepslateDoubleSlabStates | PolishedDeepslateSlabStates | PolishedDeepslateStairsStates | PolishedDeepslateWallStates | PolishedDioriteDoubleSlabStates | PolishedDioriteSlabStates | PolishedDioriteStairsStates | PolishedGraniteDoubleSlabStates | PolishedGraniteSlabStates | PolishedGraniteStairsStates | PolishedSulfurDoubleSlabStates | PolishedSulfurSlabStates | PolishedSulfurStairsStates | PolishedSulfurWallStates | PolishedTuffDoubleSlabStates | PolishedTuffSlabStates | PolishedTuffStairsStates | PolishedTuffWallStates | PoplarButtonStates | PoplarDoorStates | PoplarDoubleSlabStates | PoplarFenceStates | PoplarFenceGateStates | PoplarHangingSignStates | PoplarLogStates | PoplarPressurePlateStates | PoplarSaplingStates | PoplarShelfStates | PoplarSlabStates | PoplarStairsStates | PoplarStandingSignStates | PoplarTrapdoorStates | PoplarWallSignStates | PoplarWoodStates | PortalStates | PotatoesStates | PotentSulfurStates | PoweredComparatorStates | PoweredRepeaterStates | PrismarineBrickDoubleSlabStates | PrismarineBrickSlabStates | PrismarineBricksStairsStates | PrismarineDoubleSlabStates | PrismarineSlabStates | PrismarineStairsStates | PrismarineWallStates | PumpkinStates | PumpkinStemStates | PurpleCandleStates | PurpleCandleCakeStates | PurpleConcreteDoubleSlabStates | PurpleConcreteSlabStates | PurpleConcreteStairsStates | PurpleGlazedTerracottaStates | PurpleStainedGlassPaneStates | PurpleWoolDoubleSlabStates | PurpleWoolSlabStates | PurpleWoolStairsStates | PurpurBlockStates | PurpurDoubleSlabStates | PurpurPillarStates | PurpurSlabStates | PurpurStairsStates | QuartzBlockStates | QuartzDoubleSlabStates | QuartzPillarStates | QuartzSlabStates | QuartzStairsStates | RailStates | RedCandleStates | RedCandleCakeStates | RedConcreteDoubleSlabStates | RedConcreteSlabStates | RedConcreteStairsStates | RedGlazedTerracottaStates | RedMushroomBlockStates | RedNetherBrickDoubleSlabStates | RedNetherBrickSlabStates | RedNetherBrickStairsStates | RedNetherBrickWallStates | RedPoplarLeavesStates | RedSandstoneDoubleSlabStates | RedSandstoneSlabStates | RedSandstoneStairsStates | RedSandstoneWallStates | RedStainedGlassPaneStates | RedWoolDoubleSlabStates | RedWoolSlabStates | RedWoolStairsStates | RedstoneTorchStates | RedstoneWireStates | ReedsStates | RepeatingCommandBlockStates | ResinBrickDoubleSlabStates | ResinBrickSlabStates | ResinBrickStairsStates | ResinBrickWallStates | ResinClumpStates | RespawnAnchorStates | RoseBushStates | SandstoneDoubleSlabStates | SandstoneSlabStates | SandstoneStairsStates | SandstoneWallStates | ScaffoldingStates | SculkCatalystStates | SculkSensorStates | SculkShriekerStates | SculkVeinStates | SeaPickleStates | SeagrassStates | ShelfMushroomStates | SilverGlazedTerracottaStates | SkeletonSkullStates | SmallAmethystBudStates | SmallDripleafBlockStates | SmokerStates | SmoothQuartzStates | SmoothQuartzDoubleSlabStates | SmoothQuartzSlabStates | SmoothQuartzStairsStates | SmoothRedSandstoneDoubleSlabStates | SmoothRedSandstoneSlabStates | SmoothRedSandstoneStairsStates | SmoothSandstoneDoubleSlabStates | SmoothSandstoneSlabStates | SmoothSandstoneStairsStates | SmoothStoneDoubleSlabStates | SmoothStoneSlabStates | SnifferEggStates | SnowBrickDoubleSlabStates | SnowBrickSlabStates | SnowBrickStairsStates | SnowBrickWallStates | SnowLayerStates | SoulCampfireStates | SoulFireStates | SoulLanternStates | SoulTorchStates | SpruceButtonStates | SpruceDoorStates | SpruceDoubleSlabStates | SpruceFenceStates | SpruceFenceGateStates | SpruceHangingSignStates | SpruceLeavesStates | SpruceLogStates | SprucePressurePlateStates | SpruceSaplingStates | SpruceShelfStates | SpruceSlabStates | SpruceStairsStates | SpruceStandingSignStates | SpruceTrapdoorStates | SpruceWallSignStates | SpruceWoodStates | StandingBannerStates | StandingSignStates | StickyPistonStates | StickyPistonArmCollisionStates | StoneBrickDoubleSlabStates | StoneBrickSlabStates | StoneBrickStairsStates | StoneBrickWallStates | StoneButtonStates | StonePressurePlateStates | StoneStairsStates | StonecutterBlockStates | StrawBedStates | StrippedAcaciaLogStates | StrippedAcaciaWoodStates | StrippedBambooBlockStates | StrippedBirchLogStates | StrippedBirchWoodStates | StrippedCherryLogStates | StrippedCherryWoodStates | StrippedCrimsonHyphaeStates | StrippedCrimsonStemStates | StrippedDarkOakLogStates | StrippedDarkOakWoodStates | StrippedJungleLogStates | StrippedJungleWoodStates | StrippedMangroveLogStates | StrippedMangroveWoodStates | StrippedOakLogStates | StrippedOakWoodStates | StrippedPaleOakLogStates | StrippedPaleOakWoodStates | StrippedPoplarLogStates | StrippedPoplarWoodStates | StrippedSpruceLogStates | StrippedSpruceWoodStates | StrippedWarpedHyphaeStates | StrippedWarpedStemStates | StructureBlockStates | SulfurBrickDoubleSlabStates | SulfurBrickSlabStates | SulfurBrickStairsStates | SulfurBrickWallStates | SulfurDoubleSlabStates | SulfurSlabStates | SulfurSpikeStates | SulfurStairsStates | SulfurWallStates | SunflowerStates | SuspiciousGravelStates | SuspiciousSandStates | SweetBerryBushStates | TallGrassStates | TntStates | TorchStates | TorchflowerCropStates | TrapdoorStates | TrappedChestStates | TrialSpawnerStates | TripWireStates | TripwireHookStates | TubeCoralFanStates | TubeCoralWallFanStates | TuffBrickDoubleSlabStates | TuffBrickSlabStates | TuffBrickStairsStates | TuffBrickWallStates | TuffDoubleSlabStates | TuffSlabStates | TuffStairsStates | TuffWallStates | TurtleEggStates | TwistingVinesStates | UnderwaterTntStates | UnderwaterTorchStates | UnlitRedstoneTorchStates | UnpoweredComparatorStates | UnpoweredRepeaterStates | VaultStates | VerdantFroglightStates | VineStates | WallBannerStates | WallSignStates | WarpedButtonStates | WarpedDoorStates | WarpedDoubleSlabStates | WarpedFenceStates | WarpedFenceGateStates | WarpedHangingSignStates | WarpedHyphaeStates | WarpedPressurePlateStates | WarpedShelfStates | WarpedSlabStates | WarpedStairsStates | WarpedStandingSignStates | WarpedStemStates | WarpedTrapdoorStates | WarpedWallSignStates | WaterStates | WaxedCopperBarsStates | WaxedCopperBulbStates | WaxedCopperChainStates | WaxedCopperChestStates | WaxedCopperDoorStates | WaxedCopperGolemStatueStates | WaxedCopperLanternStates | WaxedCopperTrapdoorStates | WaxedCutCopperSlabStates | WaxedCutCopperStairsStates | WaxedDoubleCutCopperSlabStates | WaxedExposedCopperBarsStates | WaxedExposedCopperBulbStates | WaxedExposedCopperChainStates | WaxedExposedCopperChestStates | WaxedExposedCopperDoorStates | WaxedExposedCopperGolemStatueStates | WaxedExposedCopperLanternStates | WaxedExposedCopperTrapdoorStates | WaxedExposedCutCopperSlabStates | WaxedExposedCutCopperStairsStates | WaxedExposedDoubleCutCopperSlabStates | WaxedExposedLightningRodStates | WaxedLightningRodStates | WaxedOxidizedCopperBarsStates | WaxedOxidizedCopperBulbStates | WaxedOxidizedCopperChainStates | WaxedOxidizedCopperChestStates | WaxedOxidizedCopperDoorStates | WaxedOxidizedCopperGolemStatueStates | WaxedOxidizedCopperLanternStates | WaxedOxidizedCopperTrapdoorStates | WaxedOxidizedCutCopperSlabStates | WaxedOxidizedCutCopperStairsStates | WaxedOxidizedDoubleCutCopperSlabStates | WaxedOxidizedLightningRodStates | WaxedWeatheredCopperBarsStates | WaxedWeatheredCopperBulbStates | WaxedWeatheredCopperChainStates | WaxedWeatheredCopperChestStates | WaxedWeatheredCopperDoorStates | WaxedWeatheredCopperGolemStatueStates | WaxedWeatheredCopperLanternStates | WaxedWeatheredCopperTrapdoorStates | WaxedWeatheredCutCopperSlabStates | WaxedWeatheredCutCopperStairsStates | WaxedWeatheredDoubleCutCopperSlabStates | WaxedWeatheredLightningRodStates | WeatheredCopperBarsStates | WeatheredCopperBulbStates | WeatheredCopperChainStates | WeatheredCopperChestStates | WeatheredCopperDoorStates | WeatheredCopperGolemStatueStates | WeatheredCopperLanternStates | WeatheredCopperTrapdoorStates | WeatheredCutCopperSlabStates | WeatheredCutCopperStairsStates | WeatheredDoubleCutCopperSlabStates | WeatheredLightningRodStates | WeepingVinesStates | WheatStates | WhiteCandleStates | WhiteCandleCakeStates | WhiteConcreteDoubleSlabStates | WhiteConcreteSlabStates | WhiteConcreteStairsStates | WhiteGlazedTerracottaStates | WhiteStainedGlassPaneStates | WhiteWoolDoubleSlabStates | WhiteWoolSlabStates | WhiteWoolStairsStates | WildflowersStates | WitherSkeletonSkullStates | WoodenButtonStates | WoodenDoorStates | WoodenPressurePlateStates | YellowCandleStates | YellowCandleCakeStates | YellowConcreteDoubleSlabStates | YellowConcreteSlabStates | YellowConcreteStairsStates | YellowGlazedTerracottaStates | YellowPoplarLeavesStates | YellowStainedGlassPaneStates | YellowWoolDoubleSlabStates | YellowWoolSlabStates | YellowWoolStairsStates | ZombieHeadStates;
 /**
  * Mapping of each Block name to it's states
  */
@@ -5521,6 +5634,8 @@ export type BlockStateMapping = {
     'minecraft:brick_stairs': BrickStairsStates;
     brick_wall: BrickWallStates;
     'minecraft:brick_wall': BrickWallStates;
+    brittle_ice: BrittleIceStates;
+    'minecraft:brittle_ice': BrittleIceStates;
     brown_candle: BrownCandleStates;
     'minecraft:brown_candle': BrownCandleStates;
     brown_candle_cake: BrownCandleCakeStates;
@@ -5553,6 +5668,16 @@ export type BlockStateMapping = {
     'minecraft:cactus': CactusStates;
     cake: CakeStates;
     'minecraft:cake': CakeStates;
+    calcite_double_slab: CalciteDoubleSlabStates;
+    'minecraft:calcite_double_slab': CalciteDoubleSlabStates;
+    calcite_pillar: CalcitePillarStates;
+    'minecraft:calcite_pillar': CalcitePillarStates;
+    calcite_slab: CalciteSlabStates;
+    'minecraft:calcite_slab': CalciteSlabStates;
+    calcite_stairs: CalciteStairsStates;
+    'minecraft:calcite_stairs': CalciteStairsStates;
+    calcite_wall: CalciteWallStates;
+    'minecraft:calcite_wall': CalciteWallStates;
     calibrated_sculk_sensor: CalibratedSculkSensorStates;
     'minecraft:calibrated_sculk_sensor': CalibratedSculkSensorStates;
     campfire: CampfireStates;
@@ -5849,8 +5974,6 @@ export type BlockStateMapping = {
     'minecraft:diorite_stairs': DioriteStairsStates;
     diorite_wall: DioriteWallStates;
     'minecraft:diorite_wall': DioriteWallStates;
-    disc_press: DiscPressStates;
-    'minecraft:disc_press': DiscPressStates;
     dispenser: DispenserStates;
     'minecraft:dispenser': DispenserStates;
     double_cut_copper_slab: DoubleCutCopperSlabStates;
@@ -6345,6 +6468,14 @@ export type BlockStateMapping = {
     'minecraft:oxidized_double_cut_copper_slab': OxidizedDoubleCutCopperSlabStates;
     oxidized_lightning_rod: OxidizedLightningRodStates;
     'minecraft:oxidized_lightning_rod': OxidizedLightningRodStates;
+    packed_ice_brick_double_slab: PackedIceBrickDoubleSlabStates;
+    'minecraft:packed_ice_brick_double_slab': PackedIceBrickDoubleSlabStates;
+    packed_ice_brick_slab: PackedIceBrickSlabStates;
+    'minecraft:packed_ice_brick_slab': PackedIceBrickSlabStates;
+    packed_ice_brick_stairs: PackedIceBrickStairsStates;
+    'minecraft:packed_ice_brick_stairs': PackedIceBrickStairsStates;
+    packed_ice_brick_wall: PackedIceBrickWallStates;
+    'minecraft:packed_ice_brick_wall': PackedIceBrickWallStates;
     pale_hanging_moss: PaleHangingMossStates;
     'minecraft:pale_hanging_moss': PaleHangingMossStates;
     pale_moss_carpet: PaleMossCarpetStates;
@@ -6455,6 +6586,22 @@ export type BlockStateMapping = {
     'minecraft:polished_blackstone_stairs': PolishedBlackstoneStairsStates;
     polished_blackstone_wall: PolishedBlackstoneWallStates;
     'minecraft:polished_blackstone_wall': PolishedBlackstoneWallStates;
+    polished_calcite_brick_double_slab: PolishedCalciteBrickDoubleSlabStates;
+    'minecraft:polished_calcite_brick_double_slab': PolishedCalciteBrickDoubleSlabStates;
+    polished_calcite_brick_slab: PolishedCalciteBrickSlabStates;
+    'minecraft:polished_calcite_brick_slab': PolishedCalciteBrickSlabStates;
+    polished_calcite_brick_stairs: PolishedCalciteBrickStairsStates;
+    'minecraft:polished_calcite_brick_stairs': PolishedCalciteBrickStairsStates;
+    polished_calcite_brick_wall: PolishedCalciteBrickWallStates;
+    'minecraft:polished_calcite_brick_wall': PolishedCalciteBrickWallStates;
+    polished_calcite_double_slab: PolishedCalciteDoubleSlabStates;
+    'minecraft:polished_calcite_double_slab': PolishedCalciteDoubleSlabStates;
+    polished_calcite_slab: PolishedCalciteSlabStates;
+    'minecraft:polished_calcite_slab': PolishedCalciteSlabStates;
+    polished_calcite_stairs: PolishedCalciteStairsStates;
+    'minecraft:polished_calcite_stairs': PolishedCalciteStairsStates;
+    polished_calcite_wall: PolishedCalciteWallStates;
+    'minecraft:polished_calcite_wall': PolishedCalciteWallStates;
     polished_cinnabar_double_slab: PolishedCinnabarDoubleSlabStates;
     'minecraft:polished_cinnabar_double_slab': PolishedCinnabarDoubleSlabStates;
     polished_cinnabar_slab: PolishedCinnabarSlabStates;
@@ -6723,6 +6870,14 @@ export type BlockStateMapping = {
     'minecraft:smooth_stone_slab': SmoothStoneSlabStates;
     sniffer_egg: SnifferEggStates;
     'minecraft:sniffer_egg': SnifferEggStates;
+    snow_brick_double_slab: SnowBrickDoubleSlabStates;
+    'minecraft:snow_brick_double_slab': SnowBrickDoubleSlabStates;
+    snow_brick_slab: SnowBrickSlabStates;
+    'minecraft:snow_brick_slab': SnowBrickSlabStates;
+    snow_brick_stairs: SnowBrickStairsStates;
+    'minecraft:snow_brick_stairs': SnowBrickStairsStates;
+    snow_brick_wall: SnowBrickWallStates;
+    'minecraft:snow_brick_wall': SnowBrickWallStates;
     snow_layer: SnowLayerStates;
     'minecraft:snow_layer': SnowLayerStates;
     soul_campfire: SoulCampfireStates;
