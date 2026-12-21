@@ -161,16 +161,70 @@
       transform: translateY(0);
       pointer-events: auto;
     }
-    .menu-dropdown div {
+    .menu-dropdown > div {
       padding: 8px 12px;
       font-size: 13px;
       color: #ddd;
       cursor: pointer;
       white-space: nowrap;
     }
-    .menu-dropdown div:hover {
+    .menu-dropdown > div:hover {
       background: var(--accent);
       color: #06251b;
+    }
+    .menu-subitem {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .menu-sub-arrow { color: var(--text-muted); }
+    .menu-subdropdown {
+      display: block;
+      position: absolute;
+      top: -1px;
+      left: 100%;
+      min-width: 220px;
+      max-width: min(340px, 75vw);
+      background: rgba(37, 37, 37, 0.96);
+      border: 1px solid var(--border-strong);
+      z-index: 60;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateX(-4px);
+      pointer-events: none;
+      transition: opacity 0.15s ease-in-out, transform 0.15s ease-in-out, visibility 0.15s ease-in-out;
+    }
+    .menu-subitem:hover > .menu-subdropdown,
+    .menu-subitem:focus-within > .menu-subdropdown {
+      visibility: visible;
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .menu-subdropdown > div {
+      padding: 8px 12px;
+      color: #ddd;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .menu-subdropdown > div:hover,
+    .menu-subdropdown > div:focus {
+      outline: none;
+      background: var(--accent);
+      color: #06251b;
+    }
+    .menu-subdropdown > .export-menu-note {
+      color: var(--text-muted);
+      cursor: default;
+      white-space: normal;
+      line-height: 1.4;
+      max-width: 260px;
     }
 
     /* main workspace: activity bar + sidebar + editor area */
@@ -1961,7 +2015,12 @@
         <div data-action="open-file">Open File</div>
         <div data-action="save-file">Save</div>
         <div data-action="download-active-file">Download Active File</div>
-        <div data-action="export-pack" id="export-pack-action" style="display:none">Export Imported Pack</div>
+        <div class="menu-subitem" id="file-export-menu" tabindex="0" role="menuitem" aria-haspopup="true">
+          <span>Export</span><span class="menu-sub-arrow" aria-hidden="true">›</span>
+          <div class="menu-subdropdown" id="file-export-submenu" role="menu">
+            <div data-action="export-pack" id="export-pack-action" style="display:none">Export imported archive</div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2308,6 +2367,7 @@
   <script src="./js/bedrock-wiki.js"></script>
   <script src="./js/local-files.js"></script>
   <script src="./js/media-viewers.js"></script>
+  <script src="./js/project-export.js"></script>
   <script src="./js/studio-workbench.js"></script>
   <script src="./js/command-palette.js"></script>
   <script src="./js/bedrock-intelligence.js"></script>

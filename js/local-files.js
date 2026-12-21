@@ -79,6 +79,7 @@ packFileInput.addEventListener('change', async () => {
       workspace
     };
     window.studioSyncBedrockProfile?.();
+    window.refreshStudioExportMenu?.();
     collapsedFolders.clear();
     renderSidebarTree();
     document.getElementById('openfile-overlay').classList.remove('show');

@@ -116,6 +116,7 @@
       currentProject = { code, name, files }; // the whole project now lives in the sidebar explorer
       collapsedFolders.clear();
       window.studioSyncBedrockProfile?.();
+      window.refreshStudioExportMenu?.();
       cloudfileOverlay.classList.remove('show');
       document.getElementById('sidebar-wrap')?.classList.remove('collapsed');
       renderSidebarTree();
@@ -254,6 +255,7 @@
     backRow.addEventListener('click', () => {
       currentProject = null;
       window.studioSyncBedrockProfile?.();
+      window.refreshStudioExportMenu?.();
       collapsedFolders.clear();
       sidebarTitle.textContent = 'Explorer';
       window.studioRefreshSidebarTitle?.();
