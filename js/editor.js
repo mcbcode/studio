@@ -5,6 +5,79 @@
   // saveId/fileId/projectCode are only set for files opened from the cloud browser —
   // that's what ties Ctrl+S and renaming back to the right database row.
   const editors = Object.create(null);
+  const OPEN_TABS_INDEX_KEY = 'mcbcode-studio.open-tabs.v1';
+  const OPEN_TAB_KEY_PREFIX = 'mcbcode-studio.open-tab.v1:';
+  let openTabsPersistTimer = null;
+  let restoringOpenTabs = false;
+  let tabStorageWarningShown = false;
+
+  function tabStorageKey(id) {
+    return `${OPEN_TAB_KEY_PREFIX}${encodeURIComponent(id)}`;
+  }
+
+  function warnTabStorage(error) {
+    if (tabStorageWarningShown) return;
+    tabStorageWarningShown = true;
+    console.warn('Open tabs could not be fully saved in local storage:', error);
+  }
+
+  function persistOpenTabs() {
+    if (restoringOpenTabs) return;
+    try {
+      let previousIds = [];
+      try {
+        const previousIndex = JSON.parse(localStorage.getItem(OPEN_TABS_INDEX_KEY) || '{}');
+        if (Array.isArray(previousIndex.ids)) previousIds = previousIndex.ids.map(String);
+      } catch (error) {
+        warnTabStorage(error);
+      }
+
+      const storedIds = [];
+      const tabs = [...document.querySelectorAll('#tab-bar .tab')];
+      tabs.forEach(tab => {
+        const id = tab.dataset.tab;
+        const entry = editors[id];
+        if (!entry?.cm) return;
+        const snapshot = {
+          id,
+          label: tab.querySelector('.tab-label')?.textContent || 'untitled',
+          content: entry.cm.getValue(),
+          saveId: entry.saveId,
+          fileId: entry.fileId,
+          projectCode: entry.projectCode,
+          dirty: !!entry.dirty,
+          localArchive: !!entry.localArchiveFile
+        };
+        try {
+          localStorage.setItem(tabStorageKey(id), JSON.stringify(snapshot));
+          storedIds.push(id);
+        } catch (error) {
+          try {
+            if (localStorage.getItem(tabStorageKey(id)) !== null) storedIds.push(id);
+          } catch (_) { /* storage may be unavailable */ }
+          warnTabStorage(error);
+        }
+      });
+
+      previousIds.filter(id => !storedIds.includes(id)).forEach(id => {
+        try { localStorage.removeItem(tabStorageKey(id)); }
+        catch (error) { warnTabStorage(error); }
+      });
+      const activeTab = document.querySelector('#tab-bar .tab.active');
+      const activeId = activeTab && storedIds.includes(activeTab.dataset.tab) ? activeTab.dataset.tab : null;
+      localStorage.setItem(OPEN_TABS_INDEX_KEY, JSON.stringify({ version: 1, ids: storedIds, activeId }));
+    } catch (error) {
+      warnTabStorage(error);
+    }
+  }
+
+  function scheduleOpenTabsPersist() {
+    if (restoringOpenTabs) return;
+    clearTimeout(openTabsPersistTimer);
+    openTabsPersistTimer = setTimeout(persistOpenTabs, 250);
+  }
+  window.studioPersistOpenTabs = persistOpenTabs;
+  window.studioScheduleOpenTabsPersist = scheduleOpenTabsPersist;
 
   function studioFindByData(selector, key, value, root = document) {
     const expected = String(value ?? '');
@@ -362,6 +435,7 @@
     if (tab) tab.classList.toggle('dirty', !!(dirty && entry.saveId));
     const dot = studioFindByData('.code-panel', 'panel', id)?.querySelector('.save-state-dot');
     if (dot) dot.classList.toggle('unsaved', dirty);
+    scheduleOpenTabsPersist();
   }
 
   // ================= find & replace =================
@@ -681,7 +755,48 @@
     window.refreshStudioSearch?.();
     window.updateStudioStatus?.();
     window.renderStudioExplorer?.();
+    scheduleOpenTabsPersist();
   }
+
+  function restoreOpenTabs() {
+    let index;
+    try {
+      index = JSON.parse(localStorage.getItem(OPEN_TABS_INDEX_KEY) || 'null');
+    } catch (error) {
+      warnTabStorage(error);
+      return;
+    }
+    if (!index || index.version !== 1 || !Array.isArray(index.ids)) return;
+
+    const restoredIds = new Map();
+    restoringOpenTabs = true;
+    try {
+      index.ids.forEach(savedId => {
+        let snapshot;
+        try {
+          snapshot = JSON.parse(localStorage.getItem(tabStorageKey(savedId)) || 'null');
+        } catch (error) {
+          warnTabStorage(error);
+          return;
+        }
+        if (!snapshot || typeof snapshot.content !== 'string' || typeof snapshot.id !== 'string') return;
+        const id = snapshot.localArchive ? `restored_${snapshot.id}` : snapshot.id;
+        openTab(id, snapshot.label || 'untitled', snapshot.content, snapshot.saveId || null,
+          snapshot.fileId ?? null, snapshot.projectCode || null);
+        if (snapshot.dirty) markDirty(id, true);
+        restoredIds.set(String(snapshot.id), id);
+      });
+    } catch (error) {
+      console.error('Could not restore open tabs:', error);
+    } finally {
+      restoringOpenTabs = false;
+    }
+
+    const activeId = restoredIds.get(String(index.activeId || ''));
+    if (activeId) activateTab(activeId);
+    persistOpenTabs();
+  }
+  window.addEventListener('DOMContentLoaded', restoreOpenTabs, { once: true });
 
   // generates a unique tab id for files opened outside the sidebar (local files, new blank files, cloud files)
   let dynamicTabCounter = 1;
@@ -742,6 +857,7 @@
 
   // warn before closing/refreshing the browser tab if anything is unsaved
   window.addEventListener('beforeunload', (e) => {
+    persistOpenTabs();
     const anyDirty = Object.values(editors).some(entry => entry.dirty)
       || (typeof archiveWorkspaces !== 'undefined' && [...archiveWorkspaces].some(workspace => workspace.hasChanges));
     if (anyDirty) { e.preventDefault(); e.returnValue = ''; }
@@ -782,6 +898,7 @@
         fileItem.dataset.label = newName;
       }
       window.renderStudioExplorer?.();
+      scheduleOpenTabsPersist();
 
       const entry = editors[id];
       if (entry?.localArchiveFile) {
@@ -790,6 +907,7 @@
           await window.studioArchiveRenameItem(entry.localArchiveFile.treeFile, newName);
         } catch (err) {
           labelEl.textContent = originalName;
+          scheduleOpenTabsPersist();
           alert("Couldn't rename that archive file: " + err.message);
         }
         return;
@@ -802,6 +920,7 @@
           await window.studioArchiveRenameItem(file, newName);
         } catch (err) {
           labelEl.textContent = originalName;
+          scheduleOpenTabsPersist();
           alert("Couldn't rename that archive file: " + err.message);
         }
         return;
@@ -836,6 +955,7 @@
           fileItem.dataset.label = originalName;
         }
         if (entry) applyFilenameToEditor(id, entry.cm, originalName);
+        scheduleOpenTabsPersist();
         alert("Couldn't rename that file: " + err.message);
       }
     }
@@ -895,8 +1015,22 @@
       window.refreshStudioSearch?.();
       window.updateStudioStatus?.();
       window.renderStudioExplorer?.();
+      scheduleOpenTabsPersist();
     });
   }
+
+  window.studioCloseAllTabs = ({ confirmDirty = true } = {}) => {
+    const tabs = [...document.querySelectorAll('#tab-bar .tab')];
+    const hasDirtyTabs = tabs.some(tab => editors[tab.dataset.tab]?.dirty);
+    if (confirmDirty && hasDirtyTabs && !confirm('Close all tabs? Unsaved changes will be lost.')) return false;
+
+    tabs.forEach(tab => {
+      const entry = editors[tab.dataset.tab];
+      if (entry) entry.dirty = false;
+      tab.querySelector('.close-btn')?.click();
+    });
+    return true;
+  };
 
   // ================= sidebar: clicking a file opens/activates its tab =================
   document.querySelectorAll('.file-item').forEach(file => {

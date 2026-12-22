@@ -81,6 +81,9 @@
   document.querySelector('[data-action="open-file"]').addEventListener('click', () => {
     document.getElementById('openfile-overlay').classList.add('show');
   });
+  document.querySelector('[data-action="close-project"]')?.addEventListener('click', () => {
+    window.studioCloseProject?.();
+  });
   document.querySelector('[data-action="save-file"]').addEventListener('click', () => {
     saveActiveTab();
   });
@@ -211,6 +214,7 @@
     updateWelcomeVisibility();
     if (typeof currentProject === 'undefined' || !currentProject) window.renderStudioExplorer?.();
     renderSplitPanels();
+    window.studioScheduleOpenTabsPersist?.();
 
     // CodeMirror sizes itself based on its container at creation time, so a fresh
     // instance mounted while its tab was hidden renders broken until this is called

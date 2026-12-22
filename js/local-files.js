@@ -6,6 +6,12 @@ let latestArchiveWorkspace = null;
 let archiveWorkspaceCounter = 0;
 const archiveWorkspaces = new Set();
 
+window.studioDiscardLocalArchiveWorkspace = workspace => {
+  if (!workspace) return;
+  archiveWorkspaces.delete(workspace);
+  if (latestArchiveWorkspace === workspace) latestArchiveWorkspace = null;
+};
+
 // Open one standalone text file, as before.
 document.getElementById('btn-open-local').addEventListener('click', () => {
   localFileInput.click();
@@ -80,7 +86,6 @@ packFileInput.addEventListener('change', async () => {
     collapsedFolders.clear();
     renderSidebarTree();
     document.getElementById('openfile-overlay').classList.remove('show');
-    document.getElementById('export-pack-action').style.display = '';
 
     const manifest = workspace.files.find(entry => entry.type === 'file' && entry.name.toLowerCase() === 'manifest.json');
     const firstTextFile = workspace.files.find(entry => entry.type === 'file' && isTextPackFile(entry.name));

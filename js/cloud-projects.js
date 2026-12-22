@@ -217,9 +217,39 @@
   let currentProject = null; // { code, name, files } — set by openProject() above
   const collapsedFolders = new Set(); // folder ids the user has manually collapsed
 
+  function refreshProjectMenu() {
+    const action = document.getElementById('close-project-action');
+    if (action) action.style.display = currentProject ? '' : 'none';
+  }
+  window.studioRefreshProjectMenu = refreshProjectMenu;
+
+  function closeCurrentProject() {
+    if (!currentProject) return false;
+    const project = currentProject;
+    const hasDirtyTabs = Object.values(editors || {}).some(entry => entry?.dirty);
+    const hasDirtyArchive = project.localArchive && project.workspace?.hasChanges;
+    if ((hasDirtyTabs || hasDirtyArchive)
+      && !confirm('Close this project and all open tabs? Unsaved changes will be discarded.')) return false;
+    if (typeof window.studioCloseAllTabs !== 'function'
+      || !window.studioCloseAllTabs({ confirmDirty: false })) return false;
+
+    if (project.localArchive) window.studioDiscardLocalArchiveWorkspace?.(project.workspace);
+    currentProject = null;
+    cloudNav = null;
+    collapsedFolders.clear();
+    window.studioSyncBedrockProfile?.();
+    window.refreshStudioExportMenu?.();
+    window.refreshStudioSearch?.();
+    window.updateStudioStatus?.();
+    renderSidebarTree();
+    return true;
+  }
+  window.studioCloseProject = closeCurrentProject;
+
   function renderSidebarTree() {
     const sidebarContent = document.getElementById('sidebar-content');
     const sidebarTitle = document.getElementById('sidebar-title');
+    refreshProjectMenu();
 
     if (!currentProject) {
       sidebarTitle.textContent = 'Explorer';
@@ -257,25 +287,6 @@
     window.studioRefreshSidebarTitle?.();
     window.updateStudioStatus?.();
     sidebarContent.innerHTML = '';
-
-    const backRow = document.createElement('div');
-    backRow.id = 'sidebar-back-row';
-    backRow.className = 'tree-row';
-    backRow.tabIndex = 0;
-    backRow.setAttribute('role', 'button');
-    backRow.innerHTML = `<img src="https://mcbcode.com/img/icons/folderup.png" alt=""><span>Close Project</span>`;
-    backRow.addEventListener('click', () => {
-      currentProject = null;
-      window.studioSyncBedrockProfile?.();
-      window.refreshStudioExportMenu?.();
-      collapsedFolders.clear();
-      sidebarTitle.textContent = 'Explorer';
-      window.studioRefreshSidebarTitle?.();
-      window.updateStudioStatus?.();
-      window.refreshStudioSearch?.();
-      renderSidebarTree();
-    });
-    sidebarContent.appendChild(backRow);
 
     const treeRoot = document.createElement('div');
     sidebarContent.appendChild(treeRoot);
