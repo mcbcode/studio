@@ -122,6 +122,19 @@ function keyup(boot, code, key, target = new FakeElement()) {
   return event;
 }
 
+function wheel(boot, deltaY, target = new FakeElement(), modifiers = {}) {
+  const event = {
+    deltaY, target, cancelable: true, defaultPrevented: false, immediateStopped: false,
+    ctrlKey: !!modifiers.ctrlKey, metaKey: !!modifiers.metaKey,
+    altKey: !!modifiers.altKey, shiftKey: !!modifiers.shiftKey,
+    preventDefault() { this.defaultPrevented = true; },
+    stopImmediatePropagation() { this.immediateStopped = true; },
+    stopPropagation() {}
+  };
+  boot.windowListeners.wheel(event);
+  return event;
+}
+
 test('shortcut capture records the physical left/right modifier and reset removes only that override', () => {
   const boot = bootManager();
   const list = boot.list;
@@ -171,6 +184,40 @@ test('font-size defaults handle ctrl-plus and ctrl-minus in the editor', () => {
   const minus = keydown(boot, 'Minus', '-', editor);
   assert.equal(minus.defaultPrevented, true);
   assert.equal(boot.window.fontSizeDelta, -1);
+});
+
+test('alt plus mouse wheel changes editor font size and wheel gestures can be recorded', () => {
+  const boot = bootManager();
+  const editor = new FakeElement('div');
+  editor.className = 'CodeMirror';
+  editor.CodeMirror = {};
+
+  keydown(boot, 'AltLeft', 'Alt', editor);
+  const up = wheel(boot, -100, editor, { altKey: true });
+  assert.equal(up.defaultPrevented, true);
+  assert.equal(boot.window.fontSizeDelta, 1);
+  keyup(boot, 'AltLeft', 'Alt', editor);
+
+  keydown(boot, 'AltLeft', 'Alt', editor);
+  const down = wheel(boot, 100, editor, { altKey: true });
+  assert.equal(down.defaultPrevented, true);
+  assert.equal(boot.window.fontSizeDelta, -1);
+  keyup(boot, 'AltLeft', 'Alt', editor);
+
+  click(boot.list, rowFor(boot.list, 'font-size-wheel-increase').querySelector('.shortcut-bind'));
+  keydown(boot, 'AltRight', 'Alt');
+  const captured = wheel(boot, 100, editor, { altKey: true });
+  assert.equal(captured.immediateStopped, true);
+  const overrides = JSON.parse(boot.stored.get('mcbcode-studio.keyboard-shortcuts.v1'));
+  assert.deepEqual(JSON.parse(JSON.stringify(overrides['font-size-wheel-increase'])), {
+    type: 'wheel', direction: 'down', modifiers: ['AltRight']
+  });
+
+  keyup(boot, 'AltRight', 'Alt', editor);
+  keydown(boot, 'AltRight', 'Alt', editor);
+  const remapped = wheel(boot, 100, editor, { altKey: true });
+  assert.equal(remapped.defaultPrevented, true);
+  assert.equal(boot.window.fontSizeDelta, 1);
 });
 
 test('extension shortcuts are editable and dispatch their registered command', () => {

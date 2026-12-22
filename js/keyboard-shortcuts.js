@@ -18,10 +18,13 @@
   let codeMirrorKeyMap = null;
 
   function normalizeBinding(value) {
-    if (!value || typeof value !== 'object' || typeof value.code !== 'string' || !value.code) return null;
+    if (!value || typeof value !== 'object') return null;
+    const type = value.type === 'wheel' ? 'wheel' : 'key';
+    if (type === 'wheel' && !['up', 'down'].includes(value.direction)) return null;
+    if (type === 'key' && (typeof value.code !== 'string' || !value.code)) return null;
     const modifiers = [...new Set(Array.isArray(value.modifiers) ? value.modifiers.filter(code => MODIFIER_CODES.has(code)) : [])]
       .sort((a, b) => MODIFIER_ORDER.indexOf(a) - MODIFIER_ORDER.indexOf(b));
-    return { code: value.code, modifiers };
+    return type === 'wheel' ? { type, direction: value.direction, modifiers } : { code: value.code, modifiers };
   }
 
   function key(code, ...modifiers) {
@@ -39,7 +42,8 @@
   const overrides = readOverrides();
 
   function signature(binding) {
-    return `${binding.code}|${(binding.modifiers || []).join(',')}`;
+    const input = binding.type === 'wheel' ? `wheel:${binding.direction}` : `key:${binding.code}`;
+    return `${input}|${(binding.modifiers || []).join(',')}`;
   }
 
   function currentBinding(definition) {
@@ -117,6 +121,8 @@
     { id: 'toggle-comment', label: 'Toggle line comment', group: 'editor', defaultBinding: key('Slash', primaryModifier), action: 'toggleComment', scope: 'editor' },
     { id: 'font-size-increase', label: 'Increase font size', group: 'editor', defaultBinding: key('Equal', 'ControlLeft', 'ShiftLeft'), action: 'font-size-increase', scope: 'editor' },
     { id: 'font-size-decrease', label: 'Decrease font size', group: 'editor', defaultBinding: key('Minus', 'ControlLeft'), action: 'font-size-decrease', scope: 'editor' },
+    { id: 'font-size-wheel-increase', label: 'Increase font size with mouse wheel', group: 'editor', defaultBinding: normalizeBinding({ type: 'wheel', direction: 'up', modifiers: ['AltLeft'] }), action: 'font-size-increase', scope: 'editor' },
+    { id: 'font-size-wheel-decrease', label: 'Decrease font size with mouse wheel', group: 'editor', defaultBinding: normalizeBinding({ type: 'wheel', direction: 'down', modifiers: ['AltLeft'] }), action: 'font-size-decrease', scope: 'editor' },
     { id: 'font-size-reset', label: 'Reset font size', group: 'editor', defaultBinding: key('Digit0', 'ControlLeft'), action: 'font-size-reset', scope: 'editor' },
     { id: 'bedrock-complete', label: 'Bedrock code completion', group: 'editor', defaultBinding: key('Space', primaryModifier), action: 'bedrock-complete', scope: 'editor' },
     { id: 'bedrock-signature', label: 'Bedrock signature help', group: 'editor', defaultBinding: key('Space', primaryModifier, 'ShiftLeft'), action: 'bedrock-signature', scope: 'editor' }
@@ -213,7 +219,7 @@
       AltLeft: 'left alt', AltRight: 'right alt', ShiftLeft: 'left shift', ShiftRight: 'right shift'
     };
     const parts = binding.modifiers.map(code => labels[code] || code.toLowerCase());
-    parts.push(displayCode(binding.code, binding));
+    parts.push(binding.type === 'wheel' ? `scroll ${binding.direction}` : displayCode(binding.code, binding));
     return parts.join(' + ');
   }
 
@@ -269,7 +275,7 @@
     });
     if (hint) {
       hint.textContent = captureId
-        ? captureMessage || 'press the desired keys together; click cancel to stop.'
+        ? captureMessage || 'press the desired keys or scroll the wheel; click cancel to stop.'
         : 'shortcuts are saved in this browser. some browser or operating-system shortcuts cannot be intercepted by a webpage.';
     }
   }
@@ -340,6 +346,20 @@
     const modifiers = [...pressedModifiers].sort((a, b) => MODIFIER_ORDER.indexOf(a) - MODIFIER_ORDER.indexOf(b));
     const code = event.code && event.code !== 'Unidentified' ? event.code : codeForKeyName(event.key);
     return code ? normalizeBinding({ code, modifiers }) : null;
+  }
+
+  function bindingFromWheel(event) {
+    const direction = event.deltaY < 0 ? 'up' : event.deltaY > 0 ? 'down' : null;
+    if (!direction) return null;
+    const modifierFlags = { Control: !!event.ctrlKey, Meta: !!event.metaKey, Alt: !!event.altKey, Shift: !!event.shiftKey };
+    const modifiers = [...pressedModifiers].filter(code => {
+      const family = code.replace(/(?:Left|Right)$/, '');
+      return modifierFlags[family];
+    });
+    Object.entries(modifierFlags).forEach(([family, active]) => {
+      if (active && !modifiers.some(code => code.startsWith(family))) modifiers.push(`${family}Left`);
+    });
+    return normalizeBinding({ type: 'wheel', direction, modifiers });
   }
 
   function editorForEvent(event) {
@@ -437,6 +457,27 @@
       console.warn('Shortcut action failed:', error);
     }
   }, true);
+
+  window.addEventListener('wheel', event => {
+    if (captureId) {
+      stopEvent(event);
+      const binding = bindingFromWheel(event);
+      if (binding) setBinding(captureId, binding);
+      return;
+    }
+    if (overlay?.classList.contains('show')) return;
+    const actual = bindingFromWheel(event);
+    if (!actual) return;
+    const definition = allDefinitions().find(item => signature(currentBinding(item)) === signature(actual));
+    if (!definition || !canRun(definition, event)) return;
+    stopEvent(event);
+    try {
+      const result = runAction(definition, event);
+      if (result && typeof result.then === 'function') result.catch(error => console.warn('Shortcut action failed:', error));
+    } catch (error) {
+      console.warn('Shortcut action failed:', error);
+    }
+  }, { capture: true, passive: false });
 
   window.addEventListener('keyup', event => {
     if (captureId) stopEvent(event);
