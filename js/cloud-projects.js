@@ -30,6 +30,22 @@
     }
     return cloudFileCache.get(key);
   }
+  async function loadCloudTextFile(file) {
+    if (file.save_id != null) return loadCloudFile(file.save_id);
+    if (typeof file.content === 'string') return { content: file.content };
+
+    const urlValue = file.download_url || file.asset_url || file.r2_url || file.file_url || file.url;
+    if (!urlValue) throw new Error('no readable text content or download URL is available for this file.');
+    const url = new URL(urlValue, location.origin);
+    if (url.protocol !== 'https:') throw new Error('only secure file URLs can be opened as text.');
+    const response = await fetch(url.href, { credentials: url.origin === location.origin ? 'include' : 'omit' });
+    if (!response.ok) throw new Error(`file request failed (${response.status}).`);
+    return { content: await response.text() };
+  }
+  function cloudFileTabId(file, projectCode) {
+    if (file.save_id != null) return 'cloud_' + file.save_id;
+    return `cloud_file_${String(projectCode ?? 'project')}_${String(file.id ?? nextDynamicId())}`;
+  }
   // call after a save/rename so the cache matches what the server now has
   function updateCloudFileCache(saveId, content) {
     if (saveId == null) return;
@@ -224,15 +240,11 @@
       }
       return;
     }
-    if (!file.save_id) {
-      window.studioPopup.alert('file type unsupported');
-      return;
-    }
     cloudfileList.innerHTML = '<div class="cloudfile-loading">opening file...</div>';
     try {
-      const data = await loadCloudFile(file.save_id);
-      const id = 'cloud_' + file.save_id;
-      openTab(id, file.name, data.content, file.save_id, file.id, cloudNav ? cloudNav.code : null);
+      const data = await loadCloudTextFile(file);
+      const id = cloudFileTabId(file, cloudNav?.code);
+      openTab(id, file.name, data.content, file.save_id ?? null, file.id ?? null, cloudNav ? cloudNav.code : null);
       cloudfileOverlay.classList.remove('show');
       renderSidebarTree();
       setActiveTreeFileByTabId(id);
@@ -389,15 +401,11 @@
       if (tabId) setActiveTreeFileByTabId(tabId);
       return;
     }
-    if (!file.save_id) {
-      window.studioPopup.alert('file type unsupported');
-      return;
-    }
-    const id = 'cloud_' + file.save_id;
+    const id = cloudFileTabId(file, currentProject?.code);
     if (editors[id]) { activateTab(id); setActiveTreeFileByTabId(id); return; } // already open, no request needed
     try {
-      const data = await loadCloudFile(file.save_id);
-      openTab(id, file.name, data.content, file.save_id, file.id, currentProject ? currentProject.code : null);
+      const data = await loadCloudTextFile(file);
+      openTab(id, file.name, data.content, file.save_id ?? null, file.id ?? null, currentProject ? currentProject.code : null);
       setActiveTreeFileByTabId(id);
     } catch (e) {
       window.studioPopup.alert("Couldn't open that file: " + e.message);
@@ -410,6 +418,8 @@
     if (!currentProject) return;
     const activeEntry = editors[tabId];
     const saveId = tabId.startsWith('cloud_') ? tabId.slice('cloud_'.length) : null;
+    const fileTabPrefix = `cloud_file_${String(currentProject.code ?? 'project')}_`;
+    const projectFileId = tabId.startsWith(fileTabPrefix) ? tabId.slice(fileTabPrefix.length) : null;
     const mediaEntry = typeof mediaViewers !== 'undefined' ? mediaViewers[tabId] : null;
     const archiveFileId = (activeEntry && activeEntry.localArchiveFile ? String(activeEntry.localArchiveFile.fileId) : null)
       || (mediaEntry && mediaEntry.archiveFileId);
@@ -418,7 +428,7 @@
       const f = currentProject.files.find(x => String(x.id) === row.dataset.fileId);
       const isActive = f && (currentProject.localArchive
         ? String(f.id) === archiveFileId
-        : (!!(saveId && f.save_id === saveId) || String(f.id) === cloudMediaFileId));
+        : (!!(saveId && f.save_id === saveId) || String(f.id) === cloudMediaFileId || (projectFileId != null && String(f.id) === projectFileId)));
       row.classList.toggle('active', !!isActive);
     });
   }

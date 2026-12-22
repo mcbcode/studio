@@ -190,7 +190,8 @@ packFileInput.addEventListener('change', async () => {
     document.getElementById('openfile-overlay').classList.remove('show');
 
     const manifest = workspace.files.find(entry => entry.type === 'file' && entry.name.toLowerCase() === 'manifest.json');
-    const firstTextFile = workspace.files.find(entry => entry.type === 'file' && isTextPackFile(entry.name));
+    const firstTextFile = workspace.files.find(entry => entry.type === 'file' && isTextPackFile(entry.name))
+      || workspace.files.find(entry => entry.type === 'file' && !mediaKindForFilename(entry.name));
     const firstFile = manifest || firstTextFile;
     if (firstFile) await openLocalArchiveFile(firstFile);
   } catch (error) {
