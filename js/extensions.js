@@ -629,6 +629,13 @@
     runtime.extension.manifest.contributes.keybindings.filter(item => item.command === commandId).forEach(item => {
       if (!runtime.keybindings.some(binding => binding.command === commandId && binding.key === item.key)) {
         runtime.keybindings.push({ command: commandId, key: item.key });
+        window.studioRegisterExtensionShortcut?.(
+          runtime.extension.manifest.id,
+          commandId,
+          runtime.extension.manifest.name,
+          item.key,
+          () => runExtensionCommand(runtime.extension.manifest.id, commandId)
+        );
       }
     });
   }
@@ -653,6 +660,7 @@
   }
 
   document.addEventListener('keydown', event => {
+    if (window.studioShortcutManagerOwnsExtensions) return;
     if (event.defaultPrevented || event.repeat || panelOverlay.dataset.open === 'true') return;
     for (const runtime of running.values()) {
       for (const binding of runtime.keybindings) {
@@ -717,6 +725,9 @@
         runtime.commandDisposers.get(id)?.();
         runtime.commandDisposers.delete(id);
         runtime.extension.manifest.contributes.menus.filter(item => item.command === id).forEach(item => runtime.contextItems.delete(item.id));
+        runtime.keybindings.filter(item => item.command === id).forEach(() => {
+          window.studioUnregisterExtensionShortcut?.(runtime.extension.manifest.id, id);
+        });
         runtime.keybindings = runtime.keybindings.filter(item => item.command !== id);
         return true;
       }
@@ -1180,6 +1191,7 @@
       try { runtime.port?.postMessage({ kind: 'lifecycle', event: 'deactivate' }); } catch (_) {}
       runtime.pendingInvokes.forEach(pending => { clearTimeout(pending.timer); pending.reject(new Error('Extension stopped.')); });
       runtime.pendingInvokes.clear();
+      window.studioUnregisterExtensionShortcut?.(id);
       if (openPanelRuntime === runtime) closeExtensionPanel();
       removeRuntimeUi(runtime);
       try { runtime.port?.close(); } catch (_) {}

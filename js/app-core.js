@@ -1,3 +1,7 @@
+  window.studioShortcutManagerOwnsBuiltins = true;
+  window.studioGetShortcutLabel = id => [...document.querySelectorAll('.shortcut-row')]
+    .find(row => row.dataset.shortcutId === id)?.querySelector('.shortcut-bind')?.textContent || '';
+
   // ================= backend config =================
   // the actual API worker this studio talks to. every request needs
   // credentials:'include' so the mcb_session cookie (Domain=.mcbcode.com) gets sent.
@@ -99,32 +103,8 @@
 
   // ================= keyboard shortcuts modal =================
   document.getElementById('shortcuts-btn').addEventListener('click', () => {
-    document.getElementById('shortcuts-overlay').classList.add('show');
+    window.studioOpenKeyboardShortcuts?.();
   });
-  document.getElementById('shortcuts-close').addEventListener('click', () => {
-    document.getElementById('shortcuts-overlay').classList.remove('show');
-  });
-
-  // ================= shortcuts: windows/mac toggle =================
-  const platformBtns = document.querySelectorAll('.platform-btn');
-  const keySpans = document.querySelectorAll('.shortcuts-list .keys');
-
-  function setShortcutPlatform(platform) {
-    keySpans.forEach(el => {
-      el.textContent = platform === 'mac' ? el.dataset.mac : el.dataset.win;
-    });
-    platformBtns.forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.platform === platform);
-    });
-  }
-
-  platformBtns.forEach(btn => {
-    btn.addEventListener('click', () => setShortcutPlatform(btn.dataset.platform));
-  });
-
-  // auto-detect so mac users see Cmd/Option by default, windows users see Ctrl/Alt
-  const isMac = navigator.platform.toUpperCase().includes('MAC') || navigator.userAgent.toUpperCase().includes('MAC');
-  setShortcutPlatform(isMac ? 'mac' : 'win');
 
   // ================= auth state =================
   let currentUser = null; // null = logged out, otherwise the object /me returns
@@ -275,6 +255,7 @@
   };
 
   document.addEventListener('keydown', event => {
+    if (window.studioShortcutManagerOwnsBuiltins) return;
     if (!event.ctrlKey || event.metaKey || event.altKey || event.key !== 'Tab') return;
     const tabs = [...document.querySelectorAll('#tab-bar .tab')];
     if (tabs.length < 2) return;

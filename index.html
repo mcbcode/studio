@@ -1527,9 +1527,8 @@
       border-radius: var(--radius);
       padding: 24px 30px;
       color: #eee;
-      min-width: 340px;
-      max-width: 90vw;
-      max-height: 80vh;
+      width: min(760px, 94vw);
+      max-height: 88vh;
       overflow-y: auto;
     }
     #shortcuts-box h2 {
@@ -1543,50 +1542,37 @@
       gap: 16px;
       margin-bottom: 14px;
     }
-    #platform-toggle {
-      display: flex;
-      border: 1px solid var(--border-strong);
-      flex-shrink: 0;
-    }
-    .platform-btn {
-      background: var(--bg-5);
-      border: none;
-      color: var(--text-sub);
-      padding: 6px 12px;
-      cursor: pointer;
-      font-size: 12px;
-      font-family: var(--font-mono);
-    }
-    .platform-btn + .platform-btn {
-      border-left: 1px solid var(--border-strong);
-    }
-    .platform-btn:hover {
-      color: #eee;
-    }
-    .platform-btn.active {
-      background: var(--accent);
-      color: #06251b;
-      font-weight: bold;
-    }
     .shortcuts-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-bottom: 18px;
+      gap: 0;
+      margin: 12px 0 18px;
     }
+    .shortcut-section-title { padding: 14px 0 7px; color: var(--text-sub); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
     .shortcut-row {
       display: flex;
       justify-content: space-between;
-      gap: 24px;
+      align-items: center;
+      gap: 12px;
       font-size: 13px;
       color: var(--text-sub);
       border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
+      padding: 8px 0;
     }
-    .shortcut-row .keys {
-      color: var(--accent);
-      white-space: nowrap;
-      flex-shrink: 0;
+    .shortcut-label { min-width: 0; }
+    .shortcut-controls { display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex-shrink: 0; }
+    #shortcuts-box .shortcut-controls button { padding: 6px 9px; font-size: 11px; font-weight: 500; }
+    #shortcuts-box .shortcut-bind { background: var(--bg-5); color: var(--accent); border: 1px solid var(--border-strong); min-width: 150px; text-align: center; }
+    #shortcuts-box .shortcut-bind:hover, #shortcuts-box .shortcut-bind.capturing { background: var(--bg-6); color: #eee; }
+    #shortcuts-box .shortcut-reset, #shortcuts-box .shortcut-cancel { background: transparent; color: var(--text-sub); border: 1px solid var(--border); }
+    #shortcuts-box .shortcut-reset:disabled { opacity: .35; cursor: default; }
+    #shortcuts-box .shortcut-reset:hover:not(:disabled), #shortcuts-box .shortcut-cancel:hover { color: #eee; background: var(--bg-5); }
+    #shortcut-capture-note { margin: 8px 0 0; color: var(--text-sub); font-size: 12px; line-height: 1.45; }
+    @media (max-width: 560px) {
+      #shortcuts-box { padding: 18px; }
+      .shortcut-row { align-items: flex-start; flex-direction: column; }
+      .shortcut-controls { width: 100%; justify-content: flex-start; }
+      #shortcuts-box .shortcut-bind { min-width: 0; }
     }
     #shortcuts-box button {
       background: var(--accent);
@@ -2393,34 +2379,12 @@
 
   <!-- ===== keyboard shortcuts modal ===== -->
   <div id="shortcuts-overlay">
-    <div id="shortcuts-box">
+    <div id="shortcuts-box" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
       <div id="shortcuts-header">
-        <h2>Keyboard Shortcuts</h2>
-        <div id="platform-toggle">
-          <button class="platform-btn active" data-platform="win">Windows</button>
-          <button class="platform-btn" data-platform="mac">Mac</button>
-        </div>
+        <h2 id="shortcuts-title">Keyboard Shortcuts</h2>
       </div>
-      <div class="shortcuts-list">
-        <div class="shortcut-row"><span>Quick Open</span><span class="keys" data-win="Ctrl + P" data-mac="Cmd + P">Ctrl + P</span></div>
-        <div class="shortcut-row"><span>Command Palette</span><span class="keys" data-win="Ctrl + Shift + P" data-mac="Cmd + Shift + P">Ctrl + Shift + P</span></div>
-        <div class="shortcut-row"><span>Select next occurrence (multi-cursor)</span><span class="keys" data-win="Ctrl + D" data-mac="Cmd + D">Ctrl + D</span></div>
-        <div class="shortcut-row"><span>Add cursor above / below</span><span class="keys" data-win="Ctrl + Alt + Up / Down" data-mac="Cmd + Option + Up / Down">Ctrl + Alt + Up / Down</span></div>
-        <div class="shortcut-row"><span>Add cursor at click</span><span class="keys" data-win="Alt + Click" data-mac="Option + Click">Alt + Click</span></div>
-        <div class="shortcut-row"><span>Column select (box selection)</span><span class="keys" data-win="Alt + Shift + Drag" data-mac="Option + Shift + Drag">Alt + Shift + Drag</span></div>
-        <div class="shortcut-row"><span>Select all occurrences</span><span class="keys" data-win="Ctrl + Shift + L" data-mac="Cmd + Shift + L">Ctrl + Shift + L</span></div>
-        <div class="shortcut-row"><span>Move line up / down</span><span class="keys" data-win="Ctrl + Alt + Shift + Up / Down" data-mac="Cmd + Option + Shift + Up / Down">Ctrl + Alt + Shift + Up / Down</span></div>
-        <div class="shortcut-row"><span>Duplicate line</span><span class="keys" data-win="Ctrl + Shift + D" data-mac="Cmd + Shift + D">Ctrl + Shift + D</span></div>
-        <div class="shortcut-row"><span>Toggle line comment</span><span class="keys" data-win="Ctrl + /" data-mac="Cmd + /">Ctrl + /</span></div>
-        <div class="shortcut-row"><span>Find</span><span class="keys" data-win="Ctrl + F" data-mac="Cmd + F">Ctrl + F</span></div>
-        <div class="shortcut-row"><span>Find and replace</span><span class="keys" data-win="Ctrl + H" data-mac="Cmd + Option + F">Ctrl + H</span></div>
-        <div class="shortcut-row"><span>Indent / outdent selection</span><span class="keys" data-win="Tab / Shift + Tab" data-mac="Tab / Shift + Tab">Tab / Shift + Tab</span></div>
-        <div class="shortcut-row"><span>Save (cloud files sync to your account)</span><span class="keys" data-win="Ctrl + S" data-mac="Cmd + S">Ctrl + S</span></div>
-        <div class="shortcut-row"><span>Rename tab (display name only)</span><span class="keys" data-win="Double-click tab name" data-mac="Double-click tab name">Double-click tab name</span></div>
-        <div class="shortcut-row"><span>switch to next / previous tab</span><span class="keys" data-win="ctrl + tab / ctrl + shift + tab" data-mac="ctrl + tab / ctrl + shift + tab">ctrl + tab / ctrl + shift + tab</span></div>
-        <div class="shortcut-row"><span>reorder tabs</span><span class="keys" data-win="drag a tab" data-mac="drag a tab">drag a tab</span></div>
-        <div class="shortcut-row"><span>split a tab into the editor</span><span class="keys" data-win="right-click tab, then split screen" data-mac="right-click tab, then split screen">right-click tab, then split screen</span></div>
-      </div>
+      <p id="shortcut-capture-note" aria-live="polite">shortcuts are saved in this browser.</p>
+      <div class="shortcuts-list" id="shortcuts-list"></div>
       <button id="shortcuts-close">Close</button>
     </div>
   </div>
@@ -2596,6 +2560,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="./js/studio-popup.js"></script>
+  <script src="./js/keyboard-shortcuts.js"></script>
   <script src="./js/app-core.js"></script>
   <script src="./js/editor.js"></script>
   <script src="./js/cloud-projects.js"></script>

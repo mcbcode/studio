@@ -280,40 +280,71 @@
       }
     },
     zoom(delta) {
-      const cm = activeCm();
-      if (!cm) return;
-      const el = cm.getWrapperElement();
-      const current = parseFloat(el.style.fontSize) || 14;
-      const next = delta === 0 ? 14 : Math.max(8, Math.min(32, current + delta));
-      el.style.fontSize = next + 'px';
-      cm.refresh();
+      if (delta === 0) window.studioSetFontSize?.(14);
+      else window.studioAdjustFontSize?.(delta);
     },
     closeAllTabs() {
       return window.studioCloseAllTabs?.();
     }
   };
 
+  window.studioRunMiniMenuShortcut = function (action, event) {
+    if (action === 'rename-item') {
+      const treeRow = event?.target?.closest?.('#sidebar-content .tree-row');
+      const openFileRow = event?.target?.closest?.('#open-files-list .file-item');
+      if (treeRow && currentProject && treeRow.id !== 'sidebar-back-row') {
+        const fileId = treeRow.dataset.fileId || treeRow.dataset.folderId;
+        const file = currentProject.files.find(item => String(item.id) === String(fileId));
+        if (file) return renameTreeItem(file);
+      }
+      if (openFileRow) {
+        window.activateTab?.(openFileRow.dataset.file);
+        setTimeout(renameActiveTab, 0);
+        return true;
+      }
+      renameActiveTab();
+      return true;
+    }
+    if (action === 'delete-item') {
+      const treeRow = event?.target?.closest?.('#sidebar-content .tree-row');
+      const openFileRow = event?.target?.closest?.('#open-files-list .file-item');
+      if (treeRow && currentProject?.localArchive) {
+        const fileId = treeRow.dataset.fileId || treeRow.dataset.folderId;
+        const file = currentProject.files.find(item => String(item.id) === String(fileId));
+        if (file) return deleteTreeItem(file);
+      }
+      if (openFileRow) {
+        window.studioFindByData?.('.tab', 'tab', openFileRow.dataset.file)?.querySelector('.close-btn')?.click();
+        return true;
+      }
+      return false;
+    }
+    if (typeof actions[action] === 'function') return actions[action]();
+    return false;
+  };
+
   // ---------- command palette entries ----------
   function registerCommands() {
     const reg = window.studioRegisterCommand;
     if (typeof reg !== 'function') return;
-    reg({ label: 'Go to Line', description: `${mod}+G`, aliases: 'goto jump line', run: actions.goToLine });
-    reg({ label: 'Toggle Word Wrap', description: 'Alt+Z', aliases: 'wrap', run: actions.toggleWrap });
-    reg({ label: 'Duplicate Line', description: 'Shift+Alt+Down', aliases: 'copy line', run: actions.duplicateLine });
-    reg({ label: 'Move Line Up', description: 'Alt+Up', run: actions.moveLineUp });
-    reg({ label: 'Move Line Down', description: 'Alt+Down', run: actions.moveLineDown });
-    reg({ label: 'Toggle Line Comment', description: `${mod}+/`, aliases: 'comment uncomment', run: actions.toggleComment });
+    reg({ label: 'Go to Line', description: window.studioGetShortcutLabel?.('go-to-line') || `${mod}+G`, aliases: 'goto jump line', run: actions.goToLine });
+    reg({ label: 'Toggle Word Wrap', description: window.studioGetShortcutLabel?.('toggle-word-wrap') || 'Alt+Z', aliases: 'wrap', run: actions.toggleWrap });
+    reg({ label: 'Duplicate Line', description: window.studioGetShortcutLabel?.('duplicate-line') || 'Shift+Alt+Down', aliases: 'copy line', run: actions.duplicateLine });
+    reg({ label: 'Move Line Up', description: window.studioGetShortcutLabel?.('move-line-up') || 'Alt+Up', run: actions.moveLineUp });
+    reg({ label: 'Move Line Down', description: window.studioGetShortcutLabel?.('move-line-down') || 'Alt+Down', run: actions.moveLineDown });
+    reg({ label: 'Toggle Line Comment', description: window.studioGetShortcutLabel?.('toggle-comment') || `${mod}+/`, aliases: 'comment uncomment', run: actions.toggleComment });
     reg({ label: 'Trim Trailing Whitespace', description: 'Clean up line endings', aliases: 'whitespace', run: actions.trimWhitespace });
     reg({ label: 'Format Document (JSON)', description: 'Pretty print the active .json file', aliases: 'prettify indent', run: actions.formatJson });
-    reg({ label: 'Zoom In Editor', description: `${mod}+=`, aliases: 'font bigger', run: () => actions.zoom(1) });
-    reg({ label: 'Zoom Out Editor', description: `${mod}+-`, aliases: 'font smaller', run: () => actions.zoom(-1) });
-    reg({ label: 'Reset Editor Zoom', description: `${mod}+0`, run: () => actions.zoom(0) });
+    reg({ label: 'Zoom In Editor', description: window.studioGetShortcutLabel?.('font-size-increase') || 'Ctrl++', aliases: 'font bigger', run: () => actions.zoom(1) });
+    reg({ label: 'Zoom Out Editor', description: window.studioGetShortcutLabel?.('font-size-decrease') || 'Ctrl+-', aliases: 'font smaller', run: () => actions.zoom(-1) });
+    reg({ label: 'Reset Editor Zoom', description: window.studioGetShortcutLabel?.('font-size-reset') || 'Ctrl+0', run: () => actions.zoom(0) });
     reg({ label: 'Rename Active Tab / File', description: 'F2', aliases: 'rename file', run: renameActiveTab });
   }
   registerCommands();
 
   // ---------- keyboard shortcuts ----------
   document.addEventListener('keydown', event => {
+    if (window.studioShortcutManagerOwnsBuiltins) return;
     const inEditor = !!event.target.closest?.('.CodeMirror');
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) && !inEditor;
     if (typing || event.target.isContentEditable) return;

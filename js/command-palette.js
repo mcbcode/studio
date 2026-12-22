@@ -539,6 +539,7 @@
   }
 
   function handleGlobalKeydown(event) {
+    if (window.studioShortcutManagerOwnsBuiltins) return;
     if (event.defaultPrevented || event.altKey || event.repeat) return;
     const commandModifier = event.metaKey || event.ctrlKey;
     if (!commandModifier || event.metaKey && event.ctrlKey) return;

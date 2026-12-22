@@ -751,7 +751,7 @@
         mode: modeForFilename(label),
         lineNumbers: preferences.lineNumbers,
         theme: 'default',
-        keyMap: 'sublime',        // unlocks multi-cursor shortcuts (see the Shortcuts menu)
+        keyMap: window.studioEditorManagedKeyMap || 'sublime',
         matchBrackets: true,
         styleActiveLine: true,
         indentUnit: tabSize,
@@ -759,17 +759,7 @@
         indentWithTabs: preferences.tabSize === 'tab',
         lineWrapping: preferences.softWrap,
         gutters,
-        lint: false,
-        extraKeys: {
-          'Shift-Tab': 'indentLess',
-          'Ctrl-S': () => saveTab(id),
-          'Cmd-S': () => saveTab(id),
-          'Ctrl-F': () => openFindReplace(id, false),
-          'Cmd-F': () => openFindReplace(id, false),
-          'Ctrl-H': () => openFindReplace(id, true),
-          'Cmd-Alt-F': () => openFindReplace(id, true),
-          'Esc': () => closeFindReplace(id)
-        }
+        lint: false
       });
 
       cm.getWrapperElement().style.fontSize = `${preferences.fontSize || 14}px`;
@@ -1187,7 +1177,7 @@
   window.studioGetEditor = id => editors[id]?.cm || null;
   window.studioSaveTab = id => saveTab(id);
   window.studioMarkTabSaved = id => { if (editors[id]) markDirty(id, false); };
-  window.studioOpenActiveFind = function (id) {
+  window.studioOpenActiveFind = function (id, showReplace = false) {
     const tab = id ? document.querySelector(`.tab[data-tab="${CSS.escape(id)}"]`) : document.querySelector('.tab.active');
-    if (tab) openFindReplace(tab.dataset.tab, false);
+    if (tab) openFindReplace(tab.dataset.tab, showReplace);
   };

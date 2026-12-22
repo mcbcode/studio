@@ -583,14 +583,6 @@
     st.hintFunction = makeHintFunction(st);
     attached.set(cm, st);
 
-    st.keyMap = {
-      'Ctrl-Space': () => triggerCompletion(cm, st),
-      'Cmd-Space': () => triggerCompletion(cm, st),
-      'Shift-Ctrl-Space': () => showSignature(st, cm),
-      'Shift-Cmd-Space': () => showSignature(st, cm)
-    };
-    cm.addKeyMap(st.keyMap);
-
     let autoTimer = null;
     st.handlers.inputRead = (editor, change) => {
       if (change.origin !== '+input') return;
@@ -660,7 +652,6 @@
     if (!st) return;
     attached.delete(cm);
     try {
-      cm.removeKeyMap(st.keyMap);
       cm.off('inputRead', st.handlers.inputRead);
       cm.off('cursorActivity', st.handlers.cursor);
       cm.off('blur', st.handlers.blur);
@@ -689,6 +680,14 @@
   }
 
   window.studioScriptApiEditorReady = ready;
+  window.studioRunBedrockShortcut = function (action, cm) {
+    const st = attached.get(cm);
+    if (!st || !isReadyForEditing(cm)) return false;
+    if (action === 'bedrock-complete') triggerCompletion(cm, st);
+    else if (action === 'bedrock-signature') showSignature(st, cm);
+    else return false;
+    return true;
+  };
   window.studioScriptApi = {
     status: () => ({ status: client.status, error: client.error, info: client.info }),
     setChannel: channel => client.setChannel(channel).then(info => { refreshAllLint(); return info; }),

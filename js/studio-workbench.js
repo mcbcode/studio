@@ -249,6 +249,13 @@
     });
   }
 
+  window.studioSetFontSize = function (size) {
+    window.studioPreferences.fontSize = Math.min(20, Math.max(12, Math.round(Number(size) || DEFAULT_PREFERENCES.fontSize)));
+    applyPreferences();
+    syncPreferenceControls();
+  };
+  window.studioAdjustFontSize = delta => window.studioSetFontSize(window.studioPreferences.fontSize + Number(delta || 0));
+
   byId('pref-font-size')?.addEventListener('input', event => {
     window.studioPreferences.fontSize = Number(event.target.value);
     applyPreferences();

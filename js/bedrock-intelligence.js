@@ -272,18 +272,14 @@
       });
     }
 
-    if (!attached.keyMap && typeof cm.addKeyMap === 'function') {
-      const keyMap = {
-        'Ctrl-Space': function (editor) { showHints(editor, attached.filename); },
-        'Cmd-Space': function (editor) { showHints(editor, attached.filename); }
-      };
-      cm.addKeyMap(keyMap);
-      attached.keyMap = keyMap;
-    }
     return true;
   }
 
   window.studioBedrockEditorReady = ready;
+  window.studioRunBedrockIntelligenceShortcut = function (action, cm) {
+    if (action !== 'bedrock-complete' || !cm?._studioBedrockIntelligence) return false;
+    return showHints(cm, cm._studioBedrockIntelligence.filename);
+  };
   window.studioBedrockDiagnostics = {
     analyze: diagnose,
     complete: function (idOrCm, filename) {
