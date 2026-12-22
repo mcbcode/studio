@@ -576,8 +576,11 @@
     normalized.label = normalized.label.trim();
     normalized.description = typeof normalized.description === 'string' ? normalized.description : '';
     normalized.aliases = Array.isArray(normalized.aliases) ? normalized.aliases.join(' ') : String(normalized.aliases || '');
+    normalized.id = typeof normalized.id === 'string' && normalized.id.trim() ? normalized.id.trim() : '';
     if (typeof normalized.run !== 'function') return () => {};
-    const duplicate = commands.findIndex(existing => existing.label.toLocaleLowerCase() === normalized.label.toLocaleLowerCase());
+    const duplicate = normalized.id
+      ? commands.findIndex(existing => existing.id === normalized.id)
+      : -1;
     if (duplicate >= 0) commands.splice(duplicate, 1);
     commands.push(normalized);
     return () => {

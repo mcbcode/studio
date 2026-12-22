@@ -1,0 +1,46 @@
+{
+  "manifest": {
+    "formatVersion": 2,
+    "id": "example.selection-tool",
+    "name": "Selection Tool",
+    "version": "1.0.0",
+    "description": "Wraps selected editor text, adds a small panel, and remembers the last wrapper.",
+    "author": "mcbCode Studio examples",
+    "entry": "main.js",
+    "permissions": {
+      "editor": ["read", "modify", "events"],
+      "ui": ["commands", "panels", "statusBar", "contextMenus", "keybindings", "notifications"],
+      "storage": ["read", "write"]
+    },
+    "contributes": {
+      "commands": [
+        {
+          "id": "example.selection-tool.wrap-selection",
+          "title": "Selection Tool: Wrap Selection",
+          "description": "Wrap the current selection with the saved prefix and suffix."
+        },
+        {
+          "id": "example.selection-tool.open-panel",
+          "title": "Selection Tool: Open Panel"
+        }
+      ],
+      "panels": [
+        { "id": "example.selection-tool.settings", "title": "Selection Tool" }
+      ],
+      "menus": [
+        {
+          "id": "example.selection-tool.wrap-editor-menu",
+          "title": "Wrap selection",
+          "command": "example.selection-tool.wrap-selection",
+          "location": "editor"
+        }
+      ],
+      "keybindings": [
+        { "command": "example.selection-tool.wrap-selection", "key": "Ctrl+Alt+W" }
+      ]
+    }
+  },
+  "files": {
+    "main.js": "const COMMAND_WRAP = 'example.selection-tool.wrap-selection';\nconst COMMAND_PANEL = 'example.selection-tool.open-panel';\nconst PANEL_ID = 'example.selection-tool.settings';\n\nmodule.exports.activate = async ({ subscriptions }) => {\n  let wrapper = await studio.storage.get('wrapper', { prefix: '[', suffix: ']' });\n\n  subscriptions.push(studio.commands.register({\n    id: COMMAND_WRAP,\n    run: async () => {\n      const editor = await studio.editor.getActive();\n      if (!editor) {\n        await studio.ui.showInformationMessage('open a text file first.');\n        return;\n      }\n      if (!editor.selection) {\n        await studio.ui.showInformationMessage('select some text first.');\n        return;\n      }\n      await studio.editor.replaceSelection(`${wrapper.prefix}${editor.selection}${wrapper.suffix}`);\n    }\n  }));\n\n  subscriptions.push(studio.commands.register({\n    id: COMMAND_PANEL,\n    run: () => studio.ui.openPanel(PANEL_ID)\n  }));\n\n  subscriptions.push(studio.ui.registerStatusBarItem({\n    id: 'wrapper-status',\n    text: `wrap: ${wrapper.prefix}…${wrapper.suffix}`,\n    onClick: () => studio.ui.openPanel(PANEL_ID)\n  }));\n\n  subscriptions.push(studio.ui.registerPanel({ id: PANEL_ID }));\n  studio.events.on('editor.activeChanged', async () => {\n    const editor = await studio.editor.getActive();\n    document.body.dataset.activeFile = editor ? editor.fileName : '';\n  });\n\n  document.body.innerHTML = '';\n  document.body.style.cssText = 'margin:0;padding:16px;background:#20242a;color:#e7eaf0;font:14px system-ui,sans-serif';\n  const heading = document.createElement('h2');\n  heading.textContent = 'selection wrapper';\n  const help = document.createElement('p');\n  help.textContent = 'set text placed before and after the current selection.';\n  const prefix = document.createElement('input');\n  prefix.setAttribute('aria-label', 'prefix');\n  prefix.placeholder = 'prefix';\n  prefix.value = wrapper.prefix;\n  const suffix = document.createElement('input');\n  suffix.setAttribute('aria-label', 'suffix');\n  suffix.placeholder = 'suffix';\n  suffix.value = wrapper.suffix;\n  const save = document.createElement('button');\n  save.textContent = 'save wrapper';\n  save.addEventListener('click', async () => {\n    wrapper = { prefix: prefix.value.slice(0, 120), suffix: suffix.value.slice(0, 120) };\n    await studio.storage.set('wrapper', wrapper);\n    await studio.ui.showInformationMessage('wrapper saved.');\n  });\n  document.body.append(heading, help, prefix, suffix, save);\n};\n\nmodule.exports.deactivate = async () => {};"
+  }
+}

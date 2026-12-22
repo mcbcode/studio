@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcbcode.com/schemas/studio-extension-v2.schema.json",
+  "title": "mcbCode Studio Extension Package v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest", "files"],
+  "properties": {
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formatVersion", "id", "name", "version", "entry", "permissions"],
+      "properties": {
+        "formatVersion": { "const": 2 },
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{2,63}$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 500 },
+        "author": { "type": "string", "maxLength": 80 },
+        "entry": { "$ref": "#/$defs/safePath" },
+        "permissions": { "$ref": "#/$defs/permissions" },
+        "contributes": { "$ref": "#/$defs/contributes" }
+      }
+    },
+    "files": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 128,
+      "propertyNames": { "$ref": "#/$defs/safePath" },
+      "additionalProperties": { "type": "string", "maxLength": 1000000 }
+    }
+  },
+  "$defs": {
+    "safePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*\\\\)(?!.*//)(?!.*/$)[^\\u0000-\\u001F]+$"
+    },
+    "stringList": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 40 } },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workspace": { "allOf": [{ "$ref": "#/$defs/stringList" }, { "items": { "enum": ["list", "read", "write", "create", "rename", "delete", "search"] } }] },
+        "editor": { "allOf": [{ "$ref": "#/$defs/stringList" }, { "items": { "enum": ["read", "modify", "save", "events"] } }] },
+        "ui": { "allOf": [{ "$ref": "#/$defs/stringList" }, { "items": { "enum": ["commands", "panels", "statusBar", "contextMenus", "keybindings", "notifications", "externalLinks"] } }] },
+        "storage": { "allOf": [{ "$ref": "#/$defs/stringList" }, { "items": { "enum": ["read", "write"] } }] },
+        "bedrock": { "allOf": [{ "$ref": "#/$defs/stringList" }, { "items": { "enum": ["read", "modify"] } }] },
+        "workspaceEvents": { "allOf": [{ "$ref": "#/$defs/stringList" }, { "items": { "enum": ["receive"] } }] },
+        "network": { "type": "array", "uniqueItems": true, "items": { "type": "string", "format": "uri", "pattern": "^https://[^/?#]+$", "maxLength": 240 } }
+      }
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{2,95}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 }
+      }
+    },
+    "contributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "commands": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/command" } },
+        "panels": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{2,95}$" },
+              "title": { "type": "string", "minLength": 1, "maxLength": 80 }
+            }
+          }
+        },
+        "menus": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "command", "location"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{2,95}$" },
+              "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "command": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{2,95}$" },
+              "location": { "enum": ["editor", "tab", "explorer", "page"] }
+            }
+          }
+        },
+        "keybindings": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["command", "key"],
+            "properties": {
+              "command": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{2,95}$" },
+            "key": { "type": "string", "pattern": "^(?=.*(?:ctrl|cmd|alt)\\+)(?:(?:ctrl|cmd|alt|shift)\\+){0,3}[a-zA-Z0-9/]+$", "maxLength": 48 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

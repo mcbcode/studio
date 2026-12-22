@@ -1,218 +1,238 @@
-# Building a mcbCode Studio Extension
+# mcbcode studio extensions — v2
 
-This is a reference for the `.studiomcbc` extension format used by mcbCode Studio
-(studio.mcbcode.com). It describes what is **actually implemented right now**, not
-where the format is eventually headed — anything declared-but-not-enforced is
-called out explicitly so you don't build against a feature that doesn't run yet.
+This guide documents the extension format and host API implemented in this repository. It is written for extension authors and coding agents: use the manifest and method names exactly, request only the grants your code needs, and do not assume an API exists unless it is listed here.
 
----
+The working example is [`examples/extensions/selection-tool.studiomcbc`](examples/extensions/selection-tool.studiomcbc). The machine-readable manifest schema is [`extension-manifest-v2.schema.json`](extension-manifest-v2.schema.json).
 
-## 1. What a `.studiomcbc` file is
+## quick start
 
-A `.studiomcbc` file is plain JSON with exactly two top-level keys:
-
-```json
-{
-  "manifest": { ... },
-  "code": "// raw javascript, as a single string"
-}
-```
-
-- `manifest` — metadata + permission declarations (see section 2).
-- `code` — the extension's actual JavaScript source, as one string. This runs
-  inside a sandboxed `<iframe sandbox="allow-scripts">` with no access to the
-  main page's DOM, cookies, or storage. The only way in or out is the small
-  bridge API described in section 3.
-
-There is no separate `main.js` file, no folder structure, and no zip — it's
-one JSON file with the code inlined as a string.
-
-## 2. The manifest object
-
-```json
-{
-  "formatVersion": 1,
-  "id": "yourname.your-extension",
-  "name": "Your Extension",
-  "version": "1.0.0",
-  "description": "One sentence describing what it does.",
-  "author": "Your Name",
-  "main": "main.js",
-  "icon": "https://example.com/icon.png",
-  "permissions": {
-    "network": ["https://api.example.com"],
-    "workspace": ["read"],
-    "editor": ["read"]
-  },
-  "contributes": {
-    "commands": ["yourext.doThing"],
-    "panels": [],
-    "editor": {}
-  }
-}
-```
-
-| Field | Type | Notes |
-|---|---|---|
-| `formatVersion` | number | Always `1` for now. |
-| `id` | string | Must be unique. Convention: `namespace.extension-name` (e.g. `community.mcfunction-tools`). This is the key used everywhere (install, enable/disable, uninstall). |
-| `name` | string | Display name shown in the Extensions manager. |
-| `version` | string | Free-form (semver recommended). Not currently checked against anything. |
-| `description` | string | Shown under the name in the manager and install-review screen. |
-| `author` | string | Display only. |
-| `main` | string | **Cosmetic only right now.** The runtime doesn't read a separate file — it executes `code` directly. Keep it for future-proofing, but don't rely on it doing anything today. |
-| `icon` | string (https URL) | Loaded as a normal `<img src>` on the host page — any https URL works, it isn't restricted by the extension's own sandbox. |
-| `permissions` | object | See section 4. |
-| `contributes` | object | `commands` / `panels` / `editor` — declared for documentation purposes. **Not read or enforced by the UI yet** (it isn't shown in the manager, and doesn't need to match what your code actually registers). Fill it in honestly anyway so it's ready for when the manager starts using it. |
-
-## 3. The runtime API (what your `code` can actually call)
-
-Inside the sandboxed iframe, your code gets a `studio` global with **exactly
-two working methods**:
-
-```js
-studio.ui.registerCommand({
-  id: 'yourext.doThing',       // should match something in contributes.commands
-  label: 'Do The Thing',       // shown next to the Run button in the manager
-  run: function () {
-    // your logic here
-  }
-});
-
-studio.ui.registerStatusBarItem({
-  id: 'yourext.status',
-  text: 'Ready'                // plain text only, rendered with textContent (no HTML)
-});
-```
-
-That's the entire surface area right now. Specifically:
-
-- **`registerCommand`** — registers a function the user can trigger manually
-  from the extension's **Manage → Commands** section in the Extensions
-  manager (there's a "Run" button next to each one). There is no command
-  palette, no keybinding, and no way to trigger it from elsewhere in the
-  editor yet — the user has to open your extension's details and click Run.
-- **`registerStatusBarItem`** — adds a text label to the status bar strip at
-  the bottom of the editor. Text-only, updates require calling it again with
-  a new item of the same `id` is not currently supported — call it once at
-  startup.
-
-Because the sandbox has `allow-scripts` but **not** `allow-same-origin`, your
-code cannot:
-- touch `document` on the parent page, read the open file's content, or edit
-  the editor
-- make real `fetch()` calls out to the internet (even to a URL you declared
-  under `permissions.network` — see section 4)
-- read `localStorage`, cookies, or anything else belonging to mcbcode.com
-
-If your extension needs any of that, it isn't possible yet — build the
-smallest thing that's useful within `registerCommand` +
-`registerStatusBarItem` for now (e.g. a status bar reminder, a command that
-opens a link with `window.open` — note even that runs *inside the iframe*, so
-test that it actually pops a new tab rather than being blocked).
-
-## 4. Permissions
-
-```json
-"permissions": {
-  "network": ["https://api.example.com"],
-  "workspace": ["read", "write"],
-  "editor": ["read", "modify"],
-  "ui": ["registerCommands", "registerPanels"],
-  "bedrock": ["read", "modify"]
-}
-```
-
-**Important:** every category below is *shown to the user* on the
-install-review and permissions screens, so they know what you're asking for
-— but only the `ui` capabilities that map to `registerCommand` /
-`registerStatusBarItem` (section 3) are actually wired up to do anything.
-`network`, `workspace`, `editor`, and `bedrock` permissions are declarative
-only right now: listing them doesn't grant your code real access, and your
-code can't actually reach those things yet regardless of what you declare.
-
-Declare them anyway if your extension is designed around them — it costs
-nothing, keeps the manifest honest about intent, and means you won't have to
-change it later when those capabilities go live. Just don't ship an
-extension whose *only* feature depends on one of these, because it won't
-work today.
-
-| Category | Example values | Currently enforced? |
-|---|---|---|
-| `network` | full URLs, e.g. `https://api.curseforge.com` | No — shown to the user, not actually reachable from the sandbox. |
-| `workspace` | `read`, `write` | No — declarative only. |
-| `editor` | `read`, `modify` | No — declarative only. |
-| `ui` | `registerCommands`, `registerPanels`, `registerToolbarItems`, `registerStatusBarItems` | Partially — `registerCommand`/`registerStatusBarItem` calls work (section 3); the others aren't implemented, so declaring them is just a statement of intent. |
-| `bedrock` | `read`, `modify` | No — declarative only. |
-
-An extension with no `permissions` object at all is valid and shows
-"This extension requests no special permissions."
-
-## 5. A complete working example
-
-Save this as `wiki-lite.studiomcbc`:
+A `.studiomcbc` file is UTF-8 JSON with two top-level keys: `manifest` and `files`. It is not a zip archive. The runtime executes the JavaScript string at `manifest.entry`.
 
 ```json
 {
   "manifest": {
-    "formatVersion": 1,
-    "id": "yourname.wiki-lite",
-    "name": "Wiki Lite",
+    "formatVersion": 2,
+    "id": "yourname.text-tools",
+    "name": "Text Tools",
     "version": "1.0.0",
-    "description": "Adds a status bar reminder and a command that opens the Bedrock wiki.",
-    "author": "yourname",
-    "main": "main.js",
-    "icon": "https://mcbcode.com/img/icons/blank-transparent.png",
+    "description": "A small editor helper.",
+    "author": "Your Name",
+    "entry": "main.js",
     "permissions": {
-      "network": ["https://wiki.bedrock.dev"]
+      "editor": ["read", "modify"],
+      "ui": ["commands"]
     },
     "contributes": {
-      "commands": ["wikilite.open"],
-      "panels": [],
-      "editor": {}
+      "commands": [
+        { "id": "yourname.text-tools.wrap", "title": "Wrap Selection" }
+      ]
     }
   },
-  "code": "studio.ui.registerCommand({ id: 'wikilite.open', label: 'Open Bedrock Wiki', run: function () { window.open('https://wiki.bedrock.dev', '_blank'); } }); studio.ui.registerStatusBarItem({ id: 'wikilite.status', text: 'Wiki Lite ready' });"
+  "files": {
+    "main.js": "module.exports.activate = ({ subscriptions }) => {\n  subscriptions.push(studio.commands.register({ id: 'yourname.text-tools.wrap', run: async () => {\n    const editor = await studio.editor.getActive();\n    if (!editor || !editor.selection) return;\n    await studio.editor.replaceSelection('[' + editor.selection + ']');\n  } }));\n};"
+  }
 }
 ```
 
-Note `code` is a single string — if you're writing multi-line JS, either
-keep it minified on one line as above, or `JSON.stringify()` your source so
-newlines get escaped correctly rather than typing `\n` by hand.
+For real projects, create the JSON with a serializer so newlines and quotes in the `files` strings are escaped correctly. A manifest may include extra files, but only the declared entry file is executed; JavaScript imports, `require()`, and host filesystem access are not provided.
 
-## 6. Installing it
+### install and approval flow
 
-There's no public submission process yet — the Marketplace tab is a fixed,
-hand-picked list. The only way to get an extension running today is:
+In Studio, open **Extensions → Manage Extensions → Install Extension → Import .studiomcbc** and select the package. Every capability checkbox starts unchecked. Review the package source and approve only the exact capabilities it needs. Grants are saved separately from package data and are bound to that package version; replacing package contents clears grants and requires a fresh review. You can change or revoke grants later in **Permissions**. Disabled extensions do not run.
 
-1. Open **Extensions → Manage Extensions** (menu bar, or the Extensions icon
-   in the activity bar).
-2. **Install Extension ▾ → Import .studiomcbc**.
-3. Pick your file. You'll land on the install-review screen showing your
-   name, description, and the permissions you declared.
-4. Click **Install Extension**.
+Imported extensions are unverified and stored in this browser. There is no connected public catalog or account sync in this implementation.
 
-Extensions installed this way are always marked **Unverified** (only the
-hardcoded Marketplace entries can be Verified) and are stored in the
-browser's `localStorage`, per-browser — not tied to your mcbCode account, so
-they won't follow you to another device or browser yet.
+## package and manifest
 
-## 7. Checklist before sharing a `.studiomcbc` file
+The format is validated by `js/extension-core.js`; packages must use `formatVersion: 2`.
 
-- [ ] `manifest.id` is unique and namespaced (`yourname.thing`, not just `thing`)
-- [ ] `code` is valid as a single JS string and only calls `studio.ui.registerCommand` / `studio.ui.registerStatusBarItem`
-- [ ] every `permissions` category you list is one you'd be honest about even though most aren't enforced yet
-- [ ] `contributes.commands` lists the same command ids your `code` actually registers
-- [ ] you've tested it via **Import .studiomcbc** yourself before sending it to anyone else
+| field | meaning |
+|---|---|
+| `manifest.id` | unique, namespaced id, 3–64 characters; use letters, numbers, `.`, `_`, or `-` |
+| `manifest.name` | display name, up to 80 characters |
+| `manifest.version` | version label, up to 40 characters |
+| `manifest.description` | optional description, up to 500 characters |
+| `manifest.author` | optional author label, up to 80 characters |
+| `manifest.entry` | safe relative path to the JavaScript entry file |
+| `manifest.permissions` | requested granular capabilities; each starts unapproved |
+| `manifest.contributes` | commands, panels, context-menu items, and keybindings declared by the package |
+| `files` | map of safe relative paths to UTF-8 text; at most 128 files, 1 MB per source, 1.5 MB total |
 
-## 8. Known limitations (as of this writing)
+All contributed command, panel, and menu ids must begin with the extension id and a dot, for example `yourname.text-tools.wrap`. A menu command and a keybinding command must also appear in `contributes.commands`. Keybindings use forms such as `Ctrl+Alt+W` or `Cmd+Shift+K`; each needs a `Ctrl`, `Cmd`, or `Alt` modifier. Shortcuts reserved by Studio or the browser are rejected. Package approvals are bound to a SHA-256 fingerprint of the normalized manifest and source files.
 
-- No command palette or keybindings — commands only run via the manual
-  "Run" button in the extension's details view.
-- No real network, file, or editor access from extension code — only the UI
-  bridge in section 3 works.
-- No update mechanism — reinstalling an already-installed `id` just returns
-  the existing record rather than overwriting it, so bump the file yourself
-  and have users uninstall + reinstall for now.
-- Extensions live in browser `localStorage`, not your mcbCode account —
-  they don't sync across devices.
+```json
+"contributes": {
+  "commands": [
+    { "id": "yourname.text-tools.wrap", "title": "Wrap Selection", "description": "Wrap selected text." }
+  ],
+  "panels": [
+    { "id": "yourname.text-tools.settings", "title": "Text Tools" }
+  ],
+  "menus": [
+    { "id": "yourname.text-tools.wrap-editor", "title": "Wrap Selection", "command": "yourname.text-tools.wrap", "location": "editor" }
+  ],
+  "keybindings": [
+    { "command": "yourname.text-tools.wrap", "key": "Ctrl+Alt+W" }
+  ]
+}
+```
+
+Supported menu locations are `editor`, `tab`, `explorer`, and `page`.
+
+## permission model
+
+Permissions are independent grant ids, not broad all-or-nothing categories. The extension can request only capabilities it uses. Network access is granted per exact HTTPS origin. A denied call rejects with a permission error; it does not silently gain access.
+
+| manifest request | grant id | allows |
+|---|---|---|
+| `workspace: ["list"]` | `workspace.list` | list project name and file paths |
+| `workspace: ["read"]` | `workspace.read` | read text files in the active project |
+| `workspace: ["write"]` | `workspace.write` | edit existing files; cloud files are saved to the active account project |
+| `workspace: ["create"]` | `workspace.create` | create files and folders in imported local archives |
+| `workspace: ["rename"]` | `workspace.rename` | rename files or folders in imported local archives |
+| `workspace: ["delete"]` | `workspace.delete` | delete files or folders in imported local archives; Studio asks for confirmation |
+| `workspace: ["search"]` | `workspace.search` | search workspace text; `workspace.read` is also required |
+| `workspaceEvents: ["receive"]` | `workspaceEvents.receive` | receive workspace open, close, and file-change events |
+| `editor: ["read"]` | `editor.read` | read active tab metadata, text, cursor, and selection |
+| `editor: ["modify"]` | `editor.modify` | change active editor text or selection; does not itself save |
+| `editor: ["save"]` | `editor.save` | save the active file using Studio’s existing save behavior |
+| `editor: ["events"]` | `editor.events` | receive editor active/change/close events (event data does not include file contents) |
+| `ui: ["commands"]` | `ui.commands` | register and run declared command-palette commands |
+| `ui: ["panels"]` | `ui.panels` | register and open declared extension panels; also required for panel lifecycle events |
+| `ui: ["statusBar"]` | `ui.statusBar` | add or update status-bar items |
+| `ui: ["contextMenus"]` | `ui.contextMenus` | add declared editor, tab, explorer, or page context-menu items |
+| `ui: ["keybindings"]` | `ui.keybindings` | activate declared shortcuts for registered commands |
+| `ui: ["notifications"]` | `ui.notifications` | show Studio information or warning messages |
+| `ui: ["externalLinks"]` | `ui.externalLinks` | request opening an HTTPS link; Studio asks the user each time |
+| `storage: ["read"]` | `storage.read` | read this extension’s private browser storage |
+| `storage: ["write"]` | `storage.write` | write this extension’s private browser storage |
+| `bedrock: ["read"]` | `bedrock.read` | read valid `manifest.json` files from the current workspace |
+| `bedrock: ["modify"]` | `bedrock.modify` | update a current workspace manifest; also requires `workspace.write` |
+| `network: ["https://api.example.com"]` | `network.origin:https://api.example.com` | request that exact origin through Studio’s network broker |
+
+Create, rename, and delete operations currently work only in imported local `.mcpack` or `.mcaddon` workspaces. Cloud project files can be listed, read, and saved when their corresponding grants are approved, but cloud create/rename/delete APIs are not exposed. Text reads reject binary data and files over 5 MB. Extension writes are limited to 1 MB per file.
+
+Network requests require the server to allow CORS. Only HTTPS is accepted, redirects and credentials are disabled, request bodies are limited to 256 KB, responses to 1 MB, and the extension may call only origins it declared and the user approved. Storage is isolated per extension and limited to 64 KB total. Storage keys may contain letters, digits, `.`, `_`, and `-`.
+
+## runtime and API reference
+
+Studio runs each installed extension in its own `<iframe sandbox="allow-scripts">` without `allow-same-origin`, backed by a restrictive content-security policy. The extension cannot access the Studio document, cookies, or Studio `localStorage`, and direct `fetch()` is blocked. Calls use an owner-bound `MessageChannel` RPC broker; the host checks the caller’s grants on every operation. Use the `studio` object, not `window.parent` or undocumented host globals.
+
+The iframe has its own DOM, which is available for extension-owned panel UI. It does not share Studio’s DOM. Since this is a browser sandbox rather than an OS process sandbox, install code only from sources you trust; malicious synchronous code can still consume browser CPU. The API also cannot stop an extension from doing harmful things inside its own isolated frame.
+
+### lifecycle pattern
+
+```js
+module.exports.activate = async ({ extensionId, subscriptions }) => {
+  const disposable = studio.commands.register({
+    id: 'yourname.text-tools.wrap',
+    run: async () => {
+      const editor = await studio.editor.getActive();
+      if (!editor || !editor.selection) return;
+      await studio.editor.replaceSelection(`[${editor.selection}]`);
+    }
+  });
+  subscriptions.push(disposable);
+};
+
+module.exports.deactivate = async () => {
+  // close extension-owned timers or other resources here
+};
+```
+
+`studio.commands.register()` requires the command id to exist in `manifest.contributes.commands`. Registration is available only with `ui.commands`. The method returns a disposable; also add it to `context.subscriptions` so Studio can clean it up. An extension may export `module.exports.deactivate` for best-effort cleanup.
+
+### `studio.editor` — grants: `editor.read`, `editor.modify`, `editor.save`
+
+- `await studio.editor.getActive()` returns `null` without an active text tab, or `{ tabId, fileName, language, text, selection, cursor }`.
+- `await studio.editor.getText()` returns active editor text or `null`.
+- `await studio.editor.getSelection()` returns selected text or `null`.
+- `await studio.editor.setText(text)` replaces the complete active document.
+- `await studio.editor.insertText(text)` inserts at the current selection/cursor.
+- `await studio.editor.replaceSelection(text)` replaces the current selection.
+- `await studio.editor.setSelection(from, to)` sets CodeMirror `{ line, ch }` positions; lines and columns are zero-based.
+- `await studio.editor.saveActive()` saves the active tab. Writing and saving are separate grants.
+
+### `studio.workspace` — corresponding `workspace.*` grants
+
+- `await studio.workspace.getProject()` returns `{ name, code, local, fileCount }` or `null`; requires `workspace.list`.
+- `await studio.workspace.listFiles()` returns `[{ id, name, path, type }]`; requires `workspace.list`.
+- `await studio.workspace.readFile(path)` reads a UTF-8 text file; requires `workspace.read`.
+- `await studio.workspace.writeFile(path, content)` writes an existing file; requires `workspace.write`.
+- `await studio.workspace.createFile(path, content = "")` and `await studio.workspace.createFolder(path)` create items in local archives; require `workspace.create`.
+- `await studio.workspace.renameFile(path, newName)` renames a file or folder in local archives; requires `workspace.rename`.
+- `await studio.workspace.deleteFile(path)` deletes a file or folder in local archives; requires `workspace.delete` and asks for confirmation.
+- `await studio.workspace.search(query, { matchCase })` returns `[{ path, line, column, preview }]`; requires both `workspace.search` and `workspace.read`.
+
+Paths are relative to the active workspace and may not contain `..`, absolute prefixes, or backslashes. For create/rename, pass the target file name/path; parent folders must already exist.
+
+### `studio.commands` — grant: `ui.commands`
+
+- `studio.commands.register({ id, run })` registers a declared command. `run(args)` may be async.
+- `await studio.commands.execute(id, args = {})` runs a command already registered by this extension.
+
+Commands are also listed in the Studio command palette. Declared menu entries and keybindings become active only when their separate `ui.contextMenus` or `ui.keybindings` grants are approved.
+
+### `studio.ui`
+
+- `studio.ui.registerPanel({ id })` — grant `ui.panels`; `id` must match a `contributes.panels` entry. Returns a disposable. Build the panel UI in the extension iframe’s `document.body`; `studio.ui.openPanel(id)` displays that extension-owned document in Studio’s panel overlay. Multiple panel ids currently share that one iframe document.
+- `await studio.ui.openPanel(id)` and `await studio.ui.closePanel()` — grant `ui.panels`.
+- `studio.ui.registerStatusBarItem({ id, text, onClick })` — grant `ui.statusBar`; safe text only. Re-registering an id updates its label. `onClick` is optional.
+- `await studio.ui.showInformationMessage(message)` and `await studio.ui.showWarningMessage(message)` — grant `ui.notifications`; text only.
+- `await studio.ui.openExternal(url)` — grant `ui.externalLinks`; HTTPS only and confirmed by the user each time.
+
+### `studio.storage` — grants: `storage.read`, `storage.write`
+
+- `await studio.storage.get(key, fallback = null)`
+- `await studio.storage.set(key, jsonValue)`
+- `await studio.storage.delete(key)`
+- `await studio.storage.keys()`
+
+Values must be JSON-serializable. Storage belongs to one extension id and is not shared with other extensions or Studio.
+
+### `studio.network` — grant: `network.origin:<exact-origin>`
+
+```js
+const response = await studio.network.fetch('https://api.example.com/items', {
+  method: 'GET',
+  headers: { Accept: 'application/json' }
+});
+if (response.ok) {
+  const items = await response.json();
+}
+```
+
+Options are `method`, `headers`, and text `body`. The response provides `ok`, `status`, `statusText`, `headers` (pairs), `text()`, and `json()`. Studio mediates this request; the iframe’s native `fetch` remains unavailable.
+
+### `studio.events` — grants: `editor.events`, `workspaceEvents.receive`, or `ui.panels`
+
+```js
+const listener = studio.events.on('editor.activeChanged', event => {
+  console.log(event.fileName);
+});
+subscriptions.push(listener);
+```
+
+Supported event names: `editor.activeChanged`, `editor.changed`, `editor.closed`, `workspace.opened`, `workspace.closed`, `workspace.filesChanged`, `ui.panelOpened`, and `ui.panelClosed`. Editor event payloads contain tab/file metadata and text length, not document contents. To read contents, the extension separately needs `editor.read`.
+
+### `studio.bedrock`
+
+- `await studio.bedrock.getPackInfo()` — grant `bedrock.read`; returns parsed manifests found in the current workspace.
+- `await studio.bedrock.writePackManifest(path, manifestObject)` — requires both `bedrock.modify` and `workspace.write`; the path must identify an existing `manifest.json` file.
+
+## example: selection wrapper
+
+The full package at [`examples/extensions/selection-tool.studiomcbc`](examples/extensions/selection-tool.studiomcbc) demonstrates a command, editor selection access, a contributed keybinding, a context-menu item, a panel, a status-bar button, private storage, an editor event, and notifications. It requests matching grants in its manifest. Import it locally to inspect the permission review and test the extension.
+
+## author checklist
+
+- Keep `manifest.id` stable and namespaced; prefix every contribution id with it.
+- Declare every command, panel, menu, and shortcut before registering it.
+- Request only required permissions, and explain surprising permissions in the description.
+- Never inject package text into Studio’s DOM. Extension UI belongs in the extension iframe.
+- Use `textContent` for text and the documented RPC API for Studio operations.
+- Handle rejected permission, network, file, and user-cancellation operations.
+- Test with a clean profile, deny at least one requested grant, then revoke a grant while the extension is installed.
+- Re-import the exact example package after changing it; package changes require review and reset earlier grants.
+
+For maintainers, run `node --test tests/extension-core.test.js` to validate package and manifest behavior.

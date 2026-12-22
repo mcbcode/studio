@@ -35,8 +35,18 @@
     if (saveId == null) return;
     cloudFileCache.set(String(saveId), Promise.resolve({ content }));
   }
+  async function studioExtensionWriteCloudFile(file, content, projectCode) {
+    if (!file || file.save_id == null || typeof content !== 'string') throw new Error('This cloud file cannot be saved.');
+    await api('/save', {
+      method: 'POST',
+      body: JSON.stringify({ save_id: file.save_id, content, filename: file.name })
+    });
+    updateCloudFileCache(file.save_id, content);
+    return { saved: true, projectCode: projectCode || null };
+  }
   window.loadCloudFile = loadCloudFile;
   window.updateCloudFileCache = updateCloudFileCache;
+  window.studioExtensionWriteCloudFile = studioExtensionWriteCloudFile;
 
   function openCloudBrowser() {
     if (!currentUser) {
@@ -119,6 +129,7 @@
       const files = projectTreeCache.get(code);
       cloudNav = { code, name, files, stack: [null] };
       currentProject = { code, name, files }; // the whole project now lives in the sidebar explorer
+      window.studioExtensionEmit?.('workspace.opened', { name, code, local: false, fileCount: files.length });
       collapsedFolders.clear();
       window.studioSyncBedrockProfile?.();
       window.refreshStudioExportMenu?.();
@@ -235,6 +246,7 @@
 
     if (project.localArchive) window.studioDiscardLocalArchiveWorkspace?.(project.workspace);
     currentProject = null;
+    window.studioExtensionEmit?.('workspace.closed', { name: project.name || 'workspace', local: !!project.localArchive });
     cloudNav = null;
     collapsedFolders.clear();
     window.studioSyncBedrockProfile?.();

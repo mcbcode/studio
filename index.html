@@ -899,11 +899,36 @@
       border-top: 1px solid var(--border);
     }
     #ext-status-bar.show {
-      display: none !important; /* status bar removed */
+      display: flex;
     }
     #ext-status-bar .status-item {
       white-space: nowrap;
     }
+    #ext-status-bar .status-item:disabled { color: var(--text-muted); cursor: default; }
+    .ext-card-icon { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border: 1px solid var(--border-strong); color: var(--accent); background: var(--bg-2); font-size: 18px; }
+    .ext-permission-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border-top: 1px solid var(--border); color: var(--text-body); font-size: 12px; cursor: pointer; }
+    .ext-permission-row:hover { background: var(--bg-5); }
+    .ext-permission-row input { margin: 2px 0 0; accent-color: var(--accent); }
+    .ext-permission-row input:disabled { opacity: .75; }
+    .ext-permission-copy { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+    .ext-permission-copy strong { font-weight: 500; }
+    .ext-permission-copy small { color: var(--text-muted); overflow-wrap: anywhere; }
+    .ext-action-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .ext-action-row button, #ext-perms-save { border: 1px solid var(--border-strong); padding: 5px 10px; color: var(--text-body); background: var(--bg-6); cursor: pointer; font: inherit; }
+    .ext-action-row button:hover, #ext-perms-save:hover { border-color: var(--accent); color: var(--accent); }
+    .ext-import-error, .ext-update-note { padding: 9px 11px; color: #ffb020; font-size: 12px; }
+    .studio-extension-toast { position: fixed; right: 18px; bottom: 42px; z-index: 2147482500; max-width: min(420px, calc(100vw - 36px)); padding: 10px 14px; border: 1px solid var(--border-strong); color: var(--text-main); background: var(--bg-4); box-shadow: 0 8px 24px rgba(0,0,0,.4); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .16s ease, transform .16s ease; }
+    .studio-extension-toast[data-show="true"] { opacity: 1; transform: translateY(0); }
+    #ext-panel-overlay { position: fixed; inset: 0; z-index: 2147482000; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,.6); }
+    #ext-panel-overlay[data-open="true"] { display: flex; }
+    #ext-panel-box { display: flex; width: min(760px, 94vw); height: min(620px, 86vh); flex-direction: column; overflow: hidden; border: 1px solid var(--border-strong); color: var(--text-main); background: var(--bg-4); box-shadow: 0 14px 44px rgba(0,0,0,.5); }
+    .ext-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; border-bottom: 1px solid var(--border); }
+    .ext-panel-header h2 { margin: 0; font-size: 14px; }
+    #ext-panel-close { border: 0; padding: 5px 8px; color: var(--text-sub); background: transparent; cursor: pointer; font: inherit; }
+    #ext-panel-slot { position: relative; flex: 1; min-height: 0; }
+    .ext-runtime-iframe { display: block; width: 100%; height: 100%; border: 0; background: #20242a; }
+    #ext-perms-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    @media (prefers-reduced-motion: reduce) { .studio-extension-toast { transition: none; } }
 
     /* ===== bedrock wiki panel (right side) ===== */
     #wiki-panel-wrap {
@@ -2488,7 +2513,10 @@
     <div id="ext-perms-box">
       <h2 id="ext-perms-title">Permissions</h2>
       <div id="ext-perms-list"></div>
-      <button id="ext-perms-close">Close</button>
+      <div id="ext-perms-actions">
+        <button id="ext-perms-close" type="button">Cancel</button>
+        <button id="ext-perms-save" type="button">Save permissions</button>
+      </div>
     </div>
   </div>
 
@@ -2570,6 +2598,7 @@
   <script src="./js/editor.js"></script>
   <script src="./js/cloud-projects.js"></script>
   <script src="./js/themes.js"></script>
+  <script src="./js/extension-core.js"></script>
   <script src="./js/extensions.js"></script>
   <script src="./js/layout.js"></script>
   <script src="./js/bedrock-wiki.js"></script>

@@ -740,6 +740,11 @@
       window.studioGeometryEditorReady?.(id, cm, label, panel);
       cm.on('change', () => {
         markDirty(id, true);
+        window.studioExtensionEmit?.('editor.changed', {
+          tabId: id,
+          fileName: studioFindByData('.tab', 'tab', id)?.querySelector('.tab-label')?.textContent || 'untitled',
+          length: cm.getValue().length
+        });
         window.studioInvalidateProjectSearch?.();
         window.refreshStudioSearch?.();
       });
@@ -988,6 +993,10 @@
       const tab = studioFindByData('.tab', 'tab', id);
       const panel = studioFindByData('.code-panel', 'panel', id);
       const wasActive = !!tab?.classList.contains('active');
+      window.studioExtensionEmit?.('editor.closed', {
+        tabId: id,
+        fileName: tab?.querySelector('.tab-label')?.textContent || 'untitled'
+      });
 
       window.studioRemoveSplitTab?.(id);
       tab?.remove();
@@ -1096,6 +1105,7 @@
   };
   window.studioGetEditor = id => editors[id]?.cm || null;
   window.studioSaveTab = id => saveTab(id);
+  window.studioMarkTabSaved = id => { if (editors[id]) markDirty(id, false); };
   window.studioOpenActiveFind = function (id) {
     const tab = id ? document.querySelector(`.tab[data-tab="${CSS.escape(id)}"]`) : document.querySelector('.tab.active');
     if (tab) openFindReplace(tab.dataset.tab, false);

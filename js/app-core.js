@@ -215,6 +215,11 @@
     if (typeof currentProject === 'undefined' || !currentProject) window.renderStudioExplorer?.();
     renderSplitPanels();
     window.studioScheduleOpenTabsPersist?.();
+    const activeTab = document.querySelector(`.tab[data-tab="${CSS.escape(id)}"]`);
+    window.studioExtensionEmit?.('editor.activeChanged', {
+      tabId: id,
+      fileName: activeTab?.querySelector('.tab-label')?.textContent || 'untitled'
+    });
 
     // CodeMirror sizes itself based on its container at creation time, so a fresh
     // instance mounted while its tab was hidden renders broken until this is called

@@ -81,6 +81,11 @@ packFileInput.addEventListener('change', async () => {
       localArchive: true,
       workspace
     };
+    window.studioExtensionEmit?.('workspace.opened', {
+      name: currentProject.name,
+      local: true,
+      fileCount: workspace.files.length
+    });
     window.studioSyncBedrockProfile?.();
     window.refreshStudioExportMenu?.();
     collapsedFolders.clear();

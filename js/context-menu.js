@@ -128,6 +128,8 @@
       <button type="button" role="menuitem" data-context-action="close-active">close active tab</button>
       <button type="button" role="menuitem" data-context-action="exit-split">exit split view</button>
     </div>
+    <div class="context-divider" role="separator" data-extension-divider hidden></div>
+    <div role="group" data-extension-items hidden></div>
     <div class="context-divider" role="separator" data-tab-divider></div>
     <div role="group" data-tab-actions>
       <button type="button" role="menuitem" data-context-action="split">split screen with this tab</button>
@@ -167,6 +169,25 @@
     menu.querySelectorAll('[data-tab-actions], [data-tab-divider]').forEach(el => {
       el.hidden = scope !== 'tab';
     });
+
+    const extensionGroup = menu.querySelector('[data-extension-items]');
+    const extensionDivider = menu.querySelector('[data-extension-divider]');
+    extensionGroup.replaceChildren();
+    const target = event.target instanceof Element ? event.target : null;
+    const location = scope === 'tab' ? 'tab' : target?.closest('#sidebar-content') ? 'explorer'
+      : target?.closest('.code-editor') ? 'editor' : 'page';
+    const extensionItems = window.studioGetExtensionContextItems?.(location) || [];
+    extensionItems.forEach(item => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('role', 'menuitem');
+      button.dataset.extensionCommand = item.commandId;
+      button.dataset.extensionId = item.extensionId;
+      button.textContent = item.title;
+      extensionGroup.appendChild(button);
+    });
+    extensionGroup.hidden = extensionItems.length === 0;
+    extensionDivider.hidden = extensionItems.length === 0;
 
     const splitAction = menu.querySelector('[data-context-action="split"]');
     const openTabs = [...document.querySelectorAll('#tab-bar .tab')];
@@ -252,6 +273,15 @@
     if (toggle) {
       toggle.setAttribute('aria-expanded', 'true');
       positionSubmenu();
+      return;
+    }
+
+    const extensionCommand = event.target.closest('[data-extension-command]');
+    if (extensionCommand) {
+      const extensionId = extensionCommand.dataset.extensionId;
+      const commandId = extensionCommand.dataset.extensionCommand;
+      hideMenu();
+      window.studioRunExtensionCommand?.(extensionId, commandId);
       return;
     }
 
