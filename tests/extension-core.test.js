@@ -125,8 +125,12 @@ test('ships a valid Bedrock Wiki search extension package with minimal grants', 
   const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
   const normalized = Core.validatePackage(pkg);
   assert.equal(normalized.manifest.id, 'mcbcode.bedrock-wiki-search');
+  assert.equal(normalized.manifest.version, '1.1.0');
   assert.deepEqual(normalized.manifest.permissions.editor, ['wordClick']);
   assert.deepEqual(normalized.manifest.permissions.ui, ['externalLinks']);
+  assert.deepEqual(normalized.manifest.permissions.network, ['https://n9zhayjqii-dsn.algolia.net']);
   assert.match(normalized.files['main.js'], /editor\.wordClicked/);
-  assert.match(normalized.files['main.js'], /site:wiki\.bedrock\.dev/);
+  assert.match(normalized.files['main.js'], /wiki-bedrock/);
+  assert.match(normalized.files['main.js'], /url\.origin === 'https:\/\/wiki\.bedrock\.dev'/);
+  assert.doesNotMatch(normalized.files['main.js'], /google\.com/);
 });

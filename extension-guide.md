@@ -104,7 +104,7 @@ Permissions are independent grant ids, not broad all-or-nothing categories. The 
 | `ui: ["contextMenus"]` | `ui.contextMenus` | add declared editor, tab, explorer, or page context-menu items |
 | `ui: ["keybindings"]` | `ui.keybindings` | activate declared shortcuts for registered commands |
 | `ui: ["notifications"]` | `ui.notifications` | show Studio information or warning messages |
-| `ui: ["externalLinks"]` | `ui.externalLinks` | request opening an HTTPS link; Studio asks the user each time |
+| `ui: ["externalLinks"]` | `ui.externalLinks` | open HTTPS links after the user approves this capability; no per-link prompt |
 | `storage: ["read"]` | `storage.read` | read this extension’s private browser storage |
 | `storage: ["write"]` | `storage.write` | write this extension’s private browser storage |
 | `bedrock: ["read"]` | `bedrock.read` | read valid `manifest.json` files from the current workspace |
@@ -180,7 +180,7 @@ Commands are also listed in the Studio command palette. Declared menu entries an
 - `await studio.ui.openPanel(id)` and `await studio.ui.closePanel()` — grant `ui.panels`.
 - `studio.ui.registerStatusBarItem({ id, text, onClick })` — grant `ui.statusBar`; safe text only. Re-registering an id updates its label. `onClick` is optional.
 - `await studio.ui.showInformationMessage(message)` and `await studio.ui.showWarningMessage(message)` — grant `ui.notifications`; text only.
-- `await studio.ui.openExternal(url)` — grant `ui.externalLinks`; HTTPS only and confirmed by the user each time.
+- `await studio.ui.openExternal(url)` — grant `ui.externalLinks`; HTTPS only. The user approves this capability in the extension permission review, so individual opens do not prompt again.
 
 ### `studio.storage` — grants: `storage.read`, `storage.write`
 
@@ -225,7 +225,7 @@ Supported event names: `editor.activeChanged`, `editor.changed`, `editor.closed`
 
 The full package at [`examples/extensions/selection-tool.studiomcbc`](examples/extensions/selection-tool.studiomcbc) demonstrates a command, editor selection access, a contributed keybinding, a context-menu item, a panel, a status-bar button, private storage, an editor event, and notifications. It requests matching grants in its manifest. Import it locally to inspect the permission review and test the extension.
 
-The package at [`examples/extensions/bedrock-wiki-search.studiomcbc`](examples/extensions/bedrock-wiki-search.studiomcbc) demonstrates `editor.wordClick` and `ui.externalLinks`. The Bedrock Wiki’s DocSearch UI does not expose a shareable search-results URL, so this example opens Google results restricted to `site:wiki.bedrock.dev`; Studio asks for confirmation each time it opens the external search link.
+The package at [`examples/extensions/bedrock-wiki-search.studiomcbc`](examples/extensions/bedrock-wiki-search.studiomcbc) demonstrates `editor.wordClick`, `studio.network.fetch`, and `ui.externalLinks`. The Bedrock Wiki does not expose a shareable search-results URL, so this example queries its public Algolia search index and opens the best matching article on `https://wiki.bedrock.dev`. It requests access only to the exact Algolia HTTPS origin; the index uses the same public search-only key as the Wiki’s own search UI.
 
 ## author checklist
 

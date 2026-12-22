@@ -3,16 +3,17 @@
     "formatVersion": 2,
     "id": "mcbcode.bedrock-wiki-search",
     "name": "Bedrock Wiki Word Search",
-    "version": "1.0.0",
-    "description": "Ctrl/Cmd-click a word in code to search Bedrock Wiki pages in a new tab.",
+    "version": "1.1.0",
+    "description": "Ctrl/Cmd-click a code word to open its best matching Bedrock Wiki article.",
     "author": "mcbCode Studio examples",
     "entry": "main.js",
     "permissions": {
       "editor": ["wordClick"],
-      "ui": ["externalLinks"]
+      "ui": ["externalLinks"],
+      "network": ["https://n9zhayjqii-dsn.algolia.net"]
     }
   },
   "files": {
-    "main.js": "module.exports.activate = ({ subscriptions }) => {\n  subscriptions.push(studio.events.on('editor.wordClicked', event => {\n    const word = typeof event?.word === 'string' ? event.word.trim() : '';\n    if (!word || word.length > 120) return;\n\n    const searchUrl = new URL('https://www.google.com/search');\n    searchUrl.searchParams.set('q', 'site:wiki.bedrock.dev ' + word);\n    studio.ui.openExternal(searchUrl.href).catch(error => {\n      console.warn('Bedrock Wiki Search could not open results:', error.message);\n    });\n  }));\n};"
+    "main.js": "const SEARCH_ENDPOINT = 'https://n9zhayjqii-dsn.algolia.net/1/indexes/*/queries';\nconst ALGOLIA_APP_ID = 'N9ZHAYJQII';\nconst ALGOLIA_SEARCH_KEY = 'a664f5a5da631810a08e1a48554fe523';\n\nasync function findWikiArticle(query) {\n  const params = new URLSearchParams({ query, hitsPerPage: '10' }).toString();\n  const response = await studio.network.fetch(SEARCH_ENDPOINT, {\n    method: 'POST',\n    headers: {\n      'content-type': 'application/json',\n      'x-algolia-application-id': ALGOLIA_APP_ID,\n      'x-algolia-api-key': ALGOLIA_SEARCH_KEY\n    },\n    body: JSON.stringify({ requests: [{ indexName: 'wiki-bedrock', params }] })\n  });\n  if (!response.ok) throw new Error('Bedrock Wiki search failed with status ' + response.status);\n\n  const result = await response.json();\n  const hits = result.results?.[0]?.hits || [];\n  for (const hit of hits) {\n    try {\n      const url = new URL(hit.url);\n      if (url.origin === 'https://wiki.bedrock.dev' && !url.username && !url.password) return url.href;\n    } catch (_) { /* Ignore malformed search results. */ }\n  }\n  return null;\n}\n\nmodule.exports.activate = ({ subscriptions }) => {\n  subscriptions.push(studio.events.on('editor.wordClicked', async event => {\n    const word = typeof event?.word === 'string' ? event.word.trim() : '';\n    if (!word || word.length > 120) return;\n\n    try {\n      const articleUrl = await findWikiArticle(word);\n      if (articleUrl) await studio.ui.openExternal(articleUrl);\n      else console.info('No Bedrock Wiki result found for:', word);\n    } catch (error) {\n      console.warn('Bedrock Wiki Search could not open a result:', error.message);\n    }\n  }));\n};"
   }
 }

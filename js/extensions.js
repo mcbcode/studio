@@ -777,7 +777,6 @@
         let url;
         try { url = new URL(textValue(payload.url)); } catch { throw new Error('External links must be valid HTTPS URLs.'); }
         if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Only HTTPS links without embedded credentials can be opened.');
-        if (!confirm(`Open this link from ${runtime.extension.manifest.name}?\n\n${url.origin}`)) return false;
         window.open(url.href, '_blank', 'noopener,noreferrer');
         return true;
       }
