@@ -294,18 +294,9 @@
 
   async function openPackInEditor(file, extension) {
     const workspace = await loadArchiveWorkspace(file, extension);
-    archiveWorkspaces.add(workspace);
-    latestArchiveWorkspace = workspace;
-    currentProject = {
-      name: file.name.replace(/\.(mcpack|mcaddon)$/i, ''),
-      files: workspace.files,
-      localArchive: true,
-      workspace
-    };
-    collapsedFolders.clear();
-    window.studioSyncBedrockProfile?.();
-    window.refreshStudioExportMenu?.();
-    renderSidebarTree();
+    const projectName = file.name.replace(/\.(mcpack|mcaddon)$/i, '');
+    activateLocalArchiveWorkspace(workspace, projectName);
+    await persistInitialLocalArchiveWorkspace(workspace);
     document.getElementById('sidebar-wrap')?.classList.remove('collapsed');
     overlay.classList.remove('show');
     overlay.setAttribute('aria-hidden', 'true');

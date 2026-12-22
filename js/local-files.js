@@ -5,6 +5,117 @@ const packFileInput = document.getElementById('pack-file-input');
 let latestArchiveWorkspace = null;
 let archiveWorkspaceCounter = 0;
 const archiveWorkspaces = new Set();
+const archivePersistTimers = new WeakMap();
+
+function scheduleLocalArchiveWorkspacePersist(workspace, delay = 300) {
+  if (!workspace || !window.studioWorkspacePersistence) return;
+  clearTimeout(archivePersistTimers.get(workspace));
+  const timer = setTimeout(() => {
+    archivePersistTimers.delete(workspace);
+    persistLocalArchiveWorkspace(workspace).catch(error => {
+      console.warn('Could not save the local Explorer workspace:', error);
+    });
+  }, delay);
+  archivePersistTimers.set(workspace, timer);
+}
+
+async function persistLocalArchiveWorkspace(workspace) {
+  if (!workspace || !window.studioWorkspacePersistence) return false;
+  clearTimeout(archivePersistTimers.get(workspace));
+  archivePersistTimers.delete(workspace);
+  if (currentProject?.workspace !== workspace || !currentProject.localArchive) return false;
+
+  workspace.persistenceQueue = (workspace.persistenceQueue || Promise.resolve()).catch(() => {}).then(async () => {
+    if (currentProject?.workspace !== workspace || !currentProject.localArchive) return false;
+
+    // Open editor buffers may be newer than the zip entries, so fold them in first.
+    Object.values(editors || {}).forEach(editor => {
+      const local = editor?.localArchiveFile;
+      if (!local || local.workspace !== workspace || !local.zip || !local.zipPath) return;
+      const entry = local.zip.file(local.zipPath, editor.cm.getValue());
+      if (local.treeFile) local.treeFile.zipEntry = entry;
+    });
+
+    // In .mcaddon workspaces each pack is a nested zip inside the outer container.
+    for (const nestedPack of workspace.nestedPacks || []) {
+      const bytes = await nestedPack.zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+      workspace.outerZip.file(nestedPack.path, bytes);
+    }
+    const blob = await workspace.outerZip.generateAsync({
+      type: 'blob',
+      mimeType: 'application/zip',
+      compression: 'DEFLATE'
+    });
+    if (currentProject?.workspace !== workspace || !currentProject.localArchive) return false;
+    await window.studioWorkspacePersistence.saveLocalArchive({
+      filename: workspace.filename,
+      extension: workspace.extension,
+      name: currentProject.name,
+      blob
+    });
+    if (currentProject?.workspace !== workspace || !currentProject.localArchive) return true;
+    window.studioWorkspacePersistence.setActive({
+      type: 'localArchive',
+      filename: workspace.filename,
+      extension: workspace.extension,
+      name: currentProject.name
+    });
+    return true;
+  });
+  return workspace.persistenceQueue;
+}
+
+window.studioPersistLocalArchiveWorkspace = persistLocalArchiveWorkspace;
+window.studioScheduleLocalArchiveWorkspacePersist = scheduleLocalArchiveWorkspacePersist;
+
+async function persistInitialLocalArchiveWorkspace(workspace) {
+  try {
+    return await persistLocalArchiveWorkspace(workspace);
+  } catch (error) {
+    console.warn('Could not save the local Explorer workspace:', error);
+    alert(`The pack is open, but Studio couldn't save it in this browser: ${error.message || 'local storage is unavailable.'}`);
+    return false;
+  }
+}
+
+window.studioResolveLocalArchiveFile = path => {
+  const workspace = currentProject?.localArchive ? currentProject.workspace : null;
+  const file = workspace?.files.find(entry => entry.type === 'file' && entry.virtualPath === String(path || ''));
+  return file ? {
+    workspace,
+    fileId: file.id,
+    treeFile: file,
+    zip: file.zip,
+    zipPath: file.zipPath
+  } : null;
+};
+
+function activateLocalArchiveWorkspace(workspace, name) {
+  archiveWorkspaces.add(workspace);
+  latestArchiveWorkspace = workspace;
+  currentProject = {
+    name: name || workspace.filename.replace(/\.(mcpack|mcaddon)$/i, ''),
+    files: workspace.files,
+    localArchive: true,
+    workspace
+  };
+  collapsedFolders.clear();
+  window.studioExtensionEmit?.('workspace.opened', {
+    name: currentProject.name,
+    local: true,
+    fileCount: workspace.files.length
+  });
+  window.studioSyncBedrockProfile?.();
+  window.refreshStudioExportMenu?.();
+  renderSidebarTree();
+}
+
+window.studioRestoreLocalArchiveWorkspace = async archive => {
+  if (typeof JSZip === 'undefined') throw new Error('The archive reader did not load.');
+  const file = new File([archive.blob], archive.filename || 'workspace.mcpack', { type: 'application/zip' });
+  const workspace = await loadArchiveWorkspace(file, archive.extension || file.name.split('.').pop().toLowerCase());
+  activateLocalArchiveWorkspace(workspace, archive.name);
+};
 
 window.studioDiscardLocalArchiveWorkspace = workspace => {
   if (!workspace) return;
@@ -73,23 +184,9 @@ packFileInput.addEventListener('change', async () => {
   button.textContent = 'Opening pack...';
   try {
     const workspace = await loadArchiveWorkspace(file, extension);
-    archiveWorkspaces.add(workspace);
-    latestArchiveWorkspace = workspace;
-    currentProject = {
-      name: file.name.replace(/\.(mcpack|mcaddon)$/i, ''),
-      files: workspace.files,
-      localArchive: true,
-      workspace
-    };
-    window.studioExtensionEmit?.('workspace.opened', {
-      name: currentProject.name,
-      local: true,
-      fileCount: workspace.files.length
-    });
-    window.studioSyncBedrockProfile?.();
-    window.refreshStudioExportMenu?.();
-    collapsedFolders.clear();
-    renderSidebarTree();
+    const projectName = file.name.replace(/\.(mcpack|mcaddon)$/i, '');
+    activateLocalArchiveWorkspace(workspace, projectName);
+    await persistInitialLocalArchiveWorkspace(workspace);
     document.getElementById('openfile-overlay').classList.remove('show');
 
     const manifest = workspace.files.find(entry => entry.type === 'file' && entry.name.toLowerCase() === 'manifest.json');
@@ -286,7 +383,7 @@ function archiveHasSibling(files, parentId, name, exceptId) {
     String(file.parent_id ?? '') === parentKey && file.name.toLocaleLowerCase() === name.toLocaleLowerCase());
 }
 
-function createArchiveTreeItem(parentId, rawName, type) {
+async function createArchiveTreeItem(parentId, rawName, type) {
   const project = currentProject;
   const workspace = project && project.localArchive ? project.workspace : null;
   if (!workspace) throw new Error('open an imported pack before creating files or folders.');
@@ -336,6 +433,7 @@ function createArchiveTreeItem(parentId, rawName, type) {
   workspace.hasChanges = true;
   window.refreshStudioExportMenu?.();
   window.renderStudioExplorer?.();
+  await persistLocalArchiveWorkspace(workspace);
   return node;
 }
 
@@ -455,6 +553,8 @@ async function renameArchiveTreeItem(node, rawName) {
   workspace.hasChanges = true;
   window.refreshStudioExportMenu?.();
   window.renderStudioExplorer?.();
+  window.studioPersistOpenTabs?.();
+  await persistLocalArchiveWorkspace(workspace);
   return node;
 }
 
@@ -494,6 +594,7 @@ async function deleteArchiveTreeItem(node) {
   workspace.hasChanges = true;
   window.refreshStudioExportMenu?.();
   window.renderStudioExplorer?.();
+  await persistLocalArchiveWorkspace(workspace);
   return true;
 }
 
@@ -530,6 +631,15 @@ async function openLocalArchiveFile(file) {
       ? currentProject.workspace
       : latestArchiveWorkspace;
     if (!workspace) return;
+
+    const existingTab = Object.entries(editors).find(([, entry]) =>
+      entry.localArchiveFile?.workspace === workspace &&
+      entry.localArchiveFile.treeFile?.virtualPath === file.virtualPath);
+    if (existingTab) {
+      activateTab(existingTab[0]);
+      setActiveTreeFileByTabId(existingTab[0]);
+      return;
+    }
 
     const id = `archive-${workspace.id}-${file.id}`;
     openTab(id, file.name, content, null, null, null, {

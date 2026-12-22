@@ -127,20 +127,38 @@
         projectTreeCache.set(code, data.files);
       }
       const files = projectTreeCache.get(code);
-      cloudNav = { code, name, files, stack: [null] };
-      currentProject = { code, name, files }; // the whole project now lives in the sidebar explorer
-      window.studioExtensionEmit?.('workspace.opened', { name, code, local: false, fileCount: files.length });
-      collapsedFolders.clear();
-      window.studioSyncBedrockProfile?.();
-      window.refreshStudioExportMenu?.();
+      if (currentProject?.localArchive) {
+        await window.studioPersistLocalArchiveWorkspace?.(currentProject.workspace);
+      }
+      activateCloudProject(code, name, files);
       cloudfileOverlay.classList.remove('show');
-      document.getElementById('sidebar-wrap')?.classList.remove('collapsed');
-      renderSidebarTree();
-      window.refreshStudioSearch?.();
     } catch (e) {
       cloudfileList.innerHTML = `<div class="cloudfile-error">${e.message}</div>`;
     }
   }
+
+  function activateCloudProject(code, name, files) {
+    cloudNav = { code, name, files, stack: [null] };
+    currentProject = { code, name, files };
+    window.studioWorkspacePersistence?.setActive({ type: 'cloud', code: String(code), name: String(name || 'Cloud project') });
+    window.studioExtensionEmit?.('workspace.opened', { name, code, local: false, fileCount: files.length });
+    collapsedFolders.clear();
+    window.studioSyncBedrockProfile?.();
+    window.refreshStudioExportMenu?.();
+    document.getElementById('sidebar-wrap')?.classList.remove('collapsed');
+    renderSidebarTree();
+    window.refreshStudioSearch?.();
+  }
+
+  window.studioRestoreCloudProject = async (code, name) => {
+    const projectCode = String(code);
+    if (!projectTreeCache.has(projectCode)) {
+      const data = await api('/project?code=' + encodeURIComponent(projectCode));
+      if (!Array.isArray(data?.files)) throw new Error('The cloud project did not return a readable file tree.');
+      projectTreeCache.set(projectCode, data.files);
+    }
+    activateCloudProject(projectCode, name || 'Cloud project', projectTreeCache.get(projectCode));
+  };
 
   function renderFolder() {
     const parentId = cloudNav.stack[cloudNav.stack.length - 1];
@@ -245,6 +263,7 @@
       || !window.studioCloseAllTabs({ confirmDirty: false })) return false;
 
     if (project.localArchive) window.studioDiscardLocalArchiveWorkspace?.(project.workspace);
+    window.studioWorkspacePersistence?.clearActive({ deleteArchive: !!project.localArchive });
     currentProject = null;
     window.studioExtensionEmit?.('workspace.closed', { name: project.name || 'workspace', local: !!project.localArchive });
     cloudNav = null;

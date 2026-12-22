@@ -250,6 +250,7 @@
         file.zipEntry = entry;
         if (file.fileEntry) file.fileEntry.zipEntry = entry;
         if (project.workspace) project.workspace.hasChanges = true;
+        await window.studioPersistLocalArchiveWorkspace?.(project.workspace);
         window.refreshStudioExportMenu?.();
         window.renderStudioExplorer?.();
       }
@@ -850,11 +851,12 @@
         const parentPath = parts.join('/');
         const parent = parentPath ? project.files.find(file => file.type === 'folder' && projectPath(file, project.files) === parentPath) : null;
         if (parentPath && !parent) throw new Error(`Folder ${parentPath} does not exist.`);
-        const file = window.studioArchiveCreateItem?.(parent?.id ?? null, name, 'file');
+        const file = await window.studioArchiveCreateItem?.(parent?.id ?? null, name, 'file');
         if (!file) throw new Error('Archive file creation is unavailable.');
         const entry = file.zip.file(file.zipPath, content);
         file.zipEntry = entry;
         if (file.fileEntry) file.fileEntry.zipEntry = entry;
+        await window.studioPersistLocalArchiveWorkspace?.(project.workspace);
         window.studioExtensionEmit?.('workspace.filesChanged', { path, type: 'created' });
         return { path, id: String(file.id) };
       }
@@ -870,7 +872,7 @@
         const parentPath = parts.join('/');
         const parent = parentPath ? project.files.find(file => file.type === 'folder' && projectPath(file, project.files) === parentPath) : null;
         if (parentPath && !parent) throw new Error(`Folder ${parentPath} does not exist.`);
-        const folder = window.studioArchiveCreateItem?.(parent?.id ?? null, name, 'folder');
+        const folder = await window.studioArchiveCreateItem?.(parent?.id ?? null, name, 'folder');
         if (!folder) throw new Error('Archive folder creation is unavailable.');
         window.studioExtensionEmit?.('workspace.filesChanged', { path, type: 'created' });
         return { path, id: String(folder.id) };

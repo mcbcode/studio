@@ -140,7 +140,7 @@
     const label = type === 'file' ? 'new file name:' : 'new folder name:';
     const name = prompt(label, type === 'file' ? 'untitled.txt' : 'new-folder');
     if (name == null) return;
-    const item = window.studioArchiveCreateItem(parentId, name, type);
+    const item = await window.studioArchiveCreateItem(parentId, name, type);
     if (type === 'file') await openLocalArchiveFile(item);
   }
 

@@ -46,7 +46,8 @@
           fileId: entry.fileId,
           projectCode: entry.projectCode,
           dirty: !!entry.dirty,
-          localArchive: !!entry.localArchiveFile
+          localArchive: !!entry.localArchiveFile,
+          localArchivePath: entry.localArchiveFile?.treeFile?.virtualPath || null
         };
         try {
           localStorage.setItem(tabStorageKey(id), JSON.stringify(snapshot));
@@ -740,6 +741,9 @@
       window.studioGeometryEditorReady?.(id, cm, label, panel);
       cm.on('change', () => {
         markDirty(id, true);
+        if (editors[id]?.localArchiveFile) {
+          window.studioScheduleLocalArchiveWorkspacePersist?.(editors[id].localArchiveFile.workspace);
+        }
         window.studioExtensionEmit?.('editor.changed', {
           tabId: id,
           fileName: studioFindByData('.tab', 'tab', id)?.querySelector('.tab-label')?.textContent || 'untitled',
@@ -785,9 +789,22 @@
           return;
         }
         if (!snapshot || typeof snapshot.content !== 'string' || typeof snapshot.id !== 'string') return;
-        const id = snapshot.localArchive ? `restored_${snapshot.id}` : snapshot.id;
+        const id = snapshot.localArchive
+          ? (snapshot.id.startsWith('restored_') ? snapshot.id : `restored_${snapshot.id}`)
+          : snapshot.id;
+        const localArchiveFile = snapshot.localArchivePath
+          ? window.studioResolveLocalArchiveFile?.(snapshot.localArchivePath) || null
+          : null;
         openTab(id, snapshot.label || 'untitled', snapshot.content, snapshot.saveId || null,
-          snapshot.fileId ?? null, snapshot.projectCode || null);
+          snapshot.fileId ?? null, snapshot.projectCode || null, localArchiveFile);
+        if (localArchiveFile?.zip && localArchiveFile.zipPath) {
+          const archiveEntry = localArchiveFile.zip.file(localArchiveFile.zipPath, snapshot.content);
+          if (localArchiveFile.treeFile) localArchiveFile.treeFile.zipEntry = archiveEntry;
+          if (snapshot.dirty) {
+            localArchiveFile.workspace.hasChanges = true;
+            window.studioScheduleLocalArchiveWorkspacePersist?.(localArchiveFile.workspace);
+          }
+        }
         if (snapshot.dirty) markDirty(id, true);
         restoredIds.set(String(snapshot.id), id);
       });
@@ -801,7 +818,11 @@
     if (activeId) activateTab(activeId);
     persistOpenTabs();
   }
-  window.addEventListener('DOMContentLoaded', restoreOpenTabs, { once: true });
+  window.addEventListener('DOMContentLoaded', async () => {
+    try { await window.studioWorkspaceReady; }
+    catch (error) { console.warn('Explorer restoration did not complete before open tabs:', error); }
+    restoreOpenTabs();
+  }, { once: true });
 
   // generates a unique tab id for files opened outside the sidebar (local files, new blank files, cloud files)
   let dynamicTabCounter = 1;
@@ -836,6 +857,7 @@
       localFile.zip.file(localFile.zipPath, entry.cm.getValue());
       if (localFile.treeFile) localFile.treeFile.zipEntry = localFile.zip.file(localFile.zipPath);
       markDirty(id, false);
+      await window.studioPersistLocalArchiveWorkspace?.(localFile.workspace);
       return;
     }
     if (!entry.saveId) {
