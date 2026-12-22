@@ -11,22 +11,32 @@
       position: fixed;
       z-index: 2147483100;
       display: none;
-      min-width: 170px;
-      max-width: 260px;
+      min-width: 196px;
+      max-width: min(280px, calc(100vw - 12px));
+      max-height: calc(100vh - 12px);
+      overflow: auto;
+      overscroll-behavior: contain;
       padding: 4px 0;
       background: var(--bg-4, #252526);
       border: 1px solid var(--border-strong, rgba(255,255,255,.18));
       box-shadow: 0 4px 12px rgba(0,0,0,.45);
-      font: 12px/1.4 var(--font-mono, Consolas, monospace);
+      font: 13px/1.35 var(--font-mono, Consolas, monospace);
       color: var(--text-1, #ddd);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(180, 188, 198, .3) transparent;
     }
+    #studio-mini-menu::-webkit-scrollbar { width: 6px; height: 6px; }
+    #studio-mini-menu::-webkit-scrollbar-track { background: transparent; }
+    #studio-mini-menu::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 6px; background: rgba(180, 188, 198, .28); background-clip: padding-box; }
+    #studio-mini-menu::-webkit-scrollbar-thumb:hover { background-color: rgba(205, 212, 221, .48); }
     #studio-mini-menu[data-open="true"] { display: block; }
     #studio-mini-menu button {
       display: flex;
       width: 100%;
       justify-content: space-between;
       gap: 24px;
-      padding: 5px 14px;
+      min-height: 28px;
+      padding: 5px 12px;
       background: none;
       border: 0;
       color: inherit;
@@ -46,6 +56,7 @@
   menu.id = 'studio-mini-menu';
   menu.setAttribute('role', 'menu');
   document.body.appendChild(menu);
+  let returnFocus = null;
 
   // ---------- helpers ----------
   const isMac = /mac/i.test(navigator.platform || '');
@@ -65,12 +76,14 @@
     try { navigator.clipboard.writeText(text); } catch (e) { console.warn('copy failed', e); }
   }
 
-  function hide() {
+  function hide(restore = false) {
     menu.dataset.open = 'false';
     menu.replaceChildren();
+    if (restore && returnFocus?.isConnected) returnFocus.focus();
   }
 
   function show(event, items) {
+    returnFocus = event.target.closest?.('#sidebar-content .tree-row, #sidebar-content .file-item') || null;
     menu.replaceChildren();
     items.forEach(item => {
       if (item === 'sep') {
@@ -83,6 +96,7 @@
       btn.type = 'button';
       btn.setAttribute('role', 'menuitem');
       btn.disabled = !!item.disabled;
+      if (item.title) btn.title = item.title;
       const label = document.createElement('span');
       label.textContent = item.label;
       btn.appendChild(label);
@@ -93,8 +107,9 @@
         btn.appendChild(key);
       }
       btn.addEventListener('click', () => {
-        hide();
-        try { item.run(); } catch (err) { console.error(err); }
+        hide(true);
+        try { Promise.resolve(item.run()).catch(err => { console.error(err); alert(err.message || 'that action failed.'); }); }
+        catch (err) { console.error(err); alert(err.message || 'that action failed.'); }
       });
       menu.appendChild(btn);
     });
@@ -104,6 +119,7 @@
     const y = Math.max(6, Math.min(event.clientY, window.innerHeight - rect.height - 6));
     menu.style.left = x + 'px';
     menu.style.top = y + 'px';
+    menu.querySelector('button:not(:disabled)')?.focus();
   }
 
   // ---------- explorer helpers ----------
@@ -119,6 +135,20 @@
     return parts.join('/');
   }
 
+  async function createArchiveItem(parentId, type) {
+    if (!currentProject?.localArchive) return;
+    const label = type === 'file' ? 'new file name:' : 'new folder name:';
+    const name = prompt(label, type === 'file' ? 'untitled.txt' : 'new-folder');
+    if (name == null) return;
+    const item = window.studioArchiveCreateItem(parentId, name, type);
+    if (type === 'file') await openLocalArchiveFile(item);
+  }
+
+  async function deleteTreeItem(file) {
+    if (!currentProject?.localArchive) return;
+    await window.studioArchiveDeleteItem(file);
+  }
+
   async function renameTreeItem(file) {
     if (!currentProject) return;
     const name = (prompt('rename to:', file.name) || '').trim();
@@ -126,10 +156,13 @@
     if (/[\\/]/.test(name)) { alert('names cant contain slashes'); return; }
     const oldName = file.name;
 
-    // local archive projects live only in the browser, so rename locally
+    // local archive projects live only in the browser; move the real zip entry too
     if (currentProject.localArchive) {
-      file.name = name;
-      renderSidebarTree();
+      try {
+        await window.studioArchiveRenameItem(file, name);
+      } catch (err) {
+        alert("Couldn't rename that: " + err.message);
+      }
       return;
     }
 
@@ -139,7 +172,7 @@
       if (file.type === 'file') {
         if (!file.save_id) { alert('this kind of file cant be renamed from here yet'); return; }
         const entry = tabId ? editors[tabId] : null;
-        content = entry ? entry.cm.getValue() : ((await loadCloudFile(file.save_id)).content || '');
+        content = entry ? entry.cm.getValue() : (await loadCloudFile(file.save_id)).content;
       }
       await api('/project/file', {
         method: 'POST',
@@ -285,9 +318,24 @@
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) && !inEditor;
     if (typing || event.target.isContentEditable) return;
     const ctrl = isMac ? event.metaKey : event.ctrlKey;
+    const treeRow = event.target.closest?.('#sidebar-content .tree-row');
+    const openFileRow = event.target.closest?.('#sidebar-content .file-item');
     let handled = true;
 
-    if (event.key === 'F2') renameActiveTab();
+    if (event.key === 'F2' && treeRow && currentProject && treeRow.id !== 'sidebar-back-row') {
+      const fileId = treeRow.dataset.fileId || treeRow.dataset.folderId;
+      const file = currentProject.files.find(item => String(item.id) === String(fileId));
+      if (file) renameTreeItem(file); else handled = false;
+    } else if (event.key === 'Delete' && treeRow && currentProject?.localArchive) {
+      const fileId = treeRow.dataset.fileId || treeRow.dataset.folderId;
+      const file = currentProject.files.find(item => String(item.id) === String(fileId));
+      if (file) deleteTreeItem(file); else handled = false;
+    } else if (event.key === 'F2' && openFileRow) {
+      window.activateTab?.(openFileRow.dataset.file);
+      setTimeout(renameActiveTab, 0);
+    } else if (event.key === 'Delete' && openFileRow) {
+      window.studioFindByData?.('.tab', 'tab', openFileRow.dataset.file)?.querySelector('.close-btn')?.click();
+    } else if (event.key === 'F2') renameActiveTab();
     else if (!inEditor) handled = false;
     else if (ctrl && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'g') actions.goToLine();
     else if (event.altKey && !ctrl && !event.shiftKey && event.key.toLowerCase() === 'z') actions.toggleWrap();
@@ -316,11 +364,16 @@
     if (treeRow && currentProject && treeRow.id !== 'sidebar-back-row') {
       const fileId = treeRow.dataset.fileId || treeRow.dataset.folderId;
       const file = currentProject.files.find(x => String(x.id) === String(fileId));
+      const localArchive = !!currentProject.localArchive;
       if (file && file.type === 'folder') {
         items = [
+          { label: 'new file', disabled: !localArchive, title: localArchive ? '' : 'cloud file creation is not available in this editor yet', run: () => createArchiveItem(file.id, 'file') },
+          { label: 'new folder', disabled: !localArchive, title: localArchive ? '' : 'cloud folder creation is not available in this editor yet', run: () => createArchiveItem(file.id, 'folder') },
+          'sep',
           { label: collapsedFolders.has(file.id) ? 'expand' : 'collapse', run: () => treeRow.click() },
           'sep',
           { label: 'rename', key: 'F2', run: () => renameTreeItem(file) },
+          { label: 'delete', key: 'Delete', disabled: !localArchive || !!file.virtualRoot, title: localArchive ? '' : 'cloud deletion is not available in this editor yet', run: () => deleteTreeItem(file) },
           'sep',
           { label: 'copy name', run: () => copyText(file.name) },
           { label: 'copy path', run: () => copyText(pathOf(file)) }
@@ -330,16 +383,26 @@
           { label: 'open', run: () => treeRow.click() },
           'sep',
           { label: 'rename', key: 'F2', run: () => renameTreeItem(file) },
+          { label: 'delete', key: 'Delete', disabled: !localArchive, title: localArchive ? '' : 'cloud deletion is not available in this editor yet', run: () => deleteTreeItem(file) },
           'sep',
           { label: 'copy name', run: () => copyText(file.name) },
           { label: 'copy path', run: () => copyText(pathOf(file)) }
         ];
       }
+    } else if (target.closest?.('#sidebar-content') && currentProject) {
+      const localArchive = !!currentProject.localArchive;
+      items = [
+        { label: 'new file', disabled: !localArchive, title: localArchive ? '' : 'cloud file creation is not available in this editor yet', run: () => createArchiveItem(null, 'file') },
+        { label: 'new folder', disabled: !localArchive, title: localArchive ? '' : 'cloud folder creation is not available in this editor yet', run: () => createArchiveItem(null, 'folder') },
+        'sep',
+        { label: 'copy project name', run: () => copyText(currentProject.name) }
+      ];
     } else if (openFileRow) {
       const id = openFileRow.dataset.file;
       items = [
         { label: 'open', run: () => window.activateTab?.(id) },
         { label: 'rename', key: 'F2', run: () => { window.activateTab?.(id); setTimeout(renameActiveTab, 0); } },
+        { label: 'close tab', key: `${mod}+W`, run: () => window.studioFindByData?.('.tab', 'tab', id)?.querySelector('.close-btn')?.click() },
         'sep',
         { label: 'copy name', run: () => copyText(openFileRow.dataset.label || openFileRow.textContent) }
       ];
@@ -373,7 +436,22 @@
 
   // ---------- dismiss ----------
   document.addEventListener('pointerdown', event => { if (!menu.contains(event.target)) hide(); }, true);
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); }, true);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.dataset.open === 'true') {
+      event.preventDefault();
+      event.stopPropagation();
+      hide(true);
+      return;
+    }
+    if (menu.dataset.open !== 'true' || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    const items = [...menu.querySelectorAll('button:not(:disabled)')];
+    if (!items.length) return;
+    event.preventDefault();
+    const current = items.indexOf(document.activeElement);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+      : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items[next].focus();
+  }, true);
   window.addEventListener('blur', hide);
   window.addEventListener('resize', hide);
   document.addEventListener('scroll', hide, true);

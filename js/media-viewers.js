@@ -15,7 +15,9 @@ function openMediaTab(id, label, kind, input, sourceLabel = 'local file') {
     return;
   }
 
-  let tab = document.querySelector(`.tab[data-tab="${id}"]`);
+  let tab = window.studioFindByData?.('.tab', 'tab', id)
+    || [...document.querySelectorAll('.tab')].find(item => item.dataset.tab === String(id))
+    || null;
   if (tab) {
     activateTab(id);
     return;

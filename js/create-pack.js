@@ -107,10 +107,8 @@
     zip.file(path, `${JSON.stringify(value, null, 2)}\n`);
   }
 
-  function addFolderReadmes(zip, folders) {
-    folders.forEach(([path, detail]) => {
-      zip.file(`${path.replace(/\/$/, '')}/README.md`, `${detail}\n`);
-    });
+  function addStarterFolders(zip, folders) {
+    folders.forEach(path => zip.folder(path.replace(/\/$/, '')));
   }
 
   function engineVersion() {
@@ -154,20 +152,19 @@
       modules,
       dependencies
     }));
-    zip.file('README.md', `${name}\n\n${description}\n\nThis behavior pack was created in mcbCode Studio. Edit the files here, then export the pack from File > Export.\n`);
     if (iconBytes) zip.file('pack_icon.png', iconBytes);
-    addFolderReadmes(zip, [
-      ['functions', 'Add .mcfunction files here. Call them from a world or another function.'],
-      ['entities', 'Add entity definition JSON files here.'],
-      ['items', 'Add item definition JSON files here.'],
-      ['loot_tables', 'Add loot table JSON files here.'],
-      ['recipes', 'Add recipe JSON files here.'],
-      ['structures', 'Add structure files here.'],
-      ['texts', 'Add language files here, such as en_US.lang.']
+    addStarterFolders(zip, [
+      'functions',
+      'entities',
+      'items',
+      'loot_tables',
+      'recipes',
+      'structures',
+      'texts'
     ]);
     if (isScript) {
       zip.file('scripts/main.js', `import { world } from "@minecraft/server";\n\n// Add event subscriptions and gameplay logic for ${name} here.\nvoid world;\n`);
-      zip.file('scripts/README.md', 'This is the script module entry point declared in manifest.json. Add JavaScript files here and import them from main.js.\n');
+      zip.folder('scripts');
     }
     return { zip, uuid: headerUuid };
   }
@@ -186,20 +183,19 @@
         version: [1, 0, 0]
       }]
     }));
-    zip.file('README.md', `${name}\n\n${description}\n\nThis resource pack was created in mcbCode Studio. Edit the files here, then export the pack from File > Export.\n`);
     if (iconBytes) zip.file('pack_icon.png', iconBytes);
-    addFolderReadmes(zip, [
-      ['textures/blocks', 'Add block textures here.'],
-      ['textures/items', 'Add item textures here.'],
-      ['textures/entity', 'Add entity textures here.'],
-      ['textures/ui', 'Add user-interface textures here.'],
-      ['models/entity', 'Add client entity model geometry here.'],
-      ['animations', 'Add animation JSON files here.'],
-      ['render_controllers', 'Add render controller JSON files here.'],
-      ['sounds', 'Add sound assets and definitions here.'],
-      ['particles', 'Add particle effect JSON files here.'],
-      ['materials', 'Add material definitions here.'],
-      ['texts', 'Add language files here, such as en_US.lang.']
+    addStarterFolders(zip, [
+      'textures/blocks',
+      'textures/items',
+      'textures/entity',
+      'textures/ui',
+      'models/entity',
+      'animations',
+      'render_controllers',
+      'sounds',
+      'particles',
+      'materials',
+      'texts'
     ]);
     return { zip, uuid: headerUuid };
   }
@@ -232,7 +228,6 @@
     zip.file('texts/en_US.lang', `skinpack.${packKey}=${name}\nskin.${packKey}.${skinKey}=Default Skin\n`);
     jsonFile(zip, 'texts/languages.json', ['en_US']);
     zip.file('skin.png', skinBytes);
-    zip.file('README.md', `${name}\n\n${description}\n\nReplace skin.png with a 64×64 or 64×32 skin texture. The current entry uses the standard Steve model; update geometry in skins.json for an Alex model.\n`);
     if (iconBytes) zip.file('pack_icon.png', iconBytes);
     return zip;
   }

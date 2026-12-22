@@ -19,7 +19,12 @@
     const key = String(saveId);
     if (!cloudFileCache.has(key)) {
       const pending = api('/save?id=' + encodeURIComponent(key))
-        .then(data => ({ content: typeof data.content === 'string' ? data.content : '' }));
+        .then(data => {
+          if (!data || typeof data.content !== 'string') {
+            throw new Error('the server did not return readable text for this file.');
+          }
+          return { content: data.content };
+        });
       pending.catch(() => cloudFileCache.delete(key)); // failed fetches arent cached, so retrying works
       cloudFileCache.set(key, pending);
     }
@@ -198,7 +203,7 @@
     try {
       const data = await loadCloudFile(file.save_id);
       const id = 'cloud_' + file.save_id;
-      openTab(id, file.name, data.content || '', file.save_id, file.id, cloudNav ? cloudNav.code : null);
+      openTab(id, file.name, data.content, file.save_id, file.id, cloudNav ? cloudNav.code : null);
       cloudfileOverlay.classList.remove('show');
       renderSidebarTree();
       setActiveTreeFileByTabId(id);
@@ -234,7 +239,12 @@
           row.dataset.file = id;
           row.dataset.label = label;
           row.textContent = label;
+          row.tabIndex = 0;
+          row.setAttribute('role', 'button');
           row.addEventListener('click', () => activateTab(id));
+          row.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); row.click(); }
+          });
           sidebarContent.appendChild(row);
         });
       }
@@ -251,6 +261,8 @@
     const backRow = document.createElement('div');
     backRow.id = 'sidebar-back-row';
     backRow.className = 'tree-row';
+    backRow.tabIndex = 0;
+    backRow.setAttribute('role', 'button');
     backRow.innerHTML = `<img src="https://mcbcode.com/img/icons/folderup.png" alt=""><span>Close Project</span>`;
     backRow.addEventListener('click', () => {
       currentProject = null;
@@ -289,6 +301,11 @@
       const row = document.createElement('div');
       row.className = 'tree-row';
       row.style.paddingLeft = (depth * 14 + 4) + 'px';
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      row.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); row.click(); }
+      });
 
       if (f.type === 'folder') {
         const isCollapsed = collapsedFolders.has(f.id);
@@ -304,9 +321,11 @@
         buildTreeLevel(childWrap, f.id, depth + 1);
 
         row.addEventListener('click', () => {
-          if (collapsedFolders.has(f.id)) collapsedFolders.delete(f.id);
-          else collapsedFolders.add(f.id);
-          renderSidebarTree();
+          const isNowCollapsed = !collapsedFolders.has(f.id);
+          if (isNowCollapsed) collapsedFolders.add(f.id);
+          else collapsedFolders.delete(f.id);
+          row.classList.toggle('collapsed', isNowCollapsed);
+          childWrap.classList.toggle('hidden', isNowCollapsed);
         });
       } else {
         row.dataset.fileId = f.id;
@@ -336,7 +355,7 @@
     if (editors[id]) { activateTab(id); setActiveTreeFileByTabId(id); return; } // already open, no request needed
     try {
       const data = await loadCloudFile(file.save_id);
-      openTab(id, file.name, data.content || '', file.save_id, file.id, currentProject ? currentProject.code : null);
+      openTab(id, file.name, data.content, file.save_id, file.id, currentProject ? currentProject.code : null);
       setActiveTreeFileByTabId(id);
     } catch (e) {
       alert("Couldn't open that file: " + e.message);

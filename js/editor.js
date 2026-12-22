@@ -4,7 +4,13 @@
   // one entry per open tab id: { cm, saveId, dirty, fileId, projectCode }
   // saveId/fileId/projectCode are only set for files opened from the cloud browser —
   // that's what ties Ctrl+S and renaming back to the right database row.
-  const editors = {};
+  const editors = Object.create(null);
+
+  function studioFindByData(selector, key, value, root = document) {
+    const expected = String(value ?? '');
+    return [...root.querySelectorAll(selector)].find(element => element.dataset?.[key] === expected) || null;
+  }
+  window.studioFindByData = studioFindByData;
 
   // tracks mcfunction editors so command completions only run for matching tabs
   const mcfunctionEditors = new Set();
@@ -352,9 +358,9 @@
     if (!entry) return;
     entry.dirty = dirty;
     if (dirty && entry.localArchiveFile) entry.localArchiveFile.workspace.hasChanges = true;
-    const tab = document.querySelector(`.tab[data-tab="${id}"]`);
+    const tab = studioFindByData('.tab', 'tab', id);
     if (tab) tab.classList.toggle('dirty', !!(dirty && entry.saveId));
-    const dot = document.querySelector(`.code-panel[data-panel="${id}"] .save-state-dot`);
+    const dot = studioFindByData('.code-panel', 'panel', id)?.querySelector('.save-state-dot');
     if (dot) dot.classList.toggle('unsaved', dirty);
   }
 
@@ -364,7 +370,7 @@
   const findReplaceState = {};
 
   function getFrEls(id) {
-    const panel = document.querySelector(`.code-panel[data-panel="${id}"]`);
+    const panel = studioFindByData('.code-panel', 'panel', id);
     if (!panel) return null;
     return {
       panel,
@@ -565,7 +571,8 @@
   // and renaming syncs the filename back to the right project. leave them undefined
   // for local/new/scratch files (Save just shows a "can't save" note; rename stays local-only).
   function openTab(id, label, content, saveId, fileId, projectCode, localArchiveFile) {
-    let tab = document.querySelector(`.tab[data-tab="${id}"]`);
+    id = String(id);
+    let tab = studioFindByData('.tab', 'tab', id);
 
     if (!tab) {
       // build the tab
@@ -698,7 +705,7 @@
   async function saveTab(id) {
     const entry = editors[id];
     if (!entry) return;
-    const dot = document.querySelector(`.code-panel[data-panel="${id}"] .save-state-dot`);
+    const dot = studioFindByData('.code-panel', 'panel', id)?.querySelector('.save-state-dot');
 
     if (entry.localArchiveFile) {
       const localFile = entry.localArchiveFile;
@@ -712,7 +719,7 @@
       alert("This isn't a cloud file, so there's nothing to sync it to yet \u2014 save/download it locally instead.");
       return;
     }
-    const tabLabelEl = document.querySelector(`.tab[data-tab="${id}"] .tab-label`);
+    const tabLabelEl = studioFindByData('.tab', 'tab', id)?.querySelector('.tab-label');
     const filename = tabLabelEl ? tabLabelEl.textContent : 'untitled';
 
     try {
@@ -769,7 +776,7 @@
       if (newName === originalName) return;
 
       // keep the open-tab Explorer label in sync with the renamed tab
-      const fileItem = document.querySelector(`.file-item[data-file="${id}"]`);
+      const fileItem = studioFindByData('.file-item', 'file', id);
       if (fileItem) {
         fileItem.textContent = newName;
         fileItem.dataset.label = newName;
@@ -777,6 +784,28 @@
       window.renderStudioExplorer?.();
 
       const entry = editors[id];
+      if (entry?.localArchiveFile) {
+        try {
+          if (!window.studioArchiveRenameItem) throw new Error('archive rename is unavailable.');
+          await window.studioArchiveRenameItem(entry.localArchiveFile.treeFile, newName);
+        } catch (err) {
+          labelEl.textContent = originalName;
+          alert("Couldn't rename that archive file: " + err.message);
+        }
+        return;
+      }
+      const media = typeof mediaViewers !== 'undefined' ? mediaViewers[id] : null;
+      if (media?.archiveWorkspace && media.archiveFileId) {
+        try {
+          if (!window.studioArchiveRenameItem) throw new Error('archive rename is unavailable.');
+          const file = media.archiveWorkspace.files.find(item => String(item.id) === String(media.archiveFileId));
+          await window.studioArchiveRenameItem(file, newName);
+        } catch (err) {
+          labelEl.textContent = originalName;
+          alert("Couldn't rename that archive file: " + err.message);
+        }
+        return;
+      }
       if (entry) applyFilenameToEditor(id, entry.cm, newName);
       if (!entry || !entry.fileId || !entry.projectCode) return; // not a cloud file, local rename only
 
@@ -836,13 +865,13 @@
         if (!ok) return;
       }
 
-      const tab = document.querySelector(`.tab[data-tab="${id}"]`);
-      const panel = document.querySelector(`.code-panel[data-panel="${id}"]`);
-      const wasActive = tab.classList.contains('active');
+      const tab = studioFindByData('.tab', 'tab', id);
+      const panel = studioFindByData('.code-panel', 'panel', id);
+      const wasActive = !!tab?.classList.contains('active');
 
       window.studioRemoveSplitTab?.(id);
-      tab.remove();
-      if (panel) panel.remove();
+      tab?.remove();
+      panel?.remove();
       if (entry) {
         mcfunctionEditors.delete(entry.cm);
         entry.geometryPreview?.dispose?.();
@@ -850,12 +879,12 @@
       if (typeof disposeMediaTab === 'function') disposeMediaTab(id);
       delete editors[id];
       delete findReplaceState[id];
-      document.querySelector(`.file-item[data-file="${id}"]`)?.classList.remove('active');
+      studioFindByData('.file-item', 'file', id)?.classList.remove('active');
 
       // if the closed tab was active, activate the first remaining tab
       const splitTabs = window.studioGetSplitTabs?.() || [];
       const nextTab = splitTabs.length
-        ? document.querySelector(`.tab[data-tab="${CSS.escape(splitTabs[0])}"]`)
+        ? studioFindByData('.tab', 'tab', splitTabs[0])
         : document.querySelector('.tab');
       if (wasActive && nextTab) {
         activateTab(nextTab.dataset.tab);

@@ -28,6 +28,10 @@ go to [studio.mcbcode](https://studio.mcbcode.com) and click the download icon o
 
 editor find (`edit → find`) searches only the active file; workspace search covers files and paths in the project.
 
+## extensions
+
+extension authors can use the [extension authoring guide](extension-guide.md), which documents the current `.studiomcbc` format, working sandbox API, and capabilities that are not implemented yet.
+
 ## source layout
 
 the page shell is `index.html`; additive interface styles live in `css/studio.css`. JavaScript is split by feature under `js/`: `command-palette.js` handles quick open and commands, `project-search.js` handles explicit project-content scans and reviewed replacement, `bedrock-intelligence.js` provides editor hints, `geometry-preview.js` renders basic geometry, `studio-workbench.js` contains workspace search and editor preferences, and `local-files.js` handles archive import and export. `cloud-projects.js` handles project browsing and cloud file access.

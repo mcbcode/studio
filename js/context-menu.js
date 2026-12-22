@@ -18,7 +18,17 @@
       background: var(--bg-4, #23262b);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
       font: 12px var(--font-mono, monospace);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(180, 188, 198, .3) transparent;
     }
+    #studio-context-menu::-webkit-scrollbar,
+    #studio-context-menu .context-submenu-panel::-webkit-scrollbar { width: 6px; height: 6px; }
+    #studio-context-menu::-webkit-scrollbar-track,
+    #studio-context-menu .context-submenu-panel::-webkit-scrollbar-track { background: transparent; }
+    #studio-context-menu::-webkit-scrollbar-thumb,
+    #studio-context-menu .context-submenu-panel::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 6px; background: rgba(180, 188, 198, .28); background-clip: padding-box; }
+    #studio-context-menu::-webkit-scrollbar-thumb:hover,
+    #studio-context-menu .context-submenu-panel::-webkit-scrollbar-thumb:hover { background-color: rgba(205, 212, 221, .48); }
     #studio-context-menu[data-open="true"] { display: block; }
     #studio-context-menu[hidden] { display: none !important; }
     #studio-context-menu [role="group"] { display: flex; flex-direction: column; gap: 2px; }
@@ -55,6 +65,8 @@
       left: 0;
       display: none;
       width: 190px;
+      max-height: calc(100vh - 12px);
+      overflow: auto;
       padding: 6px;
       border: 1px solid var(--border-strong, #47505c);
       border-radius: 6px;
