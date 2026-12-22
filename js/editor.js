@@ -806,7 +806,11 @@
   // generates a unique tab id for files opened outside the sidebar (local files, new blank files, cloud files)
   let dynamicTabCounter = 1;
   function nextDynamicId() {
-    return `dyn${dynamicTabCounter++}`;
+    let id;
+    do {
+      id = `dyn${dynamicTabCounter++}`;
+    } while (editors[id] || studioFindByData('.tab', 'tab', id));
+    return id;
   }
 
   function attachTabEvents(tab) {
