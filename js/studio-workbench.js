@@ -276,7 +276,7 @@
   window.downloadActiveStudioFile = function downloadActiveStudioFile(id) {
     const tab = id ? document.querySelector(`.tab[data-tab="${CSS.escape(id)}"]`) : document.querySelector('.tab.active');
     const entry = tab ? editors[tab.dataset.tab] : null;
-    if (!tab || !entry) { alert('Open a text file before downloading.'); return; }
+    if (!tab || !entry) { window.studioPopup.alert('Open a text file before downloading.'); return; }
     const label = tab.querySelector('.tab-label')?.textContent || 'untitled.txt';
     const name = (label.split('/').pop() || 'untitled.txt').replace(/[\\/:*?"<>|]/g, '_');
     const blob = new Blob([entry.cm.getValue()], { type: 'text/plain;charset=utf-8' });

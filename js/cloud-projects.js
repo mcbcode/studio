@@ -48,9 +48,9 @@
   window.updateCloudFileCache = updateCloudFileCache;
   window.studioExtensionWriteCloudFile = studioExtensionWriteCloudFile;
 
-  function openCloudBrowser() {
+  async function openCloudBrowser() {
     if (!currentUser) {
-      const goLogin = confirm("You need to be logged in to open a file from your mcbCode account. Go log in now?");
+      const goLogin = await window.studioPopup.confirm("You need to be logged in to open a file from your mcbCode account. Go log in now?");
       if (goLogin) window.location.href = 'https://mcbcode.com/account?redirectto=https://studio.mcbcode.com';
       return;
     }
@@ -225,7 +225,7 @@
       return;
     }
     if (!file.save_id) {
-      alert('file type unsupported');
+      window.studioPopup.alert('file type unsupported');
       return;
     }
     cloudfileList.innerHTML = '<div class="cloudfile-loading">opening file...</div>';
@@ -252,15 +252,15 @@
   }
   window.studioRefreshProjectMenu = refreshProjectMenu;
 
-  function closeCurrentProject() {
+  async function closeCurrentProject() {
     if (!currentProject) return false;
     const project = currentProject;
     const hasDirtyTabs = Object.values(editors || {}).some(entry => entry?.dirty);
     const hasDirtyArchive = project.localArchive && project.workspace?.hasChanges;
     if ((hasDirtyTabs || hasDirtyArchive)
-      && !confirm('Close this project and all open tabs? Unsaved changes will be discarded.')) return false;
+      && !(await window.studioPopup.confirm('Close this project and all open tabs? Unsaved changes will be discarded.'))) return false;
     if (typeof window.studioCloseAllTabs !== 'function'
-      || !window.studioCloseAllTabs({ confirmDirty: false })) return false;
+      || !(await window.studioCloseAllTabs({ confirmDirty: false }))) return false;
 
     if (project.localArchive) window.studioDiscardLocalArchiveWorkspace?.(project.workspace);
     window.studioWorkspacePersistence?.clearActive({ deleteArchive: !!project.localArchive });
@@ -390,7 +390,7 @@
       return;
     }
     if (!file.save_id) {
-      alert('file type unsupported');
+      window.studioPopup.alert('file type unsupported');
       return;
     }
     const id = 'cloud_' + file.save_id;
@@ -400,7 +400,7 @@
       openTab(id, file.name, data.content, file.save_id, file.id, currentProject ? currentProject.code : null);
       setActiveTreeFileByTabId(id);
     } catch (e) {
-      alert("Couldn't open that file: " + e.message);
+      window.studioPopup.alert("Couldn't open that file: " + e.message);
     }
   }
 

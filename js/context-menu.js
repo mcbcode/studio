@@ -379,7 +379,7 @@
         document.querySelector(`.tab[data-tab="${CSS.escape(targetTabId || '')}"] .close-btn`)?.click();
         break;
       case 'split':
-        if (!window.studioSplitTab?.(tabId)) alert('open another tab first to use split screen.');
+        if (!window.studioSplitTab?.(tabId)) window.studioPopup.alert('open another tab first to use split screen.');
         break;
       case 'exit-split':
         window.studioExitSplitView?.();

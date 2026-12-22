@@ -11,7 +11,7 @@ function mediaKindForFilename(filename) {
 
 function openMediaTab(id, label, kind, input, sourceLabel = 'local file') {
   if (!kind || !['image', 'audio'].includes(kind)) {
-    alert('file type unsupported');
+    window.studioPopup.alert('file type unsupported');
     return;
   }
 
@@ -560,12 +560,12 @@ function formatDuration(seconds) {
 async function openCloudMediaFile(file, projectCode) {
   const kind = mediaKindForFilename(file.name);
   if (!kind) {
-    alert('file type unsupported');
+    window.studioPopup.alert('file type unsupported');
     return;
   }
   const urlValue = file.download_url || file.asset_url || file.r2_url || file.file_url || file.url;
   if (!urlValue) {
-    alert('This binary asset does not include a preview URL in the project file list.');
+    window.studioPopup.alert('This binary asset does not include a preview URL in the project file list.');
     return;
   }
   let url;
@@ -584,6 +584,6 @@ async function openCloudMediaFile(file, projectCode) {
     if (typeof setActiveTreeFileByTabId === 'function') setActiveTreeFileByTabId(id);
     return id;
   } catch (error) {
-    alert(`Couldn't preview that asset: ${error.message}`);
+    window.studioPopup.alert(`Couldn't preview that asset: ${error.message}`);
   }
 }

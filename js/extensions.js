@@ -1313,9 +1313,9 @@
     renderExtManagerList();
   }
 
-  function uninstallExtension(extension) {
+  async function uninstallExtension(extension) {
     const id = extension.manifest.id;
-    if (!confirm(`Uninstall “${extension.manifest.name}”?`)) return;
+    if (!(await window.studioPopup.confirm(`Uninstall “${extension.manifest.name}”?`))) return;
     ExtensionRuntime.stop(id);
     ExtensionData.uninstall(id);
     renderExtManagerList();

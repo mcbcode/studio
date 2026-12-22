@@ -81,8 +81,8 @@
   document.querySelector('[data-action="open-file"]').addEventListener('click', () => {
     document.getElementById('openfile-overlay').classList.add('show');
   });
-  document.querySelector('[data-action="close-project"]')?.addEventListener('click', () => {
-    window.studioCloseProject?.();
+  document.querySelector('[data-action="close-project"]')?.addEventListener('click', async () => {
+    await window.studioCloseProject?.();
   });
   document.querySelector('[data-action="save-file"]').addEventListener('click', () => {
     saveActiveTab();

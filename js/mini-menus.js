@@ -108,8 +108,8 @@
       }
       btn.addEventListener('click', () => {
         hide(true);
-        try { Promise.resolve(item.run()).catch(err => { console.error(err); alert(err.message || 'that action failed.'); }); }
-        catch (err) { console.error(err); alert(err.message || 'that action failed.'); }
+        try { Promise.resolve(item.run()).catch(err => { console.error(err); window.studioPopup.alert(err.message || 'that action failed.'); }); }
+        catch (err) { console.error(err); window.studioPopup.alert(err.message || 'that action failed.'); }
       });
       menu.appendChild(btn);
     });
@@ -138,7 +138,7 @@
   async function createArchiveItem(parentId, type) {
     if (!currentProject?.localArchive) return;
     const label = type === 'file' ? 'new file name:' : 'new folder name:';
-    const name = prompt(label, type === 'file' ? 'untitled.txt' : 'new-folder');
+    const name = await window.studioPopup.prompt(label, type === 'file' ? 'untitled.txt' : 'new-folder');
     if (name == null) return;
     const item = await window.studioArchiveCreateItem(parentId, name, type);
     if (type === 'file') await openLocalArchiveFile(item);
@@ -151,9 +151,9 @@
 
   async function renameTreeItem(file) {
     if (!currentProject) return;
-    const name = (prompt('rename to:', file.name) || '').trim();
+    const name = (await window.studioPopup.prompt('rename to:', file.name) || '').trim();
     if (!name || name === file.name) return;
-    if (/[\\/]/.test(name)) { alert('names cant contain slashes'); return; }
+    if (/[\\/]/.test(name)) { window.studioPopup.alert('names cant contain slashes'); return; }
     const oldName = file.name;
 
     // local archive projects live only in the browser; move the real zip entry too
@@ -161,7 +161,7 @@
       try {
         await window.studioArchiveRenameItem(file, name);
       } catch (err) {
-        alert("Couldn't rename that: " + err.message);
+        window.studioPopup.alert("Couldn't rename that: " + err.message);
       }
       return;
     }
@@ -170,7 +170,7 @@
       let content;
       const tabId = file.save_id ? 'cloud_' + file.save_id : null;
       if (file.type === 'file') {
-        if (!file.save_id) { alert('this kind of file cant be renamed from here yet'); return; }
+        if (!file.save_id) { window.studioPopup.alert('this kind of file cant be renamed from here yet'); return; }
         const entry = tabId ? editors[tabId] : null;
         content = entry ? entry.cm.getValue() : (await loadCloudFile(file.save_id)).content;
       }
@@ -195,7 +195,7 @@
       renderSidebarTree();
     } catch (err) {
       file.name = oldName;
-      alert("Couldn't rename that: " + err.message);
+      window.studioPopup.alert("Couldn't rename that: " + err.message);
     }
   }
 
@@ -206,11 +206,11 @@
 
   // ---------- editor actions ----------
   const actions = {
-    goToLine() {
+    async goToLine() {
       const cm = activeCm();
       if (!cm) return;
       const total = cm.lineCount();
-      const answer = prompt(`go to line (1 - ${total}):`, String(cm.getCursor().line + 1));
+      const answer = await window.studioPopup.prompt(`go to line (1 - ${total}):`, String(cm.getCursor().line + 1));
       const n = parseInt(answer, 10);
       if (!Number.isFinite(n)) return;
       const line = Math.max(1, Math.min(total, n)) - 1;
@@ -276,7 +276,7 @@
         cm.setValue(JSON.stringify(JSON.parse(cm.getValue()), null, 2) + '\n');
       } catch (err) {
         // bedrock json often has // comments, which JSON.parse cant read
-        alert("Couldn't format: " + err.message + "\n(files with // comments cant be auto formatted)");
+        window.studioPopup.alert("Couldn't format: " + err.message + "\n(files with // comments cant be auto formatted)");
       }
     },
     zoom(delta) {
@@ -289,7 +289,7 @@
       cm.refresh();
     },
     closeAllTabs() {
-      document.querySelectorAll('#tab-bar .tab .close-btn').forEach(btn => btn.click());
+      return window.studioCloseAllTabs?.();
     }
   };
 
@@ -417,7 +417,7 @@
           'sep',
           { label: 'cut', key: `${mod}+X`, disabled: !hasSel, run: () => { copyText(cm.getSelection()); cm.replaceSelection(''); } },
           { label: 'copy', key: `${mod}+C`, run: () => copyText(hasSel ? cm.getSelection() : cm.getLine(cm.getCursor().line) + '\n') },
-          { label: 'paste', key: `${mod}+V`, run: async () => { try { cm.replaceSelection(await navigator.clipboard.readText()); } catch (e) { alert('allow clipboard access in your browser to paste from this menu'); } cm.focus(); } },
+          { label: 'paste', key: `${mod}+V`, run: async () => { try { cm.replaceSelection(await navigator.clipboard.readText()); } catch (e) { window.studioPopup.alert('allow clipboard access in your browser to paste from this menu'); } cm.focus(); } },
           { label: 'select all', key: `${mod}+A`, run: () => { cm.execCommand('selectAll'); cm.focus(); } },
           'sep',
           { label: 'go to line', key: `${mod}+G`, run: actions.goToLine },

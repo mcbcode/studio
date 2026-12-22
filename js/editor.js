@@ -917,7 +917,7 @@
     }
     if (!entry.saveId) {
       // local/new file — nothing on the server to sync to
-      alert("This isn't a cloud file, so there's nothing to sync it to yet \u2014 save/download it locally instead.");
+      window.studioPopup.alert("This isn't a cloud file, so there's nothing to sync it to yet \u2014 save/download it locally instead.");
       return;
     }
     const tabLabelEl = studioFindByData('.tab', 'tab', id)?.querySelector('.tab-label');
@@ -932,7 +932,7 @@
       markDirty(id, false);
     } catch (e) {
       if (dot) dot.title = 'save failed: ' + e.message;
-      alert("Couldn't save: " + e.message);
+      window.studioPopup.alert("Couldn't save: " + e.message);
     }
   }
 
@@ -994,7 +994,7 @@
         } catch (err) {
           labelEl.textContent = originalName;
           scheduleOpenTabsPersist();
-          alert("Couldn't rename that archive file: " + err.message);
+          window.studioPopup.alert("Couldn't rename that archive file: " + err.message);
         }
         return;
       }
@@ -1007,7 +1007,7 @@
         } catch (err) {
           labelEl.textContent = originalName;
           scheduleOpenTabsPersist();
-          alert("Couldn't rename that archive file: " + err.message);
+          window.studioPopup.alert("Couldn't rename that archive file: " + err.message);
         }
         return;
       }
@@ -1042,7 +1042,7 @@
         }
         if (entry) applyFilenameToEditor(id, entry.cm, originalName);
         scheduleOpenTabsPersist();
-        alert("Couldn't rename that file: " + err.message);
+        window.studioPopup.alert("Couldn't rename that file: " + err.message);
       }
     }
 
@@ -1061,13 +1061,13 @@
 
   // ================= tabs: closing =================
   function attachCloseEvent(btn) {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const id = btn.dataset.close;
       const entry = editors[id];
 
       if (entry && entry.dirty) {
-        const ok = confirm('This tab has unsaved changes. Close anyway?');
+        const ok = await window.studioPopup.confirm('This tab has unsaved changes. Close anyway?');
         if (!ok) return;
       }
 
@@ -1109,10 +1109,10 @@
     });
   }
 
-  window.studioCloseAllTabs = ({ confirmDirty = true } = {}) => {
+  window.studioCloseAllTabs = async ({ confirmDirty = true } = {}) => {
     const tabs = [...document.querySelectorAll('#tab-bar .tab')];
     const hasDirtyTabs = tabs.some(tab => editors[tab.dataset.tab]?.dirty);
-    if (confirmDirty && hasDirtyTabs && !confirm('Close all tabs? Unsaved changes will be lost.')) return false;
+    if (confirmDirty && hasDirtyTabs && !(await window.studioPopup.confirm('Close all tabs? Unsaved changes will be lost.'))) return false;
 
     tabs.forEach(tab => {
       const entry = editors[tab.dataset.tab];

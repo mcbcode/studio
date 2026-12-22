@@ -315,7 +315,7 @@
     const warning = cloud
       ? `Apply ${total} replacements across ${plan.items.length} files? This will save changes to the active mcbCode project.`
       : `Apply ${total} replacements across ${plan.items.length} files in the imported pack? Export the pack afterward to download the changes.`;
-    if (!confirm(warning)) return;
+    if (!(await window.studioPopup.confirm(warning))) return;
     const applyButton = previewRoot.querySelector('button[type="button"]');
     if (applyButton) { applyButton.disabled = true; applyButton.textContent = 'Applying…'; }
 

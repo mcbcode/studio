@@ -241,7 +241,7 @@
             downloadBlob(blob, `${safeDownloadName(pack.name)}.mcpack`);
           } catch (error) {
             console.error('Pack export failed:', error);
-            alert(`Couldn't export ${pack.name}: ${error.message || 'unknown error.'}`);
+            window.studioPopup.alert(`Couldn't export ${pack.name}: ${error.message || 'unknown error.'}`);
           } finally {
             row.textContent = label;
             row.style.pointerEvents = '';
@@ -272,7 +272,7 @@
             downloadBlob(blob, `${safeDownloadName(project.name, 'project')}-${label}.zip`);
           } catch (error) {
             console.error('Pack export failed:', error);
-            alert(`Couldn't export ${label}: ${error.message || 'unknown error.'}`);
+            window.studioPopup.alert(`Couldn't export ${label}: ${error.message || 'unknown error.'}`);
           } finally {
             row.textContent = rowLabel;
             row.style.pointerEvents = '';
@@ -301,7 +301,7 @@
             downloadBlob(blob, `${safeDownloadName(project.name, 'addon')}.mcaddon`);
           } catch (error) {
             console.error('Addon export failed:', error);
-            alert(`Couldn't export the .mcaddon: ${error.message || 'unknown error.'}`);
+            window.studioPopup.alert(`Couldn't export the .mcaddon: ${error.message || 'unknown error.'}`);
           } finally {
             addonRow.textContent = 'Export .mcaddon';
             addonRow.style.pointerEvents = '';
@@ -320,7 +320,7 @@
             downloadBlob(blob, `${safeDownloadName(project.name, 'project')}.zip`);
           } catch (error) {
             console.error('Project export failed:', error);
-            alert(`Couldn't export the project: ${error.message || 'unknown error.'}`);
+            window.studioPopup.alert(`Couldn't export the project: ${error.message || 'unknown error.'}`);
           } finally {
             projectRow.textContent = 'Download project (.zip)';
             projectRow.style.pointerEvents = '';

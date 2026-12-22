@@ -73,7 +73,7 @@ async function persistInitialLocalArchiveWorkspace(workspace) {
     return await persistLocalArchiveWorkspace(workspace);
   } catch (error) {
     console.warn('Could not save the local Explorer workspace:', error);
-    alert(`The pack is open, but Studio couldn't save it in this browser: ${error.message || 'local storage is unavailable.'}`);
+    window.studioPopup.alert(`The pack is open, but Studio couldn't save it in this browser: ${error.message || 'local storage is unavailable.'}`);
     return false;
   }
 }
@@ -145,7 +145,7 @@ localFileInput.addEventListener('change', async () => {
     openTab(id, file.name, content);
     document.getElementById('openfile-overlay').classList.remove('show');
   } catch (error) {
-    alert(`Couldn't open ${file.name} as editable UTF-8 text: ${error.message}`);
+    window.studioPopup.alert(`Couldn't open ${file.name} as editable UTF-8 text: ${error.message}`);
   } finally {
     localFileInput.value = '';
   }
@@ -161,20 +161,20 @@ packFileInput.addEventListener('change', async () => {
   const file = packFileInput.files[0];
   if (!file) return;
   if (typeof JSZip === 'undefined') {
-    alert('The archive reader did not load. Check your connection and reload the studio.');
+    window.studioPopup.alert('The archive reader did not load. Check your connection and reload the studio.');
     return;
   }
   const extension = file.name.split('.').pop().toLowerCase();
   if (!['mcpack', 'mcaddon'].includes(extension)) {
-    alert('Choose a .mcpack or .mcaddon file.');
+    window.studioPopup.alert('Choose a .mcpack or .mcaddon file.');
     return;
   }
   if (file.size > 200 * 1024 * 1024) {
-    alert('This archive is over 200 MB. Try a smaller pack to avoid running out of browser memory.');
+    window.studioPopup.alert('This archive is over 200 MB. Try a smaller pack to avoid running out of browser memory.');
     return;
   }
   if ([...archiveWorkspaces].some(workspace => workspace.hasChanges)) {
-    alert('Export your edited pack before opening another archive.');
+    window.studioPopup.alert('Export your edited pack before opening another archive.');
     return;
   }
 
@@ -195,7 +195,7 @@ packFileInput.addEventListener('change', async () => {
     if (firstFile) await openLocalArchiveFile(firstFile);
   } catch (error) {
     console.error('Pack import failed:', error);
-    alert(`Couldn't open that pack: ${error.message || 'the archive may be damaged or unsupported.'}`);
+    window.studioPopup.alert(`Couldn't open that pack: ${error.message || 'the archive may be damaged or unsupported.'}`);
   } finally {
     button.disabled = false;
     button.textContent = originalLabel;
@@ -571,7 +571,7 @@ async function deleteArchiveTreeItem(node) {
     affectedIds.has(String(editor.localArchiveFile.fileId)) && editor.dirty).length;
   const detail = node.type === 'folder' ? ' and everything inside it' : '';
   const unsaved = dirtyTabs ? ` ${dirtyTabs} open file${dirtyTabs === 1 ? ' has' : 's have'} unsaved edits that will be discarded.` : '';
-  if (!confirm(`Delete "${node.name}"${detail}?${unsaved}`)) return false;
+  if (!(await window.studioPopup.confirm(`Delete "${node.name}"${detail}?${unsaved}`))) return false;
 
   Object.entries(editors).forEach(([tabId, editor]) => {
     if (editor.localArchiveFile?.workspace !== workspace || !affectedIds.has(String(editor.localArchiveFile.fileId))) return;
@@ -651,7 +651,7 @@ async function openLocalArchiveFile(file) {
     });
     setActiveTreeFileByTabId(id);
   } catch (error) {
-    alert(`Couldn't open ${file.name} as UTF-8 text.`);
+    window.studioPopup.alert(`Couldn't open ${file.name} as UTF-8 text.`);
   }
 }
 
@@ -665,7 +665,7 @@ function activeArchiveWorkspace() {
 async function exportImportedPack() {
   const workspace = activeArchiveWorkspace();
   if (!workspace) {
-    alert('Open a .mcpack or .mcaddon first.');
+    window.studioPopup.alert('Open a .mcpack or .mcaddon first.');
     return;
   }
 
@@ -704,7 +704,7 @@ async function exportImportedPack() {
     workspace.hasChanges = false;
   } catch (error) {
     console.error('Pack export failed:', error);
-    alert(`Couldn't build the pack: ${error.message || 'unknown error.'}`);
+    window.studioPopup.alert(`Couldn't build the pack: ${error.message || 'unknown error.'}`);
   } finally {
     exportButton.textContent = originalLabel;
     exportButton.style.pointerEvents = '';
