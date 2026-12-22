@@ -1223,6 +1223,169 @@
       color: #eee;
     }
 
+    /* new Bedrock pack dialog */
+    #create-pack-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 130;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.58);
+    }
+    #create-pack-overlay.show {
+      display: flex;
+      animation: studio-overlay-in 0.2s ease-in-out both;
+    }
+    #create-pack-box {
+      width: 520px;
+      max-width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px 22px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      background: var(--bg-4);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.46);
+      animation: studio-panel-in 0.2s ease-in-out both;
+    }
+    #create-pack-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #create-pack-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    #create-pack-close {
+      border: 0;
+      padding: 4px 8px;
+      color: var(--text-dim);
+      background: transparent;
+      font: inherit;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    #create-pack-close:hover { color: var(--text-main); }
+    #create-pack-form {
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .create-pack-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: var(--text-sub);
+      font-size: 12px;
+    }
+    .create-pack-field input:not([type="file"]),
+    .create-pack-field textarea,
+    .create-pack-field select {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 8px 9px;
+      color: var(--text-main);
+      background: var(--bg-3);
+      font: inherit;
+      font-size: 13px;
+    }
+    .create-pack-field textarea {
+      min-height: 66px;
+      resize: vertical;
+    }
+    .create-pack-field input[type="file"] {
+      width: 100%;
+      color: var(--text-body);
+      font: inherit;
+      font-size: 12px;
+    }
+    .create-pack-hint {
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    #create-pack-type-note {
+      margin: -5px 0 0;
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    #create-pack-icon-row {
+      display: grid;
+      grid-template-columns: 1fr 52px;
+      align-items: center;
+      gap: 12px;
+    }
+    #create-pack-icon-preview {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      background: var(--bg-2);
+      font-size: 10px;
+      text-align: center;
+    }
+    #create-pack-icon-preview img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+    }
+    .create-pack-conditional[hidden] { display: none; }
+    #create-pack-message {
+      min-height: 16px;
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    #create-pack-message[data-state="error"] { color: #ff8b8b; }
+    #create-pack-message[data-state="success"] { color: var(--accent); }
+    #create-pack-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 4px;
+    }
+    #create-pack-actions button {
+      min-height: 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 7px 12px;
+      color: var(--text-main);
+      background: var(--bg-6);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #create-pack-actions button:hover:not(:disabled) { border-color: var(--accent); }
+    #create-pack-actions #create-pack-submit {
+      border-color: var(--accent);
+      color: #06251b;
+      background: var(--accent);
+    }
+    #create-pack-actions button:disabled { opacity: 0.6; cursor: wait; }
+    @media (max-width: 480px) {
+      #create-pack-box { padding: 16px; }
+      #create-pack-icon-row { grid-template-columns: 1fr 44px; gap: 8px; }
+      #create-pack-icon-preview { width: 44px; height: 44px; }
+    }
+
     /* ===== cloud file browser popup ===== */
     #cloudfile-overlay {
       display: none;
@@ -2012,6 +2175,7 @@
       File
       <div class="menu-dropdown">
         <div data-action="new-file">New File</div>
+        <div data-action="create-pack">Create New Pack</div>
         <div data-action="open-file">Open File</div>
         <div data-action="save-file">Save</div>
         <div data-action="download-active-file">Download Active File</div>
@@ -2350,6 +2514,49 @@
     </div>
   </div>
 
+  <!-- ===== create a Bedrock pack in the editor ===== -->
+  <div id="create-pack-overlay" aria-hidden="true">
+    <section id="create-pack-box" role="dialog" aria-modal="true" aria-labelledby="create-pack-title" aria-describedby="create-pack-type-note">
+      <header id="create-pack-header">
+        <h2 id="create-pack-title">Create New Pack</h2>
+        <button type="button" id="create-pack-close" aria-label="Close dialog">×</button>
+      </header>
+      <form id="create-pack-form">
+        <label class="create-pack-field" for="create-pack-name">Pack name
+          <input id="create-pack-name" name="name" type="text" maxlength="64" autocomplete="off" required>
+        </label>
+        <label class="create-pack-field" for="create-pack-description">Description
+          <textarea id="create-pack-description" name="description" maxlength="256" required></textarea>
+        </label>
+        <label class="create-pack-field" for="create-pack-type">Pack type
+          <select id="create-pack-type" name="type" required>
+            <option value="script">Script pack (behavior pack)</option>
+            <option value="addon">Add-on (behavior + resource packs)</option>
+            <option value="texture">Texture pack (resource pack)</option>
+            <option value="skin">Skin pack (other)</option>
+          </select>
+        </label>
+        <p id="create-pack-type-note">Creates a local editable pack workspace. You can export it as a .mcpack or .mcaddon when ready.</p>
+        <div id="create-pack-icon-row">
+          <label class="create-pack-field" for="create-pack-icon">Pack icon <span class="create-pack-hint">optional PNG; copied to each pack in an add-on</span>
+            <input id="create-pack-icon" name="icon" type="file" accept="image/png,.png">
+          </label>
+          <div id="create-pack-icon-preview" aria-label="Pack icon preview">no icon</div>
+        </div>
+        <div class="create-pack-field create-pack-conditional" id="create-pack-skin-field" hidden>
+          <label for="create-pack-skin">Skin texture (PNG)</label>
+          <input id="create-pack-skin" name="skin" type="file" accept="image/png,.png">
+          <span class="create-pack-hint">required for a usable skin pack; use a 64×64 or 64×32 skin PNG.</span>
+        </div>
+        <p id="create-pack-message" role="status" aria-live="polite"></p>
+        <footer id="create-pack-actions">
+          <button type="button" id="create-pack-cancel">Cancel</button>
+          <button type="submit" id="create-pack-submit">Create Pack</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
   <!-- hidden file input used for "Open Local File" -->
   <input type="file" id="local-file-input" accept=".js,.mcfunction,.txt,.json,.md,.png,.tga,.ogg,.fsb" style="display:none">
   <input type="file" id="pack-file-input" accept=".mcpack,.mcaddon,application/zip" style="display:none">
@@ -2368,6 +2575,7 @@
   <script src="./js/local-files.js"></script>
   <script src="./js/media-viewers.js"></script>
   <script src="./js/project-export.js"></script>
+  <script src="./js/create-pack.js"></script>
   <script src="./js/studio-workbench.js"></script>
   <script src="./js/command-palette.js"></script>
   <script src="./js/bedrock-intelligence.js"></script>

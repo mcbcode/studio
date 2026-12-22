@@ -397,7 +397,7 @@
 
   const overlayIds = [
     'ext-detail-overlay', 'ext-perms-overlay', 'ext-manager-overlay', 'theme-guide-overlay',
-    'theme-overlay', 'cloudfile-overlay', 'openfile-overlay', 'shortcuts-overlay'
+    'theme-overlay', 'cloudfile-overlay', 'openfile-overlay', 'create-pack-overlay', 'shortcuts-overlay'
   ];
   overlayIds.forEach(id => {
     const overlay = document.getElementById(id);

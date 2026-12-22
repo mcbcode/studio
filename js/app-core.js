@@ -75,6 +75,9 @@
     const id = nextDynamicId();
     openTab(id, 'untitled', '');
   });
+  document.querySelector('[data-action="create-pack"]')?.addEventListener('click', () => {
+    window.openStudioCreatePack?.();
+  });
   document.querySelector('[data-action="open-file"]').addEventListener('click', () => {
     document.getElementById('openfile-overlay').classList.add('show');
   });
