@@ -16,6 +16,17 @@
   let captureId = null;
   let captureMessage = '';
   let codeMirrorKeyMap = null;
+  let wheelSequenceSuppressed = false;
+  let wheelSequenceTimer = null;
+
+  function extendWheelSequenceSuppression() {
+    wheelSequenceSuppressed = true;
+    clearTimeout(wheelSequenceTimer);
+    wheelSequenceTimer = setTimeout(() => {
+      wheelSequenceSuppressed = false;
+      wheelSequenceTimer = null;
+    }, 250);
+  }
 
   function normalizeBinding(value) {
     if (!value || typeof value !== 'object') return null;
@@ -459,10 +470,18 @@
   }, true);
 
   window.addEventListener('wheel', event => {
+    if (wheelSequenceSuppressed) {
+      stopEvent(event);
+      extendWheelSequenceSuppression();
+      return;
+    }
     if (captureId) {
       stopEvent(event);
       const binding = bindingFromWheel(event);
-      if (binding) setBinding(captureId, binding);
+      if (binding) {
+        setBinding(captureId, binding);
+        extendWheelSequenceSuppression();
+      }
       return;
     }
     if (overlay?.classList.contains('show')) return;

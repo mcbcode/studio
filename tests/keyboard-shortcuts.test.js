@@ -87,7 +87,9 @@ function bootManager() {
     document,
     navigator: { platform: 'Win32', userAgent: 'test browser' },
     localStorage,
-    console
+    console,
+    setTimeout,
+    clearTimeout
   }, { filename: 'keyboard-shortcuts.js' });
   return { window, document, list, overlay, windowListeners, stored };
 }
@@ -186,7 +188,7 @@ test('font-size defaults handle ctrl-plus and ctrl-minus in the editor', () => {
   assert.equal(boot.window.fontSizeDelta, -1);
 });
 
-test('alt plus mouse wheel changes editor font size and wheel gestures can be recorded', () => {
+test('alt plus mouse wheel changes editor font size and wheel gestures can be recorded without scrolling the dialog', async () => {
   const boot = bootManager();
   const editor = new FakeElement('div');
   editor.className = 'CodeMirror';
@@ -208,11 +210,14 @@ test('alt plus mouse wheel changes editor font size and wheel gestures can be re
   keydown(boot, 'AltRight', 'Alt');
   const captured = wheel(boot, 100, editor, { altKey: true });
   assert.equal(captured.immediateStopped, true);
+  const trailing = wheel(boot, 100, editor, { altKey: true });
+  assert.equal(trailing.defaultPrevented, true);
   const overrides = JSON.parse(boot.stored.get('mcbcode-studio.keyboard-shortcuts.v1'));
   assert.deepEqual(JSON.parse(JSON.stringify(overrides['font-size-wheel-increase'])), {
     type: 'wheel', direction: 'down', modifiers: ['AltRight']
   });
 
+  await new Promise(resolve => setTimeout(resolve, 270));
   keyup(boot, 'AltRight', 'Alt', editor);
   keydown(boot, 'AltRight', 'Alt', editor);
   const remapped = wheel(boot, 100, editor, { altKey: true });
