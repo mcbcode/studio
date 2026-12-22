@@ -43,7 +43,7 @@
       "additionalProperties": false,
       "properties": {
         "workspace": { "allOf": [{ "$ref": "#/$defs/stringList" }, { "items": { "enum": ["list", "read", "write", "create", "rename", "delete", "search"] } }] },
-        "editor": { "allOf": [{ "$ref": "#/$defs/stringList" }, { "items": { "enum": ["read", "modify", "save", "events"] } }] },
+        "editor": { "allOf": [{ "$ref": "#/$defs/stringList" }, { "items": { "enum": ["read", "modify", "save", "events", "wordClick"] } }] },
         "ui": { "allOf": [{ "$ref": "#/$defs/stringList" }, { "items": { "enum": ["commands", "panels", "statusBar", "contextMenus", "keybindings", "notifications", "externalLinks"] } }] },
         "storage": { "allOf": [{ "$ref": "#/$defs/stringList" }, { "items": { "enum": ["read", "write"] } }] },
         "bedrock": { "allOf": [{ "$ref": "#/$defs/stringList" }, { "items": { "enum": ["read", "modify"] } }] },

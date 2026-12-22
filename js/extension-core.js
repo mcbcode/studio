@@ -35,7 +35,8 @@
       read: 'Read the active editor and selection',
       modify: 'Change editor contents and selection',
       save: 'Save the active file',
-      events: 'Receive editor lifecycle events'
+      events: 'Receive editor lifecycle events',
+      wordClick: 'Receive Ctrl/Cmd-clicked editor words'
     }),
     ui: Object.freeze({
       commands: 'Register command-palette commands',

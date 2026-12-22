@@ -2,7 +2,7 @@
 
 This guide documents the extension format and host API implemented in this repository. It is written for extension authors and coding agents: use the manifest and method names exactly, request only the grants your code needs, and do not assume an API exists unless it is listed here.
 
-The working example is [`examples/extensions/selection-tool.studiomcbc`](examples/extensions/selection-tool.studiomcbc). The machine-readable manifest schema is [`extension-manifest-v2.schema.json`](extension-manifest-v2.schema.json).
+The working examples are [`examples/extensions/selection-tool.studiomcbc`](examples/extensions/selection-tool.studiomcbc) and [`examples/extensions/bedrock-wiki-search.studiomcbc`](examples/extensions/bedrock-wiki-search.studiomcbc). The machine-readable manifest schema is [`extension-manifest-v2.schema.json`](extension-manifest-v2.schema.json).
 
 ## quick start
 
@@ -97,6 +97,7 @@ Permissions are independent grant ids, not broad all-or-nothing categories. The 
 | `editor: ["modify"]` | `editor.modify` | change active editor text or selection; does not itself save |
 | `editor: ["save"]` | `editor.save` | save the active file using Studio’s existing save behavior |
 | `editor: ["events"]` | `editor.events` | receive editor active/change/close events (event data does not include file contents) |
+| `editor: ["wordClick"]` | `editor.wordClick` | receive `editor.wordClicked` when the user Ctrl/Cmd-clicks a word in editor text; payload does not include document contents |
 | `ui: ["commands"]` | `ui.commands` | register and run declared command-palette commands |
 | `ui: ["panels"]` | `ui.panels` | register and open declared extension panels; also required for panel lifecycle events |
 | `ui: ["statusBar"]` | `ui.statusBar` | add or update status-bar items |
@@ -204,7 +205,7 @@ if (response.ok) {
 
 Options are `method`, `headers`, and text `body`. The response provides `ok`, `status`, `statusText`, `headers` (pairs), `text()`, and `json()`. Studio mediates this request; the iframe’s native `fetch` remains unavailable.
 
-### `studio.events` — grants: `editor.events`, `workspaceEvents.receive`, or `ui.panels`
+### `studio.events` — grants: `editor.events`, `editor.wordClick`, `workspaceEvents.receive`, or `ui.panels`
 
 ```js
 const listener = studio.events.on('editor.activeChanged', event => {
@@ -213,7 +214,7 @@ const listener = studio.events.on('editor.activeChanged', event => {
 subscriptions.push(listener);
 ```
 
-Supported event names: `editor.activeChanged`, `editor.changed`, `editor.closed`, `workspace.opened`, `workspace.closed`, `workspace.filesChanged`, `ui.panelOpened`, and `ui.panelClosed`. Editor event payloads contain tab/file metadata and text length, not document contents. To read contents, the extension separately needs `editor.read`.
+Supported event names: `editor.activeChanged`, `editor.changed`, `editor.closed`, `editor.wordClicked`, `workspace.opened`, `workspace.closed`, `workspace.filesChanged`, `ui.panelOpened`, and `ui.panelClosed`. Editor lifecycle event payloads contain tab/file metadata and text length, not document contents. `editor.wordClicked` is a separate capability: it fires only for Ctrl/Cmd-clicks on a word and supplies `{ word, tabId, fileName, position, range }`, with zero-based CodeMirror positions. It does not require `editor.events` or expose surrounding source text. Studio preserves the editor’s normal click behavior unless an approved, running extension has subscribed to this event.
 
 ### `studio.bedrock`
 
@@ -223,6 +224,8 @@ Supported event names: `editor.activeChanged`, `editor.changed`, `editor.closed`
 ## example: selection wrapper
 
 The full package at [`examples/extensions/selection-tool.studiomcbc`](examples/extensions/selection-tool.studiomcbc) demonstrates a command, editor selection access, a contributed keybinding, a context-menu item, a panel, a status-bar button, private storage, an editor event, and notifications. It requests matching grants in its manifest. Import it locally to inspect the permission review and test the extension.
+
+The package at [`examples/extensions/bedrock-wiki-search.studiomcbc`](examples/extensions/bedrock-wiki-search.studiomcbc) demonstrates `editor.wordClick` and `ui.externalLinks`. The Bedrock Wiki’s DocSearch UI does not expose a shareable search-results URL, so this example opens Google results restricted to `site:wiki.bedrock.dev`; Studio asks for confirmation each time it opens the external search link.
 
 ## author checklist
 

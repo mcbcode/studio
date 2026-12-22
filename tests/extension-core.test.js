@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const Core = require('../js/extension-core.js');
 
@@ -109,4 +110,23 @@ test('fingerprint changes when package source changes', () => {
   changed.files['main.js'] += '\n// changed';
   assert.notEqual(Core.fingerprint(original), Core.fingerprint(changed));
   assert.equal(Core.fingerprint(original), Core.fingerprint(packageFixture()));
+});
+
+test('supports the granular editor word-click permission', () => {
+  const pkg = packageFixture();
+  pkg.manifest.permissions = { editor: ['wordClick'] };
+  const normalized = Core.validatePackage(pkg);
+  assert.deepEqual(Core.permissionEntries(normalized.manifest.permissions).map(item => item.key), ['editor.wordClick']);
+  assert.equal(Core.PERMISSION_SCOPES.editor.wordClick, 'Receive Ctrl/Cmd-clicked editor words');
+});
+
+test('ships a valid Bedrock Wiki search extension package with minimal grants', () => {
+  const packagePath = `${__dirname}/../examples/extensions/bedrock-wiki-search.studiomcbc`;
+  const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+  const normalized = Core.validatePackage(pkg);
+  assert.equal(normalized.manifest.id, 'mcbcode.bedrock-wiki-search');
+  assert.deepEqual(normalized.manifest.permissions.editor, ['wordClick']);
+  assert.deepEqual(normalized.manifest.permissions.ui, ['externalLinks']);
+  assert.match(normalized.files['main.js'], /editor\.wordClicked/);
+  assert.match(normalized.files['main.js'], /site:wiki\.bedrock\.dev/);
 });

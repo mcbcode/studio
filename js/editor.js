@@ -641,6 +641,44 @@
     findBar.querySelector('.fr-replace-all').addEventListener('click', () => replaceAll(id));
   }
 
+  function editorWordAtPoint(cm, event) {
+    if (!event.target?.closest?.('.CodeMirror-line')) return null;
+    const position = cm.coordsChar({ left: event.clientX, top: event.clientY }, 'window');
+    const line = cm.getLine(position.line);
+    if (!line) return null;
+
+    const isWordCharacter = character => /[\p{L}\p{N}_$:@/-]/u.test(character);
+    let index = position.ch;
+    if (index >= line.length) {
+      const lineEnd = cm.charCoords({ line: position.line, ch: line.length }, 'window');
+      if (event.clientX > lineEnd.left + 2) return null;
+      index = line.length - 1;
+    } else if (!isWordCharacter(line[index])) {
+      if (index <= 0 || !isWordCharacter(line[index - 1])) return null;
+      const boundary = cm.charCoords({ line: position.line, ch: index }, 'window');
+      if (event.clientX > boundary.left + 2) return null;
+      index -= 1;
+    }
+    if (index < 0 || !isWordCharacter(line[index])) return null;
+
+    let start = index;
+    let end = index + 1;
+    while (start > 0 && isWordCharacter(line[start - 1])) {
+      start -= 1;
+      if (index - start >= 120) return null;
+    }
+    while (end < line.length && isWordCharacter(line[end])) {
+      end += 1;
+      if (end - start > 120) return null;
+    }
+    if (end - start > 120) return null;
+    return {
+      word: line.slice(start, end),
+      position: { line: position.line, ch: position.ch },
+      range: { from: { line: position.line, ch: start }, to: { line: position.line, ch: end } }
+    };
+  }
+
   // ================= tabs: opening =================
   // saveId/fileId/projectCode: pass these for cloud files so Ctrl+S syncs content
   // and renaming syncs the filename back to the right project. leave them undefined
@@ -736,6 +774,23 @@
 
       cm.getWrapperElement().style.fontSize = `${preferences.fontSize || 14}px`;
       editors[id] = { cm, saveId: saveId || null, fileId: fileId || null, projectCode: projectCode || null, localArchiveFile: localArchiveFile || null, dirty: false };
+      cm.getWrapperElement().addEventListener('click', event => {
+        if (event.button !== 0 || !(event.ctrlKey || event.metaKey)) return;
+        const hit = editorWordAtPoint(cm, event);
+        if (!hit) return;
+        const tabLabel = studioFindByData('.tab', 'tab', id)?.querySelector('.tab-label')?.textContent || label || 'untitled';
+        const delivered = window.studioExtensionEmit?.('editor.wordClicked', {
+          word: hit.word,
+          tabId: id,
+          fileName: tabLabel,
+          position: hit.position,
+          range: hit.range
+        });
+        if (delivered) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }, true);
       applyFilenameToEditor(id, cm, label);
       window.studioBedrockEditorReady?.(id, cm, label);
       window.studioGeometryEditorReady?.(id, cm, label, panel);

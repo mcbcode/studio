@@ -11,7 +11,7 @@
   const MAX_FILE_CHARS = 1_000_000;
   const MAX_STORAGE_CHARS = 64_000;
   const EVENT_NAMES = new Set([
-    'editor.activeChanged', 'editor.changed', 'editor.closed',
+    'editor.activeChanged', 'editor.changed', 'editor.closed', 'editor.wordClicked',
     'workspace.opened', 'workspace.closed', 'workspace.filesChanged',
     'ui.panelOpened', 'ui.panelClosed'
   ]);
@@ -28,6 +28,7 @@
     'editor.modify': 'Change editor contents and selection',
     'editor.save': 'Save the active file',
     'editor.events': 'Receive editor lifecycle events',
+    'editor.wordClick': 'Receive Ctrl/Cmd-clicked editor words',
     'ui.commands': 'Register command-palette commands',
     'ui.panels': 'Open extension panels',
     'ui.statusBar': 'Add status-bar items',
@@ -553,9 +554,14 @@
   }
 
   function sendEvent(runtime, name, payload) {
-    if (!runtime.subscriptions.has(name) || !runtime.port) return;
-    try { runtime.port.postMessage({ kind: 'event', event: name, payload }); }
-    catch (error) { console.warn('Studio could not send an extension event:', error); }
+    if (!runtime.subscriptions.has(name) || !runtime.port) return false;
+    try {
+      runtime.port.postMessage({ kind: 'event', event: name, payload });
+      return true;
+    } catch (error) {
+      console.warn('Studio could not send an extension event:', error);
+      return false;
+    }
   }
 
   function commandMetadata(runtime, commandId) {
@@ -682,6 +688,7 @@
   }
 
   function eventPermission(name) {
+    if (name === 'editor.wordClicked') return 'editor.wordClick';
     if (name.startsWith('editor.')) return 'editor.events';
     if (name.startsWith('workspace.')) return 'workspaceEvents.receive';
     if (name.startsWith('ui.')) return 'ui.panels';
@@ -1196,8 +1203,10 @@
       return items;
     },
     emit(name, payload) {
-      if (!EVENT_NAMES.has(name)) return;
-      running.forEach(runtime => sendEvent(runtime, name, payload || {}));
+      if (!EVENT_NAMES.has(name)) return false;
+      let delivered = false;
+      running.forEach(runtime => { if (sendEvent(runtime, name, payload || {})) delivered = true; });
+      return delivered;
     }
   };
 

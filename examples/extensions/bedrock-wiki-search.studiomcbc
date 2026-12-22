@@ -1,0 +1,18 @@
+{
+  "manifest": {
+    "formatVersion": 2,
+    "id": "mcbcode.bedrock-wiki-search",
+    "name": "Bedrock Wiki Word Search",
+    "version": "1.0.0",
+    "description": "Ctrl/Cmd-click a word in code to search Bedrock Wiki pages in a new tab.",
+    "author": "mcbCode Studio examples",
+    "entry": "main.js",
+    "permissions": {
+      "editor": ["wordClick"],
+      "ui": ["externalLinks"]
+    }
+  },
+  "files": {
+    "main.js": "module.exports.activate = ({ subscriptions }) => {\n  subscriptions.push(studio.events.on('editor.wordClicked', event => {\n    const word = typeof event?.word === 'string' ? event.word.trim() : '';\n    if (!word || word.length > 120) return;\n\n    const searchUrl = new URL('https://www.google.com/search');\n    searchUrl.searchParams.set('q', 'site:wiki.bedrock.dev ' + word);\n    studio.ui.openExternal(searchUrl.href).catch(error => {\n      console.warn('Bedrock Wiki Search could not open results:', error.message);\n    });\n  }));\n};"
+  }
+}
