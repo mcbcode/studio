@@ -15,24 +15,30 @@
   const projectTreeCache = new Map(); // project code -> files array (no contents, just the tree)
   let projectListCache = null;        // result of GET /projects
 
-  function loadCloudFile(saveId) {
+  function cloudContentToText(content, filename) {
+    if (typeof content === 'string') return content;
+    if (/\.json$/i.test(String(filename || '')) && content !== undefined) {
+      try {
+        const serialized = JSON.stringify(content, null, 2);
+        if (typeof serialized === 'string') return serialized;
+      }
+      catch (_) { /* report the usual unreadable-content error below */ }
+    }
+    throw new Error('the server did not return readable text for this file.');
+  }
+  function loadCloudFile(saveId, filename) {
     const key = String(saveId);
     if (!cloudFileCache.has(key)) {
       const pending = api('/save?id=' + encodeURIComponent(key))
-        .then(data => {
-          if (!data || typeof data.content !== 'string') {
-            throw new Error('the server did not return readable text for this file.');
-          }
-          return { content: data.content };
-        });
+        .then(data => ({ content: cloudContentToText(data?.content, filename) }));
       pending.catch(() => cloudFileCache.delete(key)); // failed fetches arent cached, so retrying works
       cloudFileCache.set(key, pending);
     }
     return cloudFileCache.get(key);
   }
   async function loadCloudTextFile(file) {
-    if (file.save_id != null) return loadCloudFile(file.save_id);
-    if (typeof file.content === 'string') return { content: file.content };
+    if (file.save_id != null) return loadCloudFile(file.save_id, file.name);
+    if (file.content !== undefined) return { content: cloudContentToText(file.content, file.name) };
 
     const urlValue = file.download_url || file.asset_url || file.r2_url || file.file_url || file.url;
     if (!urlValue) throw new Error('no readable text content or download URL is available for this file.');
@@ -143,6 +149,11 @@
         projectTreeCache.set(code, data.files);
       }
       const files = projectTreeCache.get(code);
+      const sameProject = currentProject?.code != null && String(currentProject.code) === String(code);
+      if (!sameProject && window.studioPrepareWorkspaceSwitch && !(await window.studioPrepareWorkspaceSwitch())) {
+        await renderProjectList();
+        return;
+      }
       if (currentProject?.localArchive) {
         await window.studioPersistLocalArchiveWorkspace?.(currentProject.workspace);
       }
@@ -257,6 +268,106 @@
   // show the real project tree when available; otherwise list only actual open tabs.
   let currentProject = null; // { code, name, files } — set by openProject() above
   const collapsedFolders = new Set(); // folder ids the user has manually collapsed
+  const localExplorerFiles = new Map();
+  const LOCAL_EXPLORER_FILES_KEY = 'mcbcode-studio.local-explorer-files.v1';
+
+  try {
+    const savedFiles = JSON.parse(localStorage.getItem(LOCAL_EXPLORER_FILES_KEY) || '[]');
+    if (Array.isArray(savedFiles)) savedFiles.forEach(file => {
+      if (file && file.id && file.name && typeof file.content === 'string') {
+        localExplorerFiles.set(String(file.id), { ...file, id: String(file.id) });
+      }
+    });
+  } catch (error) {
+    console.warn('Could not restore local Explorer files:', error);
+  }
+
+  function persistLocalExplorerFiles() {
+    clearTimeout(localExplorerPersistTimer);
+    localExplorerPersistTimer = null;
+    try {
+      const files = [...localExplorerFiles.values()]
+        .filter(file => !file.mediaKind && typeof file.content === 'string')
+        .map(({ id, name, content }) => ({ id, name, content }));
+      localStorage.setItem(LOCAL_EXPLORER_FILES_KEY, JSON.stringify(files));
+    } catch (error) {
+      console.warn('Local Explorer files could not be fully saved:', error);
+    }
+  }
+
+  let localExplorerPersistTimer = null;
+  function scheduleLocalExplorerFilesPersist() {
+    clearTimeout(localExplorerPersistTimer);
+    localExplorerPersistTimer = setTimeout(persistLocalExplorerFiles, 250);
+  }
+  window.addEventListener('beforeunload', persistLocalExplorerFiles);
+
+  function registerLocalExplorerFile(file) {
+    if (!file || !file.id || !file.name) return null;
+    const id = String(file.id);
+    const previous = localExplorerFiles.get(id) || {};
+    const record = {
+      ...previous,
+      ...file,
+      id,
+      name: String(file.name),
+      content: typeof file.content === 'string' ? file.content : previous.content || ''
+    };
+    localExplorerFiles.set(id, record);
+    scheduleLocalExplorerFilesPersist();
+    renderSidebarTree();
+    return record;
+  }
+  window.studioRegisterLocalExplorerFile = registerLocalExplorerFile;
+  window.studioGetLocalExplorerFile = id => localExplorerFiles.get(String(id)) || null;
+  window.studioUpdateLocalExplorerFile = (id, patch) => {
+    const file = localExplorerFiles.get(String(id));
+    if (!file) return false;
+    const changes = patch || {};
+    Object.assign(file, changes);
+    scheduleLocalExplorerFilesPersist();
+    if (Object.prototype.hasOwnProperty.call(changes, 'name')) renderSidebarTree();
+    return true;
+  };
+  window.studioOpenLocalExplorerFile = id => {
+    const file = localExplorerFiles.get(String(id));
+    if (!file) return false;
+    if (document.querySelector(`.tab[data-tab="${CSS.escape(file.id)}"]`)) {
+      activateTab(file.id);
+      return true;
+    }
+    if (file.mediaKind) {
+      openMediaTab(file.id, file.name, file.mediaKind, file.source, 'local file');
+      if (mediaViewers[file.id]) mediaViewers[file.id].localExplorerFileId = file.id;
+    } else {
+      openTab(file.id, file.name, file.content, null, null, null, null, file.id);
+    }
+    return true;
+  };
+
+  function renderLocalExplorerFiles(container) {
+    if (!localExplorerFiles.size) return;
+    const heading = document.createElement('div');
+    heading.className = 'explorer-section-title';
+    heading.textContent = 'local files';
+    container.appendChild(heading);
+    [...localExplorerFiles.values()].sort((a, b) => a.name.localeCompare(b.name)).forEach(file => {
+      const row = document.createElement('div');
+      row.className = 'file-item local-explorer-file' +
+        (document.querySelector('#tab-bar .tab.active')?.dataset.tab === file.id ? ' active' : '');
+      row.dataset.file = file.id;
+      row.dataset.label = file.name;
+      row.dataset.localExplorerFile = file.id;
+      row.textContent = file.name;
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      row.addEventListener('click', () => window.studioOpenLocalExplorerFile(file.id));
+      row.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); row.click(); }
+      });
+      container.appendChild(row);
+    });
+  }
 
   function refreshProjectMenu() {
     const action = document.getElementById('close-project-action');
@@ -298,13 +409,14 @@
       sidebarTitle.textContent = 'Explorer';
       sidebarContent.replaceChildren();
       const tabs = [...document.querySelectorAll('#tab-bar .tab')];
-      if (!tabs.length) {
+      const localIds = new Set(localExplorerFiles.keys());
+      if (!tabs.length && !localExplorerFiles.size) {
         const empty = document.createElement('div');
         empty.className = 'explorer-empty';
         empty.textContent = 'no files';
         sidebarContent.appendChild(empty);
       } else {
-        tabs.forEach(tab => {
+        tabs.filter(tab => !localIds.has(tab.dataset.tab)).forEach(tab => {
           const id = tab.dataset.tab;
           const label = tab.querySelector('.tab-label')?.textContent || 'untitled';
           const row = document.createElement('div');
@@ -321,6 +433,7 @@
           sidebarContent.appendChild(row);
         });
       }
+      renderLocalExplorerFiles(sidebarContent);
       window.studioRefreshSidebarTitle?.();
       window.updateStudioStatus?.();
       return;
@@ -334,7 +447,8 @@
     const treeRoot = document.createElement('div');
     sidebarContent.appendChild(treeRoot);
     buildTreeLevel(treeRoot, null, 0);
-    if (!currentProject.files.some(file => file.type === 'file')) {
+    renderLocalExplorerFiles(sidebarContent);
+    if (!currentProject.files.some(file => file.type === 'file') && !localExplorerFiles.size) {
       const empty = document.createElement('div');
       empty.className = 'explorer-empty';
       empty.textContent = 'no files';
@@ -342,6 +456,7 @@
     }
   }
   window.renderStudioExplorer = renderSidebarTree;
+  window.addEventListener('DOMContentLoaded', renderSidebarTree, { once: true });
 
   function buildTreeLevel(container, parentId, depth) {
     const children = currentProject.files

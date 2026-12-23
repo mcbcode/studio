@@ -295,7 +295,7 @@
   async function openPackInEditor(file, extension) {
     const workspace = await loadArchiveWorkspace(file, extension);
     const projectName = file.name.replace(/\.(mcpack|mcaddon)$/i, '');
-    activateLocalArchiveWorkspace(workspace, projectName);
+    if (!(await activateLocalArchiveWorkspace(workspace, projectName))) return false;
     await persistInitialLocalArchiveWorkspace(workspace);
     document.getElementById('sidebar-wrap')?.classList.remove('collapsed');
     overlay.classList.remove('show');

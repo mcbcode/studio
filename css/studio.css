@@ -214,6 +214,14 @@ button.activity-icon:focus-visible {
   color: var(--text-muted);
   font-size: 12px;
 }
+.explorer-section-title {
+  padding: 10px 12px 5px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .bedrock-geometry-preview {
   display: flex;
   height: 230px;

@@ -47,7 +47,8 @@
           projectCode: entry.projectCode,
           dirty: !!entry.dirty,
           localArchive: !!entry.localArchiveFile,
-          localArchivePath: entry.localArchiveFile?.treeFile?.virtualPath || null
+          localArchivePath: entry.localArchiveFile?.treeFile?.virtualPath || null,
+          localExplorerFileId: entry.localExplorerFileId || null
         };
         try {
           localStorage.setItem(tabStorageKey(id), JSON.stringify(snapshot));
@@ -683,8 +684,13 @@
   // saveId/fileId/projectCode: pass these for cloud files so Ctrl+S syncs content
   // and renaming syncs the filename back to the right project. leave them undefined
   // for local/new/scratch files (Save just shows a "can't save" note; rename stays local-only).
-  function openTab(id, label, content, saveId, fileId, projectCode, localArchiveFile) {
+  function openTab(id, label, content, saveId, fileId, projectCode, localArchiveFile, localExplorerFileId) {
     id = String(id);
+    localExplorerFileId = localExplorerFileId || editors[id]?.localExplorerFileId || null;
+    if (!localExplorerFileId && !saveId && !fileId && !projectCode && !localArchiveFile) {
+      localExplorerFileId = id;
+      window.studioRegisterLocalExplorerFile?.({ id, name: label, content });
+    }
     let tab = studioFindByData('.tab', 'tab', id);
 
     if (!tab) {
@@ -763,7 +769,7 @@
       });
 
       cm.getWrapperElement().style.fontSize = `${preferences.fontSize || 14}px`;
-      editors[id] = { cm, saveId: saveId || null, fileId: fileId || null, projectCode: projectCode || null, localArchiveFile: localArchiveFile || null, dirty: false };
+      editors[id] = { cm, saveId: saveId || null, fileId: fileId || null, projectCode: projectCode || null, localArchiveFile: localArchiveFile || null, localExplorerFileId, dirty: false };
       cm.getWrapperElement().addEventListener('click', event => {
         if (event.button !== 0 || !(event.ctrlKey || event.metaKey)) return;
         const hit = editorWordAtPoint(cm, event);
@@ -786,6 +792,9 @@
       window.studioGeometryEditorReady?.(id, cm, label, panel);
       cm.on('change', () => {
         markDirty(id, true);
+        if (editors[id]?.localExplorerFileId) {
+          window.studioUpdateLocalExplorerFile?.(editors[id].localExplorerFileId, { content: cm.getValue() });
+        }
         if (editors[id]?.localArchiveFile) {
           window.studioScheduleLocalArchiveWorkspacePersist?.(editors[id].localArchiveFile.workspace);
         }
@@ -840,8 +849,28 @@
         const localArchiveFile = snapshot.localArchivePath
           ? window.studioResolveLocalArchiveFile?.(snapshot.localArchivePath) || null
           : null;
+        const activeWorkspace = typeof currentProject !== 'undefined' ? currentProject : null;
+        const localExplorerFileId = snapshot.localExplorerFileId ? String(snapshot.localExplorerFileId) : null;
+        if (localExplorerFileId) {
+          window.studioRegisterLocalExplorerFile?.({
+            id: localExplorerFileId,
+            name: snapshot.label || 'untitled',
+            content: snapshot.content
+          });
+        } else if (snapshot.localArchive) {
+          if (!activeWorkspace?.localArchive || !localArchiveFile || localArchiveFile.workspace !== activeWorkspace.workspace) return;
+        } else if (snapshot.projectCode != null) {
+          const matchesProject = activeWorkspace?.code && String(snapshot.projectCode) === String(activeWorkspace.code) &&
+            activeWorkspace.files.some(file =>
+              (snapshot.fileId != null && String(file.id) === String(snapshot.fileId)) ||
+              (snapshot.saveId != null && String(file.save_id) === String(snapshot.saveId))
+            );
+          if (!matchesProject) return;
+        } else if (activeWorkspace) {
+          return;
+        }
         openTab(id, snapshot.label || 'untitled', snapshot.content, snapshot.saveId || null,
-          snapshot.fileId ?? null, snapshot.projectCode || null, localArchiveFile);
+          snapshot.fileId ?? null, snapshot.projectCode || null, localArchiveFile, localExplorerFileId);
         if (localArchiveFile?.zip && localArchiveFile.zipPath) {
           const archiveEntry = localArchiveFile.zip.file(localArchiveFile.zipPath, snapshot.content);
           if (localArchiveFile.treeFile) localArchiveFile.treeFile.zipEntry = archiveEntry;
@@ -875,7 +904,7 @@
     let id;
     do {
       id = `dyn${dynamicTabCounter++}`;
-    } while (editors[id] || studioFindByData('.tab', 'tab', id));
+    } while (editors[id] || studioFindByData('.tab', 'tab', id) || window.studioGetLocalExplorerFile?.(id));
     return id;
   }
 
@@ -977,6 +1006,9 @@
       scheduleOpenTabsPersist();
 
       const entry = editors[id];
+      if (entry?.localExplorerFileId) {
+        window.studioUpdateLocalExplorerFile?.(entry.localExplorerFileId, { name: newName });
+      }
       if (entry?.localArchiveFile) {
         try {
           if (!window.studioArchiveRenameItem) throw new Error('archive rename is unavailable.');
@@ -1110,6 +1142,13 @@
       tab.querySelector('.close-btn')?.click();
     });
     return true;
+  };
+  window.studioPrepareWorkspaceSwitch = async () => {
+    const tabs = [...document.querySelectorAll('#tab-bar .tab')];
+    if (!tabs.length) return true;
+    const hasDirtyTabs = tabs.some(tab => editors[tab.dataset.tab]?.dirty);
+    if (hasDirtyTabs && !(await window.studioPopup.confirm('Switch workspace and close all open tabs? Unsaved changes will be lost.'))) return false;
+    return window.studioCloseAllTabs({ confirmDirty: false });
   };
 
   // ================= sidebar: clicking a file opens/activates its tab =================

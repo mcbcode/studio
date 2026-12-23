@@ -228,7 +228,7 @@
       return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     }
     if (file.save_id != null && typeof window.loadCloudFile === 'function') {
-      const result = await window.loadCloudFile(file.save_id);
+      const result = await window.loadCloudFile(file.save_id, file.name);
       if (typeof result?.content !== 'string') throw new Error(`Could not read ${path} as text.`);
       return result.content;
     }

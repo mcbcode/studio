@@ -84,7 +84,7 @@
     }
 
     if (file.save_id != null && typeof loadCloudFile === 'function') {
-      const saved = await loadCloudFile(file.save_id);
+      const saved = await loadCloudFile(file.save_id, file.name);
       return new TextEncoder().encode(saved.content || '');
     }
 

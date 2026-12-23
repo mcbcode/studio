@@ -90,7 +90,11 @@ window.studioResolveLocalArchiveFile = path => {
   } : null;
 };
 
-function activateLocalArchiveWorkspace(workspace, name) {
+async function activateLocalArchiveWorkspace(workspace, name) {
+  if (currentProject?.localArchive) {
+    await window.studioPersistLocalArchiveWorkspace?.(currentProject.workspace);
+  }
+  if (window.studioPrepareWorkspaceSwitch && !(await window.studioPrepareWorkspaceSwitch())) return false;
   archiveWorkspaces.add(workspace);
   latestArchiveWorkspace = workspace;
   currentProject = {
@@ -108,13 +112,14 @@ function activateLocalArchiveWorkspace(workspace, name) {
   window.studioSyncBedrockProfile?.();
   window.refreshStudioExportMenu?.();
   renderSidebarTree();
+  return true;
 }
 
 window.studioRestoreLocalArchiveWorkspace = async archive => {
   if (typeof JSZip === 'undefined') throw new Error('The archive reader did not load.');
   const file = new File([archive.blob], archive.filename || 'workspace.mcpack', { type: 'application/zip' });
   const workspace = await loadArchiveWorkspace(file, archive.extension || file.name.split('.').pop().toLowerCase());
-  activateLocalArchiveWorkspace(workspace, archive.name);
+  await activateLocalArchiveWorkspace(workspace, archive.name);
 };
 
 window.studioDiscardLocalArchiveWorkspace = workspace => {
@@ -129,23 +134,32 @@ document.getElementById('btn-open-local').addEventListener('click', () => {
 });
 
 localFileInput.addEventListener('change', async () => {
-  const file = localFileInput.files[0];
-  if (!file) return;
-  const id = nextDynamicId();
-  const mediaKind = mediaKindForFilename(file.name);
-  if (mediaKind) {
-    openMediaTab(id, file.name, mediaKind, file, 'local file');
-    document.getElementById('openfile-overlay').classList.remove('show');
-    localFileInput.value = '';
-    return;
-  }
+  const files = [...localFileInput.files];
+  if (!files.length) return;
+  const errors = [];
+  let opened = 0;
   try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const content = decodeTextBytes(bytes, file.name);
-    openTab(id, file.name, content);
-    document.getElementById('openfile-overlay').classList.remove('show');
-  } catch (error) {
-    window.studioPopup.alert(`Couldn't open ${file.name} as editable UTF-8 text: ${error.message}`);
+    for (const file of files) {
+      const id = nextDynamicId();
+      const mediaKind = mediaKindForFilename(file.name);
+      if (mediaKind) {
+        window.studioRegisterLocalExplorerFile?.({ id, name: file.name, mediaKind, source: file });
+        openMediaTab(id, file.name, mediaKind, file, 'local file');
+        if (mediaViewers[id]) mediaViewers[id].localExplorerFileId = id;
+        opened++;
+        continue;
+      }
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const content = decodeTextBytes(bytes, file.name);
+        openTab(id, file.name, content, null, null, null, null, id);
+        opened++;
+      } catch (error) {
+        errors.push(`${file.name}: ${error.message}`);
+      }
+    }
+    if (opened) document.getElementById('openfile-overlay').classList.remove('show');
+    if (errors.length) window.studioPopup.alert(`Couldn't open ${errors.length} file${errors.length === 1 ? '' : 's'}:\n${errors.join('\n')}`);
   } finally {
     localFileInput.value = '';
   }
@@ -185,7 +199,7 @@ packFileInput.addEventListener('change', async () => {
   try {
     const workspace = await loadArchiveWorkspace(file, extension);
     const projectName = file.name.replace(/\.(mcpack|mcaddon)$/i, '');
-    activateLocalArchiveWorkspace(workspace, projectName);
+    if (!(await activateLocalArchiveWorkspace(workspace, projectName))) return;
     await persistInitialLocalArchiveWorkspace(workspace);
     document.getElementById('openfile-overlay').classList.remove('show');
 

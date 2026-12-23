@@ -172,7 +172,7 @@
       if (file.type === 'file') {
         if (!file.save_id) { window.studioPopup.alert('this kind of file cant be renamed from here yet'); return; }
         const entry = tabId ? editors[tabId] : null;
-        content = entry ? entry.cm.getValue() : (await loadCloudFile(file.save_id)).content;
+        content = entry ? entry.cm.getValue() : (await loadCloudFile(file.save_id, file.name)).content;
       }
       await api('/project/file', {
         method: 'POST',
@@ -362,10 +362,16 @@
       const file = currentProject.files.find(item => String(item.id) === String(fileId));
       if (file) deleteTreeItem(file); else handled = false;
     } else if (event.key === 'F2' && openFileRow) {
-      window.activateTab?.(openFileRow.dataset.file);
+      if (openFileRow.dataset.localExplorerFile && !window.studioFindByData?.('.tab', 'tab', openFileRow.dataset.file)) {
+        window.studioOpenLocalExplorerFile?.(openFileRow.dataset.localExplorerFile);
+      } else {
+        window.activateTab?.(openFileRow.dataset.file);
+      }
       setTimeout(renameActiveTab, 0);
     } else if (event.key === 'Delete' && openFileRow) {
-      window.studioFindByData?.('.tab', 'tab', openFileRow.dataset.file)?.querySelector('.close-btn')?.click();
+      const tab = window.studioFindByData?.('.tab', 'tab', openFileRow.dataset.file);
+      if (tab) tab.querySelector('.close-btn')?.click();
+      else handled = false;
     } else if (event.key === 'F2') renameActiveTab();
     else if (!inEditor) handled = false;
     else if (ctrl && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'g') actions.goToLine();
@@ -420,7 +426,7 @@
           { label: 'copy path', run: () => copyText(pathOf(file)) }
         ];
       }
-    } else if (target.closest?.('#sidebar-content') && currentProject) {
+    } else if (target.closest?.('#sidebar-content') && currentProject && !openFileRow) {
       const localArchive = !!currentProject.localArchive;
       items = [
         { label: 'new file', disabled: !localArchive, title: localArchive ? '' : 'cloud file creation is not available in this editor yet', run: () => createArchiveItem(null, 'file') },
@@ -430,13 +436,16 @@
       ];
     } else if (openFileRow) {
       const id = openFileRow.dataset.file;
-      items = [
-        { label: 'open', run: () => window.activateTab?.(id) },
-        { label: 'rename', key: 'F2', run: () => { window.activateTab?.(id); setTimeout(renameActiveTab, 0); } },
-        { label: 'close tab', key: `${mod}+W`, run: () => window.studioFindByData?.('.tab', 'tab', id)?.querySelector('.close-btn')?.click() },
-        'sep',
-        { label: 'copy name', run: () => copyText(openFileRow.dataset.label || openFileRow.textContent) }
-      ];
+      const localId = openFileRow.dataset.localExplorerFile;
+      const tabIsOpen = !!window.studioFindByData?.('.tab', 'tab', id);
+      items = [{ label: 'open', run: () => localId ? window.studioOpenLocalExplorerFile?.(localId) : window.activateTab?.(id) }];
+      if (!localId || tabIsOpen) {
+        items.push(
+          { label: 'rename', key: 'F2', run: () => { localId ? window.studioOpenLocalExplorerFile?.(localId) : window.activateTab?.(id); setTimeout(renameActiveTab, 0); } },
+          { label: 'close tab', key: `${mod}+W`, run: () => window.studioFindByData?.('.tab', 'tab', id)?.querySelector('.close-btn')?.click() }
+        );
+      }
+      items.push('sep', { label: 'copy name', run: () => copyText(openFileRow.dataset.label || openFileRow.textContent) });
     } else if (cmEl) {
       const cm = cmEl.CodeMirror;
       if (cm) {

@@ -81,7 +81,7 @@
     if (opened) return opened[1].cm.getValue();
     if (file.zipEntry) return file.zipEntry.async('string');
     if (file.save_id && typeof api === 'function') {
-      const saved = await loadCloudFile(file.save_id);
+      const saved = await loadCloudFile(file.save_id, file.name);
       return typeof saved?.content === 'string' ? saved.content : null;
     }
     return null;
