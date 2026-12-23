@@ -137,6 +137,19 @@ function wheel(boot, deltaY, target = new FakeElement(), modifiers = {}) {
   return event;
 }
 
+function legacyWheel(boot, type, values, target = new FakeElement()) {
+  const event = {
+    ...values, target, cancelable: true, defaultPrevented: false, immediateStopped: false,
+    ctrlKey: !!values.ctrlKey, metaKey: !!values.metaKey,
+    altKey: !!values.altKey, shiftKey: !!values.shiftKey,
+    preventDefault() { this.defaultPrevented = true; },
+    stopImmediatePropagation() { this.immediateStopped = true; },
+    stopPropagation() {}
+  };
+  boot.windowListeners[type](event);
+  return event;
+}
+
 test('shortcut capture records the physical left/right modifier and reset removes only that override', () => {
   const boot = bootManager();
   const list = boot.list;
@@ -223,6 +236,24 @@ test('alt plus mouse wheel changes editor font size and wheel gestures can be re
   const remapped = wheel(boot, 100, editor, { altKey: true });
   assert.equal(remapped.defaultPrevented, true);
   assert.equal(boot.window.fontSizeDelta, 1);
+});
+
+test('legacy mouse-wheel event formats can be recorded and prevented', () => {
+  for (const [type, values, direction] of [
+    ['mousewheel', { wheelDelta: -120, altKey: true, ctrlKey: true }, 'down'],
+    ['mousewheel', { wheelDeltaY: 120, altKey: true, ctrlKey: true }, 'up'],
+    ['DOMMouseScroll', { detail: 3, altKey: true, ctrlKey: true }, 'down']
+  ]) {
+    const boot = bootManager();
+    click(boot.list, rowFor(boot.list, 'font-size-wheel-increase').querySelector('.shortcut-bind'));
+    const captured = legacyWheel(boot, type, values);
+    assert.equal(captured.defaultPrevented, true);
+    assert.equal(captured.immediateStopped, true);
+    const overrides = JSON.parse(boot.stored.get('mcbcode-studio.keyboard-shortcuts.v1'));
+    assert.deepEqual(JSON.parse(JSON.stringify(overrides['font-size-wheel-increase'])), {
+      type: 'wheel', direction, modifiers: ['ControlLeft', 'AltLeft']
+    });
+  }
 });
 
 test('extension shortcuts are editable and dispatch their registered command', () => {

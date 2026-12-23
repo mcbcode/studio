@@ -360,7 +360,11 @@
   }
 
   function bindingFromWheel(event) {
-    const direction = event.deltaY < 0 ? 'up' : event.deltaY > 0 ? 'down' : null;
+    const deltaY = typeof event.deltaY === 'number' && event.deltaY !== 0 ? event.deltaY
+      : typeof event.wheelDeltaY === 'number' && event.wheelDeltaY !== 0 ? -event.wheelDeltaY
+        : typeof event.wheelDelta === 'number' && event.wheelDelta !== 0 ? -event.wheelDelta
+          : typeof event.detail === 'number' && event.detail !== 0 ? event.detail : 0;
+    const direction = deltaY < 0 ? 'up' : deltaY > 0 ? 'down' : null;
     if (!direction) return null;
     const modifierFlags = { Control: !!event.ctrlKey, Meta: !!event.metaKey, Alt: !!event.altKey, Shift: !!event.shiftKey };
     const modifiers = [...pressedModifiers].filter(code => {
@@ -469,7 +473,7 @@
     }
   }, true);
 
-  window.addEventListener('wheel', event => {
+  const handleWheelEvent = event => {
     if (wheelSequenceSuppressed) {
       stopEvent(event);
       extendWheelSequenceSuppression();
@@ -496,7 +500,10 @@
     } catch (error) {
       console.warn('Shortcut action failed:', error);
     }
-  }, { capture: true, passive: false });
+  };
+  ['wheel', 'mousewheel', 'DOMMouseScroll'].forEach(type => {
+    window.addEventListener(type, handleWheelEvent, { capture: true, passive: false });
+  });
 
   window.addEventListener('keyup', event => {
     if (captureId) stopEvent(event);
