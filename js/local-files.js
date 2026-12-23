@@ -398,7 +398,7 @@ function archiveHasSibling(files, parentId, name, exceptId) {
     String(file.parent_id ?? '') === parentKey && file.name.toLocaleLowerCase() === name.toLocaleLowerCase());
 }
 
-async function createArchiveTreeItem(parentId, rawName, type) {
+async function createArchiveTreeItem(parentId, rawName, type, initialContent = '') {
   const project = currentProject;
   const workspace = project && project.localArchive ? project.workspace : null;
   if (!workspace) throw new Error('open an imported pack before creating files or folders.');
@@ -424,7 +424,8 @@ async function createArchiveTreeItem(parentId, rawName, type) {
     zipEntry = zip.files[directoryPath] || null;
     fileEntry = { virtualPath, virtualPrefix, zip, zipPath: directoryPath, zipEntry, isDirectory: true };
   } else {
-    zipEntry = zip.file(zipPath, '');
+    const isBinary = initialContent instanceof Uint8Array || initialContent instanceof ArrayBuffer;
+    zipEntry = zip.file(zipPath, initialContent, { binary: isBinary });
     fileEntry = { virtualPath, virtualPrefix, zip, zipPath, zipEntry, isDirectory: false };
   }
 
@@ -573,6 +574,147 @@ async function renameArchiveTreeItem(node, rawName) {
   return node;
 }
 
+function getArchiveMovePlan(workspace, node, destinationParentId) {
+  if (!workspace || !node || !workspace.files.includes(node)) throw new Error('the archive item is no longer available.');
+  if (node.virtualRoot) throw new Error('the pack container itself cannot be moved.');
+  const parent = destinationParentId == null
+    ? null
+    : workspace.files.find(file => String(file.id) === String(destinationParentId));
+  if (destinationParentId != null && (!parent || parent.type !== 'folder')) {
+    throw new Error('the destination folder no longer exists.');
+  }
+  if (String(node.parent_id ?? '') === String(parent?.id ?? '')) return { noOp: true, node, parent };
+
+  const affectedNodes = node.type === 'folder' ? archiveNodeDescendants(workspace.files, node) : [node];
+  const affectedIds = new Set(affectedNodes.map(file => String(file.id)));
+  if (parent && affectedIds.has(String(parent.id))) throw new Error('a folder cannot be moved into itself or one of its descendants.');
+  if (archiveHasSibling(workspace.files, parent?.id ?? null, node.name, node.id)) {
+    throw new Error('an item with that name already exists in the destination folder.');
+  }
+
+  const destinationZip = parent ? parent.zip : workspace.outerZip;
+  const destinationPrefix = parent?.virtualPrefix || '';
+  if (node.zip !== destinationZip || safeArchivePath(node.virtualPrefix) !== safeArchivePath(destinationPrefix)) {
+    throw new Error('items can only be moved within the same pack container.');
+  }
+  const oldVirtualPath = node.virtualPath;
+  const oldPhysicalPath = archivePhysicalPath(node.zipPath);
+  const newVirtualPath = safeArchivePath(`${parent?.virtualPath ? `${parent.virtualPath}/` : ''}${node.name}`);
+  const parentPhysicalPath = parent ? archivePhysicalPath(parent.zipPath) : '';
+  const newPhysicalPath = safeArchivePath(`${parentPhysicalPath ? `${parentPhysicalPath}/` : ''}${node.name}`);
+  if (!oldPhysicalPath) throw new Error('the pack container itself cannot be moved.');
+  return {
+    node,
+    parent,
+    affectedNodes,
+    affectedIds,
+    oldVirtualPath,
+    oldPhysicalPath,
+    newVirtualPath,
+    newPhysicalPath
+  };
+}
+
+async function moveArchiveTreeItem(nodeId, destinationParentId, expectedWorkspaceId) {
+  const project = currentProject;
+  const workspace = project?.localArchive ? project.workspace : null;
+  if (!workspace || (expectedWorkspaceId != null && String(workspace.id) !== String(expectedWorkspaceId))) {
+    throw new Error('the open pack changed before the move completed.');
+  }
+  const node = workspace.files.find(file => String(file.id) === String(nodeId));
+  const plan = getArchiveMovePlan(workspace, node, destinationParentId);
+  if (plan.noOp) return node;
+
+  const { parent, affectedNodes, affectedIds, oldVirtualPath, oldPhysicalPath, newVirtualPath, newPhysicalPath } = plan;
+  const entries = workspace.fileEntries.filter(entry => archiveEntryMatchesNode(entry, node));
+  if (!entries.length) throw new Error('the archive entry could not be found.');
+
+  Object.values(editors || {}).forEach(editor => {
+    const local = editor?.localArchiveFile;
+    if (!local || local.workspace !== workspace || !affectedIds.has(String(local.fileId))) return;
+    const entry = local.zip.file(local.zipPath, editor.cm.getValue());
+    if (local.treeFile) local.treeFile.zipEntry = entry;
+  });
+
+  const moved = [];
+  try {
+    for (const entry of entries) {
+      const oldPath = entry.zipPath;
+      const oldCleanPath = archivePhysicalPath(oldPath);
+      const relativePath = node.type === 'folder' && oldCleanPath !== oldPhysicalPath
+        ? oldCleanPath.slice(oldPhysicalPath.length + 1)
+        : '';
+      const destinationPath = node.type === 'folder'
+        ? safeArchivePath(`${newPhysicalPath}${relativePath ? `/${relativePath}` : ''}`)
+        : newPhysicalPath;
+      let destinationZipPath;
+      if (entry.isDirectory) {
+        entry.zip.folder(destinationPath);
+        destinationZipPath = `${destinationPath}/`;
+      } else {
+        const source = entry.zip.file(oldPath);
+        if (!source) throw new Error(`could not read ${oldPath} from the archive.`);
+        const bytes = await source.async('uint8array');
+        entry.zip.file(destinationPath, bytes, { binary: true });
+        destinationZipPath = destinationPath;
+      }
+      moved.push({ entry, oldPath, destinationZipPath });
+    }
+  } catch (error) {
+    moved.forEach(move => move.entry.zip.remove(move.destinationZipPath));
+    throw error;
+  }
+
+  if (currentProject?.workspace !== workspace) {
+    moved.forEach(move => move.entry.zip.remove(move.destinationZipPath));
+    throw new Error('the open pack changed before the move completed.');
+  }
+
+  moved.slice().sort((a, b) => b.oldPath.length - a.oldPath.length)
+    .forEach(move => move.entry.zip.remove(move.oldPath));
+  moved.forEach(move => {
+    const entry = move.entry;
+    entry.zipPath = move.destinationZipPath;
+    entry.virtualPath = safeArchivePath(`${entry.virtualPrefix ? `${entry.virtualPrefix}/` : ''}${archivePhysicalPath(entry.zipPath)}`);
+    entry.zipEntry = entry.isDirectory ? (entry.zip.files[entry.zipPath] || null) : entry.zip.file(entry.zipPath);
+  });
+
+  affectedNodes.forEach(file => {
+    const suffix = file.virtualPath === oldVirtualPath ? '' : file.virtualPath.slice(oldVirtualPath.length);
+    const physical = archivePhysicalPath(file.zipPath);
+    const physicalSuffix = physical === oldPhysicalPath ? '' : physical.slice(oldPhysicalPath.length);
+    file.virtualPath = `${newVirtualPath}${suffix}`;
+    file.zipPath = safeArchivePath(`${newPhysicalPath}${physicalSuffix}`);
+    if (String(file.id) === String(node.id)) file.parent_id = parent?.id ?? null;
+    const entry = workspace.fileEntries.find(candidate => String(candidate.nodeId) === String(file.id));
+    if (entry) {
+      file.fileEntry = entry;
+      file.zipEntry = entry.zipEntry;
+      entry.treeFile = file;
+    }
+  });
+
+  Object.entries(editors).forEach(([tabId, editor]) => {
+    const local = editor.localArchiveFile;
+    if (!local || local.workspace !== workspace || !affectedIds.has(String(local.fileId))) return;
+    const file = workspace.files.find(candidate => String(candidate.id) === String(local.fileId));
+    if (!file) return;
+    local.zipPath = file.fileEntry?.zipPath || file.zipPath;
+    local.treeFile = file;
+    const label = window.studioFindByData?.('.tab', 'tab', tabId)?.querySelector('.tab-label');
+    if (label) label.textContent = file.name;
+    applyFilenameToEditor(tabId, editor.cm, file.name);
+  });
+
+  workspace.hasChanges = true;
+  project.files = workspace.files;
+  window.refreshStudioExportMenu?.();
+  window.renderStudioExplorer?.();
+  window.studioPersistOpenTabs?.();
+  await persistLocalArchiveWorkspace(workspace);
+  return node;
+}
+
 async function deleteArchiveTreeItem(node) {
   const project = currentProject;
   const workspace = project && project.localArchive ? project.workspace : null;
@@ -615,11 +757,133 @@ async function deleteArchiveTreeItem(node) {
 
 window.studioArchiveCreateItem = createArchiveTreeItem;
 window.studioArchiveRenameItem = renameArchiveTreeItem;
+window.studioArchiveMoveItem = moveArchiveTreeItem;
 window.studioArchiveDeleteItem = deleteArchiveTreeItem;
 
 function isTextPackFile(filename) {
   return /\.(json|js|ts|mcfunction|txt|md|lang|mcmeta|xml|molang|material|properties|csv|ya?ml|geo|animation|anim|shader|fsh|vsh|h|c|cpp)$/i.test(filename);
 }
+
+function closeTransferredLocalFileTabs(id) {
+  Object.entries(editors || {}).forEach(([tabId, editor]) => {
+    if (String(editor.localExplorerFileId) !== String(id)) return;
+    editor.dirty = false;
+    window.studioFindByData?.('.tab', 'tab', tabId)?.querySelector('.close-btn')?.click();
+  });
+  Object.entries(mediaViewers || {}).forEach(([tabId, viewer]) => {
+    if (String(viewer.localExplorerFileId) === String(id)) {
+      window.studioFindByData?.('.tab', 'tab', tabId)?.querySelector('.close-btn')?.click();
+    }
+  });
+}
+
+function closeTransferredArchiveFileTabs(workspace, id) {
+  Object.entries(editors || {}).forEach(([tabId, editor]) => {
+    if (editor.localArchiveFile?.workspace !== workspace || String(editor.localArchiveFile.fileId) !== String(id)) return;
+    editor.dirty = false;
+    window.studioFindByData?.('.tab', 'tab', tabId)?.querySelector('.close-btn')?.click();
+  });
+  Object.entries(mediaViewers || {}).forEach(([tabId, viewer]) => {
+    if (String(viewer.archiveFileId) === String(id) && viewer.archiveWorkspace === workspace) {
+      window.studioFindByData?.('.tab', 'tab', tabId)?.querySelector('.close-btn')?.click();
+    }
+  });
+}
+
+async function moveLocalExplorerFileIntoArchive(localFileId, destinationFolderId, expectedWorkspaceId) {
+  const project = currentProject;
+  const workspace = project?.localArchive ? project.workspace : null;
+  if (!workspace) throw new Error('open an imported pack before moving a local file into it.');
+  if (expectedWorkspaceId != null && String(workspace.id) !== String(expectedWorkspaceId)) {
+    throw new Error('the open pack changed before the move completed.');
+  }
+  const source = window.studioGetLocalExplorerFile?.(localFileId);
+  if (!source) throw new Error('the local file is no longer available.');
+
+  let content;
+  if (source.mediaKind) {
+    if (!source.source || typeof source.source.arrayBuffer !== 'function') throw new Error('the local media data is unavailable.');
+    content = new Uint8Array(await source.source.arrayBuffer());
+  } else {
+    const openEditor = Object.values(editors || {}).find(editor => String(editor.localExplorerFileId) === String(localFileId));
+    content = openEditor ? openEditor.cm.getValue() : source.content;
+    if (typeof content !== 'string') throw new Error('the local file content is unavailable.');
+  }
+
+  if (currentProject?.workspace !== workspace) throw new Error('the open pack changed before the move completed.');
+  const node = await createArchiveTreeItem(destinationFolderId, source.name, 'file', content);
+  if (currentProject?.workspace !== workspace) throw new Error('the open pack changed before the move completed.');
+  await openLocalArchiveFile(node);
+  if (currentProject?.workspace !== workspace) throw new Error('the open pack changed before the move completed.');
+  closeTransferredLocalFileTabs(localFileId);
+  await window.studioRemoveLocalExplorerFile?.(localFileId);
+  window.renderStudioExplorer?.();
+  return node;
+}
+
+async function moveArchiveFileToLocal(nodeId, expectedWorkspaceId) {
+  const project = currentProject;
+  const workspace = project?.localArchive ? project.workspace : null;
+  if (!workspace || (expectedWorkspaceId != null && String(workspace.id) !== String(expectedWorkspaceId))) {
+    throw new Error('the open pack changed before the move completed.');
+  }
+  const node = workspace.files.find(file => String(file.id) === String(nodeId));
+  if (!node || node.type !== 'file') throw new Error('only pack files can be moved to local files.');
+  if (!workspace.files.some(file => file.type === 'file' && String(file.id) !== String(node.id))) {
+    throw new Error('keep at least one file in the pack before moving a file out of it.');
+  }
+  const mediaKind = mediaKindForFilename(node.name);
+  const openEditor = Object.values(editors || {}).find(editor =>
+    editor.localArchiveFile?.workspace === workspace && String(editor.localArchiveFile.fileId) === String(node.id));
+  let record;
+  if (mediaKind) {
+    const bytes = await node.zipEntry.async('uint8array');
+    record = {
+      id: nextDynamicId(),
+      name: node.name,
+      mediaKind,
+      source: new Blob([bytes], { type: 'application/octet-stream' })
+    };
+  } else {
+    const content = openEditor ? openEditor.cm.getValue() : decodeTextBytes(await node.zipEntry.async('uint8array'), node.name);
+    record = { id: nextDynamicId(), name: node.name, content };
+  }
+
+  if (currentProject?.workspace !== workspace) throw new Error('the open pack changed before the move completed.');
+
+  const localFile = window.studioRegisterLocalExplorerFile?.(record);
+  if (!localFile) throw new Error('the standalone local file could not be created.');
+  try {
+    await window.studioPersistLocalExplorerFile?.(localFile.id);
+  } catch (error) {
+    try { await window.studioRemoveLocalExplorerFile?.(localFile.id); } catch {}
+    throw error;
+  }
+  if (currentProject?.workspace !== workspace) throw new Error('the open pack changed before the move completed.');
+
+  window.studioOpenLocalExplorerFile?.(localFile.id);
+  const removedEntries = workspace.fileEntries.filter(entry => archiveEntryMatchesNode(entry, node));
+  if (!removedEntries.length) {
+    await window.studioRemoveLocalExplorerFile?.(localFile.id);
+    throw new Error('the archive entry could not be found.');
+  }
+  closeTransferredArchiveFileTabs(workspace, node.id);
+  removedEntries.slice().sort((a, b) => String(b.zipPath).length - String(a.zipPath).length)
+    .forEach(entry => entry.zip.remove(entry.zipPath));
+  const removedSet = new Set(removedEntries);
+  workspace.fileEntries = workspace.fileEntries.filter(entry => !removedSet.has(entry));
+  workspace.files = workspace.files.filter(file => String(file.id) !== String(node.id));
+  project.files = workspace.files;
+  workspace.hasChanges = true;
+  window.refreshStudioExportMenu?.();
+  window.renderStudioExplorer?.();
+  window.studioPersistOpenTabs?.();
+  await persistLocalArchiveWorkspace(workspace);
+  return localFile;
+}
+
+window.studioMoveLocalExplorerFileIntoArchive = moveLocalExplorerFileIntoArchive;
+window.studioMoveArchiveFileToLocal = moveArchiveFileToLocal;
 
 async function openLocalArchiveFile(file) {
   if (file.type !== 'file' || !file.zipEntry) return;

@@ -290,12 +290,35 @@
         .filter(file => !file.mediaKind && typeof file.content === 'string')
         .map(({ id, name, content }) => ({ id, name, content }));
       localStorage.setItem(LOCAL_EXPLORER_FILES_KEY, JSON.stringify(files));
+      return true;
     } catch (error) {
       console.warn('Local Explorer files could not be fully saved:', error);
+      return false;
     }
   }
 
   let localExplorerPersistTimer = null;
+  const localExplorerMediaQueues = new Map();
+  function queueLocalExplorerMedia(id, operation) {
+    const key = String(id);
+    const next = (localExplorerMediaQueues.get(key) || Promise.resolve()).catch(() => {}).then(operation);
+    localExplorerMediaQueues.set(key, next);
+    return next.finally(() => {
+      if (localExplorerMediaQueues.get(key) === next) localExplorerMediaQueues.delete(key);
+    });
+  }
+
+  function persistLocalExplorerMedia(file) {
+    if (!file?.mediaKind || !file.source || typeof Blob === 'undefined') return Promise.resolve(false);
+    const blob = file.source instanceof Blob ? file.source : new Blob([file.source]);
+    return queueLocalExplorerMedia(file.id, () => window.studioWorkspacePersistence.saveLocalExplorerFile({
+      id: file.id,
+      name: file.name,
+      mediaKind: file.mediaKind,
+      blob
+    }));
+  }
+
   function scheduleLocalExplorerFilesPersist() {
     clearTimeout(localExplorerPersistTimer);
     localExplorerPersistTimer = setTimeout(persistLocalExplorerFiles, 250);
@@ -314,12 +337,48 @@
       content: typeof file.content === 'string' ? file.content : previous.content || ''
     };
     localExplorerFiles.set(id, record);
-    scheduleLocalExplorerFilesPersist();
+    if (record.mediaKind) {
+      persistLocalExplorerMedia(record).catch(error => console.warn('Could not persist the local media file:', error));
+    } else {
+      scheduleLocalExplorerFilesPersist();
+    }
     renderSidebarTree();
     return record;
   }
   window.studioRegisterLocalExplorerFile = registerLocalExplorerFile;
   window.studioGetLocalExplorerFile = id => localExplorerFiles.get(String(id)) || null;
+  window.studioPersistLocalExplorerFile = async id => {
+    const file = localExplorerFiles.get(String(id));
+    if (!file) throw new Error('the local file is no longer available.');
+    if (file.mediaKind) {
+      if (!file.source) throw new Error('the local media data is unavailable.');
+      await persistLocalExplorerMedia(file);
+      return true;
+    }
+    if (!persistLocalExplorerFiles()) throw new Error('the local file could not be saved in this browser.');
+    return true;
+  };
+  window.studioRemoveLocalExplorerFile = async id => {
+    const key = String(id);
+    const file = localExplorerFiles.get(key);
+    if (!file) return false;
+    localExplorerFiles.delete(key);
+    if (!persistLocalExplorerFiles()) {
+      localExplorerFiles.set(key, file);
+      throw new Error('the local file could not be removed from browser storage.');
+    }
+    try {
+      if (file.mediaKind) {
+        await queueLocalExplorerMedia(key, () => window.studioWorkspacePersistence.deleteLocalExplorerFile(key));
+      }
+    } catch (error) {
+      localExplorerFiles.set(key, file);
+      persistLocalExplorerFiles();
+      throw error;
+    }
+    renderSidebarTree();
+    return file;
+  };
   window.studioUpdateLocalExplorerFile = (id, patch) => {
     const file = localExplorerFiles.get(String(id));
     if (!file) return false;
@@ -346,11 +405,20 @@
   };
 
   function renderLocalExplorerFiles(container) {
-    if (!localExplorerFiles.size) return;
+    if (!localExplorerFiles.size && !currentProject?.localArchive) return;
+    const section = document.createElement('div');
+    section.className = 'local-explorer-section';
+    section.dataset.localExplorerSection = 'true';
     const heading = document.createElement('div');
     heading.className = 'explorer-section-title';
     heading.textContent = 'local files';
-    container.appendChild(heading);
+    section.appendChild(heading);
+    if (!localExplorerFiles.size) {
+      const hint = document.createElement('div');
+      hint.className = 'local-explorer-drop-hint';
+      hint.textContent = 'drop a pack file here to move it to local files';
+      section.appendChild(hint);
+    }
     [...localExplorerFiles.values()].sort((a, b) => a.name.localeCompare(b.name)).forEach(file => {
       const row = document.createElement('div');
       row.className = 'file-item local-explorer-file' +
@@ -358,6 +426,7 @@
       row.dataset.file = file.id;
       row.dataset.label = file.name;
       row.dataset.localExplorerFile = file.id;
+      row.draggable = true;
       row.textContent = file.name;
       row.tabIndex = 0;
       row.setAttribute('role', 'button');
@@ -365,9 +434,113 @@
       row.addEventListener('keydown', event => {
         if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); row.click(); }
       });
-      container.appendChild(row);
+      section.appendChild(row);
     });
+    container.appendChild(section);
   }
+
+  function explorerDragSource(row) {
+    const localId = row?.dataset.localExplorerFile;
+    if (localId && localExplorerFiles.has(String(localId))) return { kind: 'local', id: String(localId) };
+    if (!currentProject?.localArchive) return null;
+    const id = row?.dataset.fileId || row?.dataset.folderId;
+    if (!id) return null;
+    const node = currentProject.files.find(file => String(file.id) === String(id));
+    if (node?.virtualRoot) return null;
+    return node ? {
+      kind: 'archive',
+      id: String(node.id),
+      type: node.type,
+      workspaceId: String(currentProject.workspace.id)
+    } : null;
+  }
+
+  function explorerDropTarget(target) {
+    const folderRow = target?.closest?.('.tree-row[data-folder-id]');
+    if (folderRow && currentProject?.localArchive) {
+      return { kind: 'archive-folder', id: String(folderRow.dataset.folderId) };
+    }
+    if (target?.closest?.('[data-local-explorer-section]')) return { kind: 'local-files' };
+    return null;
+  }
+
+  function canDropExplorerItem(source, target) {
+    if (!source || !target) return false;
+    if (source.kind === 'local') return target.kind === 'archive-folder' && !!currentProject?.localArchive;
+    if (source.kind !== 'archive' || !currentProject?.localArchive ||
+      source.workspaceId !== String(currentProject.workspace.id)) return false;
+    if (target.kind === 'archive-folder') return source.id !== target.id;
+    return target.kind === 'local-files' && source.type === 'file';
+  }
+
+  const sidebarContent = document.getElementById('sidebar-content');
+  let activeExplorerDrag = null;
+  let activeExplorerDropTarget = null;
+
+  function clearExplorerDropTarget() {
+    activeExplorerDropTarget?.classList.remove('drop-target');
+    activeExplorerDropTarget = null;
+  }
+
+  sidebarContent?.addEventListener('dragstart', event => {
+    const row = event.target.closest?.('.tree-row, .local-explorer-file');
+    const source = explorerDragSource(row);
+    if (!source) {
+      event.preventDefault();
+      return;
+    }
+    activeExplorerDrag = source;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('application/x-mcbcode-explorer-item', JSON.stringify(source));
+    row.classList.add('dragging');
+  });
+
+  sidebarContent?.addEventListener('dragover', event => {
+    if (!activeExplorerDrag) return;
+    const target = explorerDropTarget(event.target);
+    if (!canDropExplorerItem(activeExplorerDrag, target)) {
+      clearExplorerDropTarget();
+      return;
+    }
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    const targetElement = target.kind === 'archive-folder'
+      ? event.target.closest('.tree-row[data-folder-id]')
+      : event.target.closest('[data-local-explorer-section]');
+    if (targetElement !== activeExplorerDropTarget) {
+      clearExplorerDropTarget();
+      activeExplorerDropTarget = targetElement;
+      activeExplorerDropTarget?.classList.add('drop-target');
+    }
+  });
+
+  sidebarContent?.addEventListener('drop', event => {
+    if (!activeExplorerDrag) return;
+    const source = activeExplorerDrag;
+    const target = explorerDropTarget(event.target);
+    if (!canDropExplorerItem(source, target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    clearExplorerDropTarget();
+    const operation = source.kind === 'local'
+      ? window.studioMoveLocalExplorerFileIntoArchive?.(source.id, target.id, String(currentProject.workspace.id))
+      : target.kind === 'archive-folder'
+        ? window.studioArchiveMoveItem?.(source.id, target.id, source.workspaceId)
+        : window.studioMoveArchiveFileToLocal?.(source.id, source.workspaceId);
+    Promise.resolve(operation).catch(error => {
+      window.studioPopup?.alert(`Couldn't move that item: ${error.message || 'the move was not completed.'}`);
+    });
+  });
+
+  sidebarContent?.addEventListener('dragend', event => {
+    event.target.closest?.('.tree-row, .local-explorer-file')?.classList.remove('dragging');
+    activeExplorerDrag = null;
+    clearExplorerDropTarget();
+  });
+
+  sidebarContent?.addEventListener('dragleave', event => {
+    if (!sidebarContent.contains(event.relatedTarget)) clearExplorerDropTarget();
+  });
 
   function refreshProjectMenu() {
     const action = document.getElementById('close-project-action');
@@ -457,6 +630,25 @@
   }
   window.renderStudioExplorer = renderSidebarTree;
   window.addEventListener('DOMContentLoaded', renderSidebarTree, { once: true });
+  window.addEventListener('DOMContentLoaded', async () => {
+    try {
+      await window.studioWorkspaceReady;
+      const savedMedia = await window.studioWorkspacePersistence?.loadLocalExplorerFiles?.();
+      (savedMedia || []).forEach(file => {
+        if (!file?.id || !file.name || !file.mediaKind || !file.blob || localExplorerFiles.has(String(file.id))) return;
+        localExplorerFiles.set(String(file.id), {
+          id: String(file.id),
+          name: String(file.name),
+          mediaKind: String(file.mediaKind || ''),
+          source: file.blob,
+          content: ''
+        });
+      });
+      renderSidebarTree();
+    } catch (error) {
+      console.warn('Could not restore standalone local media:', error);
+    }
+  }, { once: true });
 
   function buildTreeLevel(container, parentId, depth) {
     const children = currentProject.files
@@ -470,6 +662,7 @@
       const row = document.createElement('div');
       row.className = 'tree-row';
       row.style.paddingLeft = (depth * 14 + 4) + 'px';
+      row.draggable = !!currentProject.localArchive && !f.virtualRoot;
       row.tabIndex = 0;
       row.setAttribute('role', 'button');
       row.addEventListener('keydown', event => {

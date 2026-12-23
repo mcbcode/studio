@@ -1,12 +1,13 @@
 // Browser-local persistence for the active Explorer workspace.
-// localStorage keeps the small workspace pointer; IndexedDB stores complete pack archives.
+// localStorage keeps the small workspace pointer; IndexedDB stores archives and standalone media.
 (() => {
   'use strict';
 
   const ACTIVE_KEY = 'mcbcode-studio.explorer-workspace.v1';
   const DATABASE_NAME = 'mcbcode-studio-workspaces';
-  const DATABASE_VERSION = 1;
+  const DATABASE_VERSION = 2;
   const STORE_NAME = 'archives';
+  const LOCAL_FILES_STORE_NAME = 'local-files';
   const ACTIVE_ARCHIVE_ID = 'active-local-archive';
   let databasePromise = null;
 
@@ -43,6 +44,9 @@
         const database = request.result;
         if (!database.objectStoreNames.contains(STORE_NAME)) {
           database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        }
+        if (!database.objectStoreNames.contains(LOCAL_FILES_STORE_NAME)) {
+          database.createObjectStore(LOCAL_FILES_STORE_NAME, { keyPath: 'id' });
         }
       };
       request.onsuccess = () => {
@@ -97,6 +101,44 @@
     });
   }
 
+  async function saveLocalExplorerFile(record) {
+    const database = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(LOCAL_FILES_STORE_NAME, 'readwrite');
+      transaction.objectStore(LOCAL_FILES_STORE_NAME).put({
+        id: String(record.id),
+        name: String(record.name || 'untitled'),
+        mediaKind: String(record.mediaKind || ''),
+        blob: record.blob,
+        savedAt: Date.now()
+      });
+      transaction.oncomplete = () => resolve(true);
+      transaction.onerror = () => reject(transaction.error || new Error('Could not save the local file.'));
+      transaction.onabort = () => reject(transaction.error || new Error('Saving the local file was interrupted.'));
+    });
+  }
+
+  async function loadLocalExplorerFiles() {
+    const database = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(LOCAL_FILES_STORE_NAME, 'readonly');
+      const request = transaction.objectStore(LOCAL_FILES_STORE_NAME).getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error || new Error('Could not read local files.'));
+    });
+  }
+
+  async function deleteLocalExplorerFile(id) {
+    const database = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(LOCAL_FILES_STORE_NAME, 'readwrite');
+      transaction.objectStore(LOCAL_FILES_STORE_NAME).delete(String(id));
+      transaction.oncomplete = () => resolve(true);
+      transaction.onerror = () => reject(transaction.error || new Error('Could not remove the local file.'));
+      transaction.onabort = () => reject(transaction.error || new Error('Removing the local file was interrupted.'));
+    });
+  }
+
   async function clearActive({ deleteArchive = false } = {}) {
     setActive(null);
     if (deleteArchive) {
@@ -110,6 +152,9 @@
     setActive,
     saveLocalArchive,
     loadLocalArchive,
+    saveLocalExplorerFile,
+    loadLocalExplorerFiles,
+    deleteLocalExplorerFile,
     clearActive
   });
 
